@@ -2226,3 +2226,54 @@
   border-color: var(--color-accent);
   color: var(--color-accent);
 }
+
+/* ==========================================================================
+   12. 保存＆本番公開 1ボタン化 ＆ 元に戻す（Undo）ボタン
+   ========================================================================== */
+.btn-undo-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+}
+
+.btn-undo-admin:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-save-publish {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-save-publish.has-pending {
+  box-shadow: 0 0 0 2px rgba(255, 193, 7, 0.45), 0 8px 22px rgba(255, 193, 7, 0.25);
+}
+
+.unsaved-dot {
+  display: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff4d4f;
+  box-shadow: 0 0 0 3px rgba(255, 77, 79, 0.35);
+  animation: pulseDot 1.8s infinite;
+}
+
+.unsaved-dot.is-visible {
+  display: inline-block;
+}
+
+@keyframes pulseDot {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.72;
+  }
+}

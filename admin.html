@@ -56,11 +56,12 @@
             <a href="index.html" target="_blank" class="admin-btn-outline" title="実際のサイトを別タブで開く">
                 <span>実際のサイトを見る ↗</span>
             </a>
-            <button type="button" id="btn-save-all" class="admin-btn-secondary" title="変更を保存">
-                <span>💾 保存する</span>
+            <button type="button" id="btn-undo-admin" class="admin-btn-outline btn-undo-admin" disabled title="直前の変更を1つ前に戻す">
+                <span>↩️ 元に戻す</span>
             </button>
-            <button type="button" id="btn-publish-live" class="admin-btn-primary" title="本番サイト（Vercel）へ反映">
-                <span>🚀 本番サイトへ公開反映</span>
+            <button type="button" id="btn-publish-live" class="admin-btn-primary btn-save-publish" title="すべての変更を保存して本番サイト（Vercel）へ公開反映">
+                <span class="unsaved-dot" id="unsaved-dot" aria-hidden="true"></span>
+                <span id="btn-publish-live-text">🚀 保存して本番公開</span>
             </button>
             <button type="button" id="btn-lock-admin" class="admin-btn-outline" title="ロックする">
                 <span>🔒</span>

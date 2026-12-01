@@ -302,10 +302,19 @@
   const authInput = document.getElementById('auth-passcode');
   const authError = document.getElementById('auth-error');
   const btnLockAdmin = document.getElementById('btn-lock-admin');
-  const btnSaveAll = document.getElementById('btn-save-all');
+  const btnUndoAdmin = document.getElementById('btn-undo-admin');
   const btnPublishLive = document.getElementById('btn-publish-live');
+  const btnPublishLiveText = document.getElementById('btn-publish-live-text');
+  const unsavedDot = document.getElementById('unsaved-dot');
   const serverStatus = document.getElementById('server-status');
   const toast = document.getElementById('admin-toast');
+
+  // ⑤ 保存＆公開1ボタン化 ＆ Undo履歴スタック
+  const MAX_UNDO_HISTORY = 15;
+  let undoHistory = [];
+  let lastSnapshotJson = '';
+  let isRestoringUndo = false;
+  let hasUnpublishedChanges = false;
 
   const galleryTopGrid = document.getElementById('admin-gallery-top-grid');
   const galleryExtraGrid = document.getElementById('admin-gallery-extra-grid');
@@ -426,20 +435,25 @@
   }
 
   function initEventListeners() {
-    if (btnSaveAll) {
-      btnSaveAll.addEventListener('click', async () => {
-        syncProfileSpecsFromInputs();
-        await savePhotosData();
-        await saveTextsData();
-        await saveNewsData();
-        await saveWorksData();
-        showToast('写真・文章・プロフィール・実績のすべての変更をサイトに保存しました！', 'success');
-      });
+    if (btnUndoAdmin) {
+      btnUndoAdmin.addEventListener('click', restorePreviousSnapshot);
     }
 
     if (btnPublishLive) {
       btnPublishLive.addEventListener('click', publishToGitHub);
     }
+
+    // 入力欄以外で Cmd+Z / Ctrl+Z を押したときも Undo に対応
+    document.addEventListener('keydown', (e) => {
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+        if (undoHistory.length > 0) {
+          e.preventDefault();
+          restorePreviousSnapshot();
+        }
+      }
+    });
 
     // 📸 写真変更ボタン
     document.querySelectorAll('[data-slot-trigger]').forEach((btn) => {
@@ -650,6 +664,7 @@
     renderVisualWorksCards();
     renderGalleryAdmin();
     renderLibraryAdmin();
+    initUndoBaseline();
   }
 
   async function loadImagesList() {
@@ -1946,38 +1961,135 @@
     });
   }
 
+  function createAdminStateSnapshot() {
+    return JSON.stringify({
+      photosData,
+      textsData,
+      newsList,
+      worksList
+    });
+  }
+
+  function updateUndoAndPublishUI() {
+    if (btnUndoAdmin) {
+      const count = undoHistory.length;
+      btnUndoAdmin.disabled = count === 0;
+      btnUndoAdmin.innerHTML = count > 0
+        ? `<span>↩️ 元に戻す (${count})</span>`
+        : '<span>↩️ 元に戻す</span>';
+    }
+    if (unsavedDot) {
+      unsavedDot.classList.toggle('is-visible', hasUnpublishedChanges);
+    }
+    if (btnPublishLive) {
+      btnPublishLive.classList.toggle('has-pending', hasUnpublishedChanges);
+    }
+  }
+
+  function initUndoBaseline() {
+    undoHistory = [];
+    lastSnapshotJson = createAdminStateSnapshot();
+    hasUnpublishedChanges = false;
+    updateUndoAndPublishUI();
+  }
+
+  function recordUndoCheckpoint() {
+    if (isRestoringUndo) return;
+    const currentJson = createAdminStateSnapshot();
+    if (!lastSnapshotJson) {
+      lastSnapshotJson = currentJson;
+      return;
+    }
+    if (currentJson !== lastSnapshotJson) {
+      undoHistory.push(lastSnapshotJson);
+      if (undoHistory.length > MAX_UNDO_HISTORY) {
+        undoHistory.shift();
+      }
+      lastSnapshotJson = currentJson;
+      hasUnpublishedChanges = true;
+      updateUndoAndPublishUI();
+    }
+  }
+
+  async function restorePreviousSnapshot() {
+    if (undoHistory.length === 0) return;
+    const prevJson = undoHistory.pop();
+    if (!prevJson) return;
+
+    isRestoringUndo = true;
+    try {
+      const parsed = JSON.parse(prevJson);
+      if (parsed.photosData) photosData = parsed.photosData;
+      if (parsed.textsData) textsData = parsed.textsData;
+      if (Array.isArray(parsed.newsList)) newsList = parsed.newsList;
+      if (Array.isArray(parsed.worksList)) worksList = parsed.worksList;
+
+      await persistResource(API_PHOTOS_URL, LS_PHOTOS_KEY, photosData);
+      await persistResource(API_TEXTS_URL, LS_TEXTS_KEY, textsData);
+      await persistResource(API_NEWS_URL, LS_NEWS_KEY, newsList);
+      await persistResource(API_WORKS_URL, LS_WORKS_KEY, worksList);
+
+      lastSnapshotJson = createAdminStateSnapshot();
+      hasUnpublishedChanges = true;
+
+      renderVisualSlots();
+      renderVisualTexts();
+      renderVisualNewsCards();
+      renderVisualWorksCards();
+      renderGalleryAdmin();
+      renderLibraryAdmin();
+      updateUndoAndPublishUI();
+      showToast('↩️ 1つ前の状態に戻しました！', 'success');
+    } catch (e) {
+      showToast('元に戻す処理でエラーが発生しました', 'error');
+    } finally {
+      isRestoringUndo = false;
+    }
+  }
+
   async function savePhotosData() {
+    recordUndoCheckpoint();
     await persistResource(API_PHOTOS_URL, LS_PHOTOS_KEY, photosData);
   }
 
   async function saveTextsData() {
+    recordUndoCheckpoint();
     await persistResource(API_TEXTS_URL, LS_TEXTS_KEY, textsData);
   }
 
   async function publishToGitHub() {
-    await savePhotosData();
-    await saveTextsData();
-    await saveNewsData();
-    await saveWorksData();
+    syncProfileSpecsFromInputs();
+    recordUndoCheckpoint();
+    await persistResource(API_PHOTOS_URL, LS_PHOTOS_KEY, photosData);
+    await persistResource(API_TEXTS_URL, LS_TEXTS_KEY, textsData);
+    await persistResource(API_NEWS_URL, LS_NEWS_KEY, newsList);
+    await persistResource(API_WORKS_URL, LS_WORKS_KEY, worksList);
 
     if (!isServerOnline) {
-      showToast('変更を保存しました！', 'info');
+      hasUnpublishedChanges = false;
+      updateUndoAndPublishUI();
+      showToast('すべての変更を保存しました！（※本番サーバーへの自動反映はローカル起動時に実行されます）', 'info');
       return;
     }
 
     btnPublishLive.disabled = true;
-    const origText = btnPublishLive.innerHTML;
-    btnPublishLive.innerHTML = '<span>⏳ 本番へ公開中...</span>';
+    if (btnPublishLiveText) btnPublishLiveText.textContent = '⏳ 保存＆本番へ公開中...';
 
     try {
       const res = await fetch(API_PUBLISH_URL, { method: 'POST' });
       const data = await res.json();
-      showToast(data.message || '本番環境へ反映しました！', 'success');
+      hasUnpublishedChanges = false;
+      updateUndoAndPublishUI();
+      if (btnPublishLiveText) btnPublishLiveText.textContent = '✅ 公開完了！';
+      showToast(data.message || 'すべての変更を保存して本番サイトへ公開しました！', 'success');
+      setTimeout(() => {
+        if (btnPublishLiveText) btnPublishLiveText.textContent = '🚀 保存して本番公開';
+      }, 2200);
     } catch (e) {
-      showToast('保存完了しました！', 'info');
+      showToast('ローカル保存は完了しました（公開時にエラーが発生しました）', 'error');
+      if (btnPublishLiveText) btnPublishLiveText.textContent = '🚀 保存して本番公開';
     } finally {
       btnPublishLive.disabled = false;
-      btnPublishLive.innerHTML = origText;
     }
   }
 
@@ -2087,6 +2199,7 @@
   }
 
   async function saveNewsData() {
+    recordUndoCheckpoint();
     await persistResource(API_NEWS_URL, LS_NEWS_KEY, newsList);
   }
 
@@ -2329,6 +2442,7 @@
   }
 
   async function saveWorksData() {
+    recordUndoCheckpoint();
     await persistResource(API_WORKS_URL, LS_WORKS_KEY, worksList);
   }
 
