@@ -977,27 +977,25 @@ function initEstimateCalculator() {
   // Initial calculation
   updateQuotation();
 
-  // Copy Request Specification to Clipboard
-  const copyBtn = document.getElementById('copyEstimateBtn');
-  if (copyBtn) {
-    copyBtn.addEventListener('click', () => {
-      const client = clientEl ? clientEl.textContent : 'お客様';
-      const category = categoryLabels[currentCategory] || '';
-      const name = nameInput?.value.trim() || '未記入';
-      const org = orgInput?.value.trim() || '未記入';
-      const email = document.getElementById('senderEmail')?.value.trim() || '未記入';
-      const sns = document.getElementById('senderSns')?.value.trim() || '未記入';
-      const msg = document.getElementById('senderMessage')?.value.trim() || '特になし';
+  // Helper: Build full inquiry & spec sheet text
+  const buildSpecSummaryText = () => {
+    const client = clientEl ? clientEl.textContent : 'お客様';
+    const category = categoryLabels[currentCategory] || '';
+    const name = nameInput?.value.trim() || '未記入';
+    const org = orgInput?.value.trim() || '未記入';
+    const email = document.getElementById('senderEmail')?.value.trim() || '未記入';
+    const sns = document.getElementById('senderSns')?.value.trim() || '未記入';
+    const msg = document.getElementById('senderMessage')?.value.trim() || '特になし';
 
-      const itemsText = Array.from(document.querySelectorAll('#quotationItems tr'))
-        .map(tr => {
-          const name = tr.querySelector('.item-name-cell span:first-child')?.textContent.trim();
-          const status = tr.querySelector('td.text-right')?.textContent.trim();
-          return `・${name} → 【${status}】`;
-        })
-        .join('\n');
+    const itemsText = Array.from(document.querySelectorAll('#quotationItems tr'))
+      .map(tr => {
+        const itemName = tr.querySelector('.item-name-cell span:first-child')?.textContent.trim();
+        const status = tr.querySelector('td.text-right')?.textContent.trim();
+        return `・${itemName} → 【${status}】`;
+      })
+      .join('\n');
 
-      const fullText = `【島原大智 ポートフォリオ ご相談・構成仕様書】
+    const fullText = `【島原大智 ポートフォリオ ご相談・構成仕様書】
 宛名: ${client}
 ご相談種別: ${category}
 ----------------------------------------
@@ -1014,6 +1012,15 @@ ${itemsText}
 ${msg}
 ----------------------------------------
 ※お見積もりや日程の詳細は、ヒアリングの上で個別にご案内いたします。`;
+
+    return { client, category, name, org, email, sns, msg, itemsText, fullText };
+  };
+
+  // Copy Request Specification to Clipboard
+  const copyBtn = document.getElementById('copyEstimateBtn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', () => {
+      const { fullText } = buildSpecSummaryText();
 
       navigator.clipboard.writeText(fullText).then(() => {
         const originalText = copyBtn.innerHTML;
@@ -1032,6 +1039,26 @@ ${msg}
     });
   }
 
+  // Instagram DM buttons: Auto-copy spec sheet to clipboard before opening DM (@ds.2084)
+  ['instaDmSpecBtn', 'instaDmFormBtn', 'modalInstaDmBtn'].forEach(btnId => {
+    const dmBtn = document.getElementById(btnId);
+    if (!dmBtn) return;
+    dmBtn.addEventListener('click', () => {
+      const { fullText } = buildSpecSummaryText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullText).catch(() => {});
+      }
+      const spanEl = dmBtn.querySelector('span');
+      if (spanEl) {
+        const origLabel = spanEl.textContent;
+        spanEl.textContent = '✓ 仕様書をコピーしました！DMに貼り付けて送信してください';
+        setTimeout(() => {
+          spanEl.textContent = origLabel;
+        }, 3500);
+      }
+    });
+  });
+
   // Smooth Scroll to Standalone Contact Form
   const scrollToFormBtn = document.getElementById('scrollToFormBtn');
   if (scrollToFormBtn) {
@@ -1047,14 +1074,19 @@ ${msg}
     });
   }
 
-  // Submit and Modal
+  // Submit and Modal (FormSubmit AJAX email delivery + Instagram DM hybrid)
   const submitBtn = document.getElementById('submitEstimateBtn');
   const modal = document.getElementById('estimateModal');
   const modalCloseBtn = document.getElementById('modalCloseBtn');
   const modalDoneBtn = document.getElementById('modalDoneBtn');
   const modalBackdrop = document.getElementById('modalBackdrop');
   const modalSummary = document.getElementById('modalQuoteSummary');
-  const mailtoBackupBtn = document.getElementById('mailtoBackupBtn');
+
+  // FormSubmit recipient (obfuscated to protect from spam scrapers; can be swapped to FormSubmit hash ID after activation)
+  const getFormSubmitEndpoint = () => {
+    const parts = ['daichi020793', 'gmail.com'];
+    return `https://formsubmit.co/ajax/${parts[0]}@${parts[1]}`;
+  };
 
   const closeModal = () => {
     if (modal) {
@@ -1068,7 +1100,7 @@ ${msg}
   if (modalBackdrop) modalBackdrop.addEventListener('click', closeModal);
 
   if (submitBtn) {
-    submitBtn.addEventListener('click', (e) => {
+    submitBtn.addEventListener('click', async (e) => {
       e.preventDefault();
 
       // Simple Validation
@@ -1088,38 +1120,62 @@ ${msg}
         return;
       }
 
-      const category = categoryLabels[currentCategory] || '';
+      const spec = buildSpecSummaryText();
       const org = orgInput?.value.trim() || '個人';
+      const sns = document.getElementById('senderSns')?.value.trim() || '未記入';
       const msg = document.getElementById('senderMessage')?.value.trim() || 'なし';
+
+      // Set loading state
+      const originalBtnHtml = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>送信中... しばらくお待ちください</span>';
+
+      let sendSucceeded = false;
+      try {
+        const res = await fetch(getFormSubmitEndpoint(), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            _subject: `【🔥ポートフォリオ問い合わせ】${name}様（${spec.category}）`,
+            _template: 'table',
+            _captcha: 'false',
+            _replyto: email,
+            ご相談種別: spec.category,
+            お名前: `${name} 様`,
+            貴社名_チーム名: org,
+            メールアドレス: email,
+            Instagram_電話番号: sns,
+            ご希望要件_構成仕様書: spec.itemsText,
+            ご相談内容_詳細: msg
+          })
+        });
+        if (res.ok) {
+          sendSucceeded = true;
+        }
+      } catch (err) {
+        console.warn('FormSubmit delivery fallback:', err);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHtml;
+      }
 
       // Build summary for modal
       if (modalSummary) {
+        const statusNote = sendSucceeded
+          ? '✓ 島原大智本人宛にメール送信が完了しました（24時間以内にご返信いたします）'
+          : '※ 通信環境により自動送信が完了できませんでした。下のInstagram DMボタン（仕様書自動コピー済）よりそのままご連絡ください。';
+
         modalSummary.innerHTML = `
-          <div style="margin-bottom:6px;"><strong>ご相談種別:</strong> ${category}</div>
-          <div style="margin-bottom:6px;"><strong>お名前:</strong> ${name} 様（${org}）</div>
-          <div style="margin-bottom:6px;"><strong>ご連絡先:</strong> ${email}</div>
-          <div style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.1); color:var(--color-accent); font-weight:700;">
-            ✓ 要件・構成仕様書の送信を受け付けました（個別お見積もり対応）
+          <div style="margin-bottom:6px;"><strong>ご相談種別:</strong> ${escapeHtml(spec.category)}</div>
+          <div style="margin-bottom:6px;"><strong>お名前:</strong> ${escapeHtml(name)} 様（${escapeHtml(org)}）</div>
+          <div style="margin-bottom:6px;"><strong>ご連絡先:</strong> ${escapeHtml(email)}</div>
+          <div style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.1); color:${sendSucceeded ? 'var(--color-accent)' : '#FF7B72'}; font-weight:700;">
+            ${statusNote}
           </div>
         `;
-      }
-
-      // Configure mailto backup link
-      if (mailtoBackupBtn) {
-        const mailSubject = encodeURIComponent(`【お問い合わせ】${category}について (${name}様)`);
-        const mailBody = encodeURIComponent(`島原 大智 様
-
-ポートフォリオサイトより、下記内容にてご相談・お見積もり依頼を送信いたします。
-
-■ ご相談種別: ${category}
-■ お名前: ${name} 様
-■ 貴社・チーム名: ${org}
-■ メールアドレス: ${email}
-
-■ ご相談詳細:
-${msg}
-`);
-        mailtoBackupBtn.href = `mailto:ds2084.contact@gmail.com?subject=${mailSubject}&body=${mailBody}`;
       }
 
       // Open Modal
