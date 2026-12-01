@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadDynamicTexts();
   loadDynamicNews();
   loadDynamicWorks();
+  initGalleryLightbox();
   initMobileCollapsible();
   initBackToTop();
   initWnbaTabs();
@@ -245,9 +246,40 @@ async function loadDynamicWorks() {
       const meta2 = escapeHtml(w.meta2 || '');
       const desc = escapeHtml(w.desc || '').replace(/\n/g, '<br>');
       const quote = escapeHtml(w.quote || '');
+      const imgUrl = w.image ? escapeHtml(w.image) : '';
+      const imgLabel = escapeHtml(w.imageLabel || (w.type === 'video' ? 'MEMORIAL FILM // PRODUCTION' : 'PC & MOBILE RESPONSIVE'));
+
+      let visualHtml = '';
+      if (imgUrl) {
+        if (w.type === 'video') {
+          visualHtml = `
+            <div class="work-visual-frame work-visual-cinema">
+              <div class="work-visual-img-wrap">
+                <img src="${imgUrl}" alt="${title}" loading="lazy" decoding="async">
+                <span class="work-cinema-badge">🎬 ${imgLabel}</span>
+              </div>
+            </div>
+          `;
+        } else {
+          visualHtml = `
+            <div class="work-visual-frame work-visual-browser">
+              <div class="work-browser-bar" aria-hidden="true">
+                <span class="wb-dot wb-red"></span>
+                <span class="wb-dot wb-yellow"></span>
+                <span class="wb-dot wb-green"></span>
+                <span class="wb-url">${imgLabel}</span>
+              </div>
+              <div class="work-visual-img-wrap">
+                <img src="${imgUrl}" alt="${title}" loading="lazy" decoding="async">
+              </div>
+            </div>
+          `;
+        }
+      }
 
       return `
         <article class="work-card ${cardTypeClass}">
+          ${visualHtml}
           <div class="work-type-eyebrow">${eyebrow}</div>
           <header class="work-header">
             <h3 class="work-title">${title}</h3>
@@ -322,6 +354,108 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+/**
+ * Gallery Full-Screen Lightbox Viewer (Click / Keyboard / Touch Swipe)
+ */
+function initGalleryLightbox() {
+  const gallerySection = document.getElementById('gallery');
+  const lightbox = document.getElementById('galleryLightbox');
+  if (!gallerySection || !lightbox) return;
+
+  const backdrop = document.getElementById('lightboxBackdrop');
+  const closeBtn = document.getElementById('lightboxCloseBtn');
+  const prevBtn = document.getElementById('lightboxPrevBtn');
+  const nextBtn = document.getElementById('lightboxNextBtn');
+  const imgEl = document.getElementById('lightboxImg');
+  const captionEl = document.getElementById('lightboxCaption');
+  const counterEl = document.getElementById('lightboxCounter');
+
+  let currentPhotos = [];
+  let currentIndex = 0;
+  let touchStartX = 0;
+
+  const collectPhotos = () => {
+    return Array.from(gallerySection.querySelectorAll('.collage-photo-item img')).map((img) => ({
+      src: img.currentSrc || img.src,
+      alt: img.alt || '島原大智 オフショット写真'
+    }));
+  };
+
+  const renderSlide = (idx) => {
+    if (!currentPhotos.length) return;
+    currentIndex = (idx + currentPhotos.length) % currentPhotos.length;
+    const item = currentPhotos[currentIndex];
+    if (imgEl) {
+      imgEl.src = item.src;
+      imgEl.alt = item.alt;
+    }
+    if (captionEl) captionEl.textContent = item.alt;
+    if (counterEl) counterEl.textContent = `${currentIndex + 1} / ${currentPhotos.length}`;
+  };
+
+  const openAt = (clickedItem) => {
+    const items = Array.from(gallerySection.querySelectorAll('.collage-photo-item'));
+    const idx = items.indexOf(clickedItem);
+    currentPhotos = collectPhotos();
+    if (!currentPhotos.length) return;
+
+    renderSlide(idx >= 0 ? idx : 0);
+    lightbox.classList.add('is-open');
+    lightbox.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeLightbox = () => {
+    lightbox.classList.remove('is-open');
+    lightbox.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  };
+
+  // Event delegation works seamlessly with dynamically loaded Cloudinary gallery photos
+  gallerySection.addEventListener('click', (e) => {
+    const photoItem = e.target.closest('.collage-photo-item');
+    if (photoItem) openAt(photoItem);
+  });
+
+  gallerySection.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      const photoItem = e.target.closest('.collage-photo-item');
+      if (photoItem) {
+        e.preventDefault();
+        openAt(photoItem);
+      }
+    }
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', closeLightbox);
+  if (backdrop) backdrop.addEventListener('click', closeLightbox);
+  if (prevBtn) prevBtn.addEventListener('click', () => renderSlide(currentIndex - 1));
+  if (nextBtn) nextBtn.addEventListener('click', () => renderSlide(currentIndex + 1));
+
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox.classList.contains('is-open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') renderSlide(currentIndex - 1);
+    else if (e.key === 'ArrowRight') renderSlide(currentIndex + 1);
+  });
+
+  // Mobile swipe navigation inside lightbox
+  lightbox.addEventListener('touchstart', (e) => {
+    if (e.changedTouches && e.changedTouches[0]) {
+      touchStartX = e.changedTouches[0].clientX;
+    }
+  }, { passive: true });
+
+  lightbox.addEventListener('touchend', (e) => {
+    if (!lightbox.classList.contains('is-open') || !e.changedTouches || !e.changedTouches[0]) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 45) {
+      if (dx < 0) renderSlide(currentIndex + 1);
+      else renderSlide(currentIndex - 1);
+    }
+  }, { passive: true });
 }
 
 /**
