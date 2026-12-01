@@ -80,6 +80,8 @@
             <span class="jump-arrow">➔</span>
             <a href="#vsec-news" class="jump-pill">③ お知らせ（NEWS）</a>
             <span class="jump-arrow">➔</span>
+            <a href="#vsec-profile" class="jump-pill">🏀 プロフィール（PROFILE）</a>
+            <span class="jump-arrow">➔</span>
             <a href="#vsec-vision" class="jump-pill">④ 今後の展望（VISION）</a>
             <span class="jump-arrow">➔</span>
             <a href="#vsec-gallery" class="jump-pill">⑤ オフショット（GALLERY）</a>
@@ -403,6 +405,143 @@
                 <!-- 実際のNEWSセクションと同じ3列カード表示 -->
                 <div class="vmap-news-cards-grid" id="vmap-news-cards-grid">
                     <!-- JSで現在のNEWSカードを実際の見た目で描画 -->
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 ③-B：PROFILE（選手プロフィール・3つの強み・主な大会実績）
+                 ========================================================= -->
+            <section class="vmap-section" id="vsec-profile">
+                <div class="vmap-section-header">
+                    <span class="vmap-step-badge">場所 ③-B：上から4番目（PLAYER PROFILE）</span>
+                    <h2 class="vmap-section-title">「PROFILE」基本スペック・3つの強み・大会実績</h2>
+                    <a href="index.html#profile" target="_blank" class="vmap-real-link">実際のページのこの場所を見る ↗</a>
+                </div>
+                <p class="vmap-section-sub">
+                    サイトを見る人のデザインは変えず、身長・体重・所属チーム・3つの強み（AI対応）・大会実績をここからいつでも更新できます。
+                </p>
+
+                <!-- A. 基本スペック（8項目） -->
+                <div class="profile-admin-block">
+                    <div class="profile-block-head">
+                        <h3 class="profile-block-title">📏 基本スペック（8項目）</h3>
+                        <button type="button" class="admin-btn-primary" id="btn-save-profile-specs">
+                            <span>💾 基本スペックを保存する</span>
+                        </button>
+                    </div>
+                    <div class="profile-specs-grid">
+                        <div class="profile-spec-field">
+                            <label for="prof-input-height">HEIGHT（身長・cm）</label>
+                            <input type="text" id="prof-input-height" class="form-input" placeholder="192">
+                        </div>
+                        <div class="profile-spec-field">
+                            <label for="prof-input-weight">WEIGHT（体重・kg）</label>
+                            <input type="text" id="prof-input-weight" class="form-input" placeholder="88">
+                        </div>
+                        <div class="profile-spec-field">
+                            <label for="prof-input-position">POSITION（ポジション）</label>
+                            <input type="text" id="prof-input-position" class="form-input" placeholder="CF">
+                        </div>
+                        <div class="profile-spec-field">
+                            <label for="prof-input-hometown">HOMETOWN（出身地）</label>
+                            <input type="text" id="prof-input-hometown" class="form-input" placeholder="東京都">
+                        </div>
+                        <div class="profile-spec-field">
+                            <label for="prof-input-jersey">JERSEY NUMBER（背番号）</label>
+                            <input type="text" id="prof-input-jersey" class="form-input" placeholder="#33">
+                        </div>
+                        <div class="profile-spec-field">
+                            <label for="prof-input-age">AGE（年齢・数字のみ）</label>
+                            <input type="text" id="prof-input-age" class="form-input" placeholder="26">
+                        </div>
+                        <div class="profile-spec-field">
+                            <label for="prof-input-shoes">SHOES（バッシュ）</label>
+                            <input type="text" id="prof-input-shoes" class="form-input" placeholder="ASICS">
+                        </div>
+                        <div class="profile-spec-field">
+                            <label for="prof-input-team">TEAM（所属チーム）</label>
+                            <input type="text" id="prof-input-team" class="form-input" placeholder="EXCELLENCE">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- B. プレイスタイル・3つの強み（AI文章編集対応） -->
+                <div class="profile-admin-block">
+                    <div class="profile-block-head">
+                        <h3 class="profile-block-title">⚡ プレイスタイル・3つの強み（AI書き換え対応）</h3>
+                    </div>
+                    <div class="profile-strengths-grid">
+                        <div class="profile-strength-card">
+                            <span class="profile-strength-tag">01 / ALL-ROUND PLAY</span>
+                            <h4 class="profile-strength-title" id="vmap-txt-profile_strength_1_title">インサイド &amp; アウトサイド対応</h4>
+                            <p class="profile-strength-desc" id="vmap-txt-profile_strength_1_desc">192cmの高さを活かしたゴール下の攻防だけでなく、外からのドライブや合わせにも柔軟に対応できるオールラウンドなプレイエリアを持つ。</p>
+                            <button type="button" class="btn-ai-edit-text" data-ai-text-trigger="profile_strength_1">✨ AIで強み01を編集</button>
+                        </div>
+                        <div class="profile-strength-card">
+                            <span class="profile-strength-tag">02 / TRANSITION TO POST-UP</span>
+                            <h4 class="profile-strength-title" id="vmap-txt-profile_strength_2_title">トランジションからのポストアップ</h4>
+                            <p class="profile-strength-desc" id="vmap-txt-profile_strength_2_desc">攻守の切り替えの速さを活かし、相手ディフェンスの陣形が整う前に素早くインサイドへ侵入。有利な体勢からの強力なポストプレーで確実に得点を狙う。</p>
+                            <button type="button" class="btn-ai-edit-text" data-ai-text-trigger="profile_strength_2">✨ AIで強み02を編集</button>
+                        </div>
+                        <div class="profile-strength-card">
+                            <span class="profile-strength-tag">03 / REBOUND CONTROL</span>
+                            <h4 class="profile-strength-title" id="vmap-txt-profile_strength_3_title">ゴール下を制するリバウンド</h4>
+                            <p class="profile-strength-desc" id="vmap-txt-profile_strength_3_desc">オフェンス・ディフェンス問わず、粘り強いポジショニングとスクリーンアウトでボールを確保。セカンドチャンスを生み出すインサイドの柱。</p>
+                            <button type="button" class="btn-ai-edit-text" data-ai-text-trigger="profile_strength_3">✨ AIで強み03を編集</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- C. 主な大会実績（追加・編集・並び替え・削除） -->
+                <div class="profile-admin-block">
+                    <div class="profile-block-head">
+                        <h3 class="profile-block-title">🏆 主な大会実績（MAJOR ACHIEVEMENTS）</h3>
+                    </div>
+
+                    <div class="profile-achievements-admin-list" id="profile-achievements-admin-list">
+                        <!-- JSで実績カード一覧を描画 -->
+                    </div>
+
+                    <form id="profile-ach-form" class="profile-ach-form" novalidate>
+                        <input type="hidden" id="prof-ach-edit-idx" value="">
+                        <div class="profile-ach-form-title" id="prof-ach-form-heading">＋ 新しい大会実績を追加する</div>
+                        <div class="profile-ach-form-grid">
+                            <div class="profile-spec-field">
+                                <label for="prof-ach-icon">アイコン</label>
+                                <select id="prof-ach-icon" class="form-select">
+                                    <option value="🏆">🏆 トロフィー</option>
+                                    <option value="🥇">🥇 優勝・金メダル</option>
+                                    <option value="🔥">🔥 ハイライト</option>
+                                    <option value="⭐">⭐ スター</option>
+                                    <option value="🏀">🏀 バスケ</option>
+                                </select>
+                            </div>
+                            <div class="profile-spec-field">
+                                <label for="prof-ach-team">チーム・学校名 <span class="req">*</span></label>
+                                <input type="text" id="prof-ach-team" class="form-input" placeholder="例: EXCELLENCE">
+                            </div>
+                            <div class="profile-spec-field">
+                                <label for="prof-ach-badge">実績タイトル <span class="req">*</span></label>
+                                <input type="text" id="prof-ach-badge" class="form-input" placeholder="例: 東京都秋季大会 ベスト4">
+                            </div>
+                            <div class="profile-spec-field">
+                                <label for="prof-ach-sub">補足コメント（任意）</label>
+                                <input type="text" id="prof-ach-sub" class="form-input" placeholder="例: 2026年度 社会人リーグ">
+                            </div>
+                        </div>
+                        <div class="profile-ach-form-footer">
+                            <label class="profile-ach-check">
+                                <input type="checkbox" id="prof-ach-highlight">
+                                <span>✨ ゴールド枠で特別強調する（一番アピールしたい実績向け）</span>
+                            </label>
+                            <div class="profile-ach-form-btns">
+                                <button type="button" id="btn-prof-ach-cancel" class="admin-btn-outline" style="display: none;">キャンセル</button>
+                                <button type="submit" id="btn-prof-ach-submit" class="admin-btn-primary">
+                                    <span id="prof-ach-submit-text">＋ この大会実績を追加する</span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
                 </div>
             </section>
 

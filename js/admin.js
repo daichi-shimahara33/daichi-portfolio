@@ -120,7 +120,26 @@
     gallery_lead: 'コート上の真剣勝負から、遠征先でのリラックスした一コマまで。\nバスケを通じて生まれる、かけがえのない思い出と仲間との絆を大切にしています。',
     gallery_place: '都内・愛媛県・各遠征先体育館',
     gallery_activity: '練習試合・地方遠征・グルメ食べ歩き',
-    gallery_contact: '合同練習・見学・体験 随時受付中'
+    gallery_contact: '合同練習・見学・体験 随時受付中',
+    profile_height: '192',
+    profile_weight: '88',
+    profile_position: 'CF',
+    profile_hometown: '東京都',
+    profile_jersey: '#33',
+    profile_age: '26',
+    profile_shoes: 'ASICS',
+    profile_team: 'EXCELLENCE',
+    profile_strength_1_title: 'インサイド & アウトサイド対応',
+    profile_strength_1_desc: '192cmの高さを活かしたゴール下の攻防だけでなく、外からのドライブや合わせにも柔軟に対応できるオールラウンドなプレイエリアを持つ。',
+    profile_strength_2_title: 'トランジションからのポストアップ',
+    profile_strength_2_desc: '攻守の切り替えの速さを活かし、相手ディフェンスの陣形が整う前に素早くインサイドへ侵入。有利な体勢からの強力なポストプレーで確実に得点を狙う。',
+    profile_strength_3_title: 'ゴール下を制するリバウンド',
+    profile_strength_3_desc: 'オフェンス・ディフェンス問わず、粘り強いポジショニングとスクリーンアウトでボールを確保。セカンドチャンスを生み出すインサイドの柱。',
+    profile_achievements: [
+      { icon: '🏆', team: '木場レッドシャークス', badge: '東京都ベスト8', sub: '関東招待大会 出場', highlight: false },
+      { icon: '⭐', team: '深川第五中学校', badge: '学校史上初 東京都ベスト8', sub: '歴史を塗り替える快挙進出', highlight: false },
+      { icon: '🔥', team: '國學院大學久我山高校', badge: 'インターハイ 3年連続出場', sub: '全国高校総体（3大会連続）', highlight: true }
+    ]
   };
 
   // 各セクションのAIモーダル設定（ラベル・ワンタップ例文）
@@ -207,6 +226,42 @@
         '試合の真剣勝負から遠征先でのグルメや仲間との笑顔まで、バスケがある日常の思い出',
         '都内や愛媛遠征での練習風景と、コートを離れたリラックスしたオフショット集',
         'バスケを通じて出会った仲間との絆と、全力で楽しむ日々の記録'
+      ]
+    },
+    profile_strength_1: {
+      modalTitle: '🏀 PROFILE【強み 01】をAIで作成・書き換え',
+      titleKey: 'profile_strength_1_title',
+      bodyKey: 'profile_strength_1_desc',
+      titleLabel: '強みタイトル（01）',
+      bodyLabel: 'プレイスタイル解説文',
+      chips: [
+        '192cmの高さを活かしつつアウトサイドからのドライブや合わせもできるオールラウンド性',
+        '内外どちらからも得点を狙える柔軟なオフェンス力と広いシュートレンジ',
+        'サイズと機動力でミスマッチを突き続ける万能型フォワード'
+      ]
+    },
+    profile_strength_2: {
+      modalTitle: '🏀 PROFILE【強み 02】をAIで作成・書き換え',
+      titleKey: 'profile_strength_2_title',
+      bodyKey: 'profile_strength_2_desc',
+      titleLabel: '強みタイトル（02）',
+      bodyLabel: 'プレイスタイル解説文',
+      chips: [
+        '速攻・トランジションから素早くペイントへ飛び込みポストアップで得点する',
+        '攻守の切り替えの速さで相手より先にゴール下を取り切る走力とフィジカル',
+        'ビッグマンでありながら先頭を走ってチャンスを作るスピード＆パワー'
+      ]
+    },
+    profile_strength_3: {
+      modalTitle: '🏀 PROFILE【強み 03】をAIで作成・書き換え',
+      titleKey: 'profile_strength_3_title',
+      bodyKey: 'profile_strength_3_desc',
+      titleLabel: '強みタイトル（03）',
+      bodyLabel: 'プレイスタイル解説文',
+      chips: [
+        '粘り強いボックスアウトと嗅覚でオフェンス・ディフェンス両方のリバウンドを制圧',
+        'ルーズボールやセカンドチャンスに泥臭く飛び込みチームに勢いをもたらす柱',
+        'ペイントエリアを守り抜き、味方に安心感を与えるディフェンス＆リバウンド'
       ]
     }
   };
@@ -373,11 +428,12 @@
   function initEventListeners() {
     if (btnSaveAll) {
       btnSaveAll.addEventListener('click', async () => {
+        syncProfileSpecsFromInputs();
         await savePhotosData();
         await saveTextsData();
         await saveNewsData();
         await saveWorksData();
-        showToast('写真・文章・実績のすべての変更をサイトに保存しました！', 'success');
+        showToast('写真・文章・プロフィール・実績のすべての変更をサイトに保存しました！', 'success');
       });
     }
 
@@ -464,6 +520,7 @@
     initWorksAdminEvents();
     initCloudAndAlbumFilters();
     initNewsSnsFeature();
+    initProfileAdminEvents();
 
     if (form) {
       dateInput.addEventListener('input', updateLivePreview);
@@ -670,11 +727,13 @@
    */
   function renderVisualTexts() {
     Object.entries(textsData).forEach(([key, val]) => {
+      if (typeof val !== 'string' && typeof val !== 'number') return;
       const el = document.getElementById(`vmap-txt-${key}`);
-      if (el && val != null) {
+      if (el) {
         el.innerHTML = escapeHtml(String(val)).replace(/\n/g, '<br>');
       }
     });
+    renderProfileAdmin();
   }
 
   /**
@@ -811,6 +870,26 @@
           meta2: wMeta2,
           body: `${clean}。スマホでの見やすさや表示スピード、SEO対策・お問い合わせ導線まで一貫して最適化し、集客・ブランディングに直結する構成を実現しました。`,
           quote: '「スピード・品質・成果にこだわったワンストップ制作」'
+        }
+      ];
+    }
+
+    if (target && target.startsWith('profile_strength')) {
+      return [
+        {
+          badge: '🔥 パターンA：迫力・アスリート重視',
+          title: shortCore.replace(/…$/, ''),
+          body: `${clean}。192cmの恵まれたサイズと高い運動量を武器に、勝負どころで確実にチームへ流れを引き寄せる最大の強み。`
+        },
+        {
+          badge: '⚡ パターンB：スマート・戦術解説スタイル',
+          title: `${shortCore.slice(0, 18)}による圧倒的優位`,
+          body: `${clean}。状況判断の速さと正確なポジショニングで相手の守備を崩し、オフェンス・ディフェンス両面で安定した貢献を生み出す。`
+        },
+        {
+          badge: '🤝 パターンC：チーム貢献・泥臭さ重視',
+          title: `チームを勝たせる${shortCore.slice(0, 14)}`,
+          body: `${clean}。スタッツに表れにくいハードワークも厭わず、仲間が気持ちよくプレーできる土台を作り続けるインサイドの柱。`
         }
       ];
     }
@@ -2637,6 +2716,200 @@
       modalXBtn.addEventListener('click', () => {
         const intentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(modalTa.value)}`;
         window.open(intentUrl, '_blank', 'noopener');
+      });
+    }
+  }
+
+  /* =========================================================================
+   * ③ PROFILE管理（基本スペック・3つの強み・主な大会実績）
+   * ========================================================================= */
+  const PROFILE_SPEC_FIELDS = [
+    { key: 'profile_height', inputId: 'prof-input-height' },
+    { key: 'profile_weight', inputId: 'prof-input-weight' },
+    { key: 'profile_position', inputId: 'prof-input-position' },
+    { key: 'profile_hometown', inputId: 'prof-input-hometown' },
+    { key: 'profile_jersey', inputId: 'prof-input-jersey' },
+    { key: 'profile_age', inputId: 'prof-input-age' },
+    { key: 'profile_shoes', inputId: 'prof-input-shoes' },
+    { key: 'profile_team', inputId: 'prof-input-team' }
+  ];
+
+  function ensureProfileAchievements() {
+    if (!Array.isArray(textsData.profile_achievements)) {
+      textsData.profile_achievements = JSON.parse(JSON.stringify(DEFAULT_TEXTS_DATA.profile_achievements));
+    }
+    return textsData.profile_achievements;
+  }
+
+  function syncProfileSpecsFromInputs() {
+    PROFILE_SPEC_FIELDS.forEach(({ key, inputId }) => {
+      const el = document.getElementById(inputId);
+      if (el) {
+        const val = el.value.trim();
+        if (val) textsData[key] = val;
+      }
+    });
+  }
+
+  function renderProfileAdmin() {
+    // 1. 基本スペック入力欄に現在値をセット
+    PROFILE_SPEC_FIELDS.forEach(({ key, inputId }) => {
+      const el = document.getElementById(inputId);
+      if (el && textsData[key] != null) {
+        el.value = String(textsData[key]);
+      }
+    });
+
+    // 2. 主な大会実績リストを描画
+    const listEl = document.getElementById('profile-achievements-admin-list');
+    if (!listEl) return;
+    const list = ensureProfileAchievements();
+    listEl.innerHTML = '';
+
+    list.forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.className = `profile-ach-row${item.highlight ? ' is-highlight' : ''}`;
+      row.innerHTML = `
+        <div class="profile-ach-row-icon">${escapeHtml(item.icon || '🏆')}</div>
+        <div class="profile-ach-row-info">
+          <div class="profile-ach-row-team">${escapeHtml(item.team || '')}</div>
+          <div class="profile-ach-row-badges">
+            <span class="profile-ach-badge${item.highlight ? ' is-gold' : ''}">${escapeHtml(item.badge || '')}</span>
+            ${item.sub ? `<span class="profile-ach-sub">${escapeHtml(item.sub)}</span>` : ''}
+          </div>
+        </div>
+        <div class="profile-ach-row-actions">
+          <button type="button" class="btn-order-move btn-ach-up" ${idx === 0 ? 'disabled' : ''} title="上へ移動">↑</button>
+          <button type="button" class="btn-order-move btn-ach-down" ${idx === list.length - 1 ? 'disabled' : ''} title="下へ移動">↓</button>
+          <button type="button" class="btn-action-edit btn-ach-edit">編集</button>
+          <button type="button" class="btn-action-delete btn-ach-del">削除</button>
+        </div>
+      `;
+
+      row.querySelector('.btn-ach-up').addEventListener('click', async () => {
+        if (idx <= 0) return;
+        const tmp = list[idx - 1];
+        list[idx - 1] = list[idx];
+        list[idx] = tmp;
+        await saveTextsData();
+        renderProfileAdmin();
+        showToast('大会実績の順番を変更しました', 'success');
+      });
+
+      row.querySelector('.btn-ach-down').addEventListener('click', async () => {
+        if (idx >= list.length - 1) return;
+        const tmp = list[idx + 1];
+        list[idx + 1] = list[idx];
+        list[idx] = tmp;
+        await saveTextsData();
+        renderProfileAdmin();
+        showToast('大会実績の順番を変更しました', 'success');
+      });
+
+      row.querySelector('.btn-ach-edit').addEventListener('click', () => {
+        startEditAchievement(idx);
+      });
+
+      row.querySelector('.btn-ach-del').addEventListener('click', async () => {
+        if (!window.confirm(`実績「${item.team} / ${item.badge}」を削除しますか？`)) return;
+        list.splice(idx, 1);
+        await saveTextsData();
+        resetAchievementForm();
+        renderProfileAdmin();
+        showToast('大会実績を削除しました', 'success');
+      });
+
+      listEl.appendChild(row);
+    });
+  }
+
+  function startEditAchievement(idx) {
+    const list = ensureProfileAchievements();
+    const item = list[idx];
+    if (!item) return;
+
+    const editIdxEl = document.getElementById('prof-ach-edit-idx');
+    const iconEl = document.getElementById('prof-ach-icon');
+    const teamEl = document.getElementById('prof-ach-team');
+    const badgeEl = document.getElementById('prof-ach-badge');
+    const subEl = document.getElementById('prof-ach-sub');
+    const hlEl = document.getElementById('prof-ach-highlight');
+    const headingEl = document.getElementById('prof-ach-form-heading');
+    const submitTextEl = document.getElementById('prof-ach-submit-text');
+    const cancelBtn = document.getElementById('btn-prof-ach-cancel');
+
+    if (editIdxEl) editIdxEl.value = String(idx);
+    if (iconEl) iconEl.value = item.icon || '🏆';
+    if (teamEl) teamEl.value = item.team || '';
+    if (badgeEl) badgeEl.value = item.badge || '';
+    if (subEl) subEl.value = item.sub || '';
+    if (hlEl) hlEl.checked = Boolean(item.highlight);
+    if (headingEl) headingEl.textContent = `✏️ 大会実績「${item.team}」を編集中`;
+    if (submitTextEl) submitTextEl.textContent = '💾 この変更を保存する';
+    if (cancelBtn) cancelBtn.style.display = 'inline-flex';
+    if (teamEl) teamEl.focus();
+  }
+
+  function resetAchievementForm() {
+    const formEl = document.getElementById('profile-ach-form');
+    const editIdxEl = document.getElementById('prof-ach-edit-idx');
+    const headingEl = document.getElementById('prof-ach-form-heading');
+    const submitTextEl = document.getElementById('prof-ach-submit-text');
+    const cancelBtn = document.getElementById('btn-prof-ach-cancel');
+
+    if (formEl) formEl.reset();
+    if (editIdxEl) editIdxEl.value = '';
+    if (headingEl) headingEl.textContent = '＋ 新しい大会実績を追加する';
+    if (submitTextEl) submitTextEl.textContent = '＋ この大会実績を追加する';
+    if (cancelBtn) cancelBtn.style.display = 'none';
+  }
+
+  function initProfileAdminEvents() {
+    const btnSaveSpecs = document.getElementById('btn-save-profile-specs');
+    if (btnSaveSpecs) {
+      btnSaveSpecs.addEventListener('click', async () => {
+        syncProfileSpecsFromInputs();
+        await saveTextsData();
+        renderVisualTexts();
+        showToast('基本スペック（8項目）を保存しました！', 'success');
+      });
+    }
+
+    const achForm = document.getElementById('profile-ach-form');
+    const cancelBtn = document.getElementById('btn-prof-ach-cancel');
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', resetAchievementForm);
+    }
+
+    if (achForm) {
+      achForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const editIdxStr = (document.getElementById('prof-ach-edit-idx')?.value || '').trim();
+        const icon = document.getElementById('prof-ach-icon')?.value || '🏆';
+        const team = (document.getElementById('prof-ach-team')?.value || '').trim();
+        const badge = (document.getElementById('prof-ach-badge')?.value || '').trim();
+        const sub = (document.getElementById('prof-ach-sub')?.value || '').trim();
+        const highlight = Boolean(document.getElementById('prof-ach-highlight')?.checked);
+
+        if (!team || !badge) {
+          showToast('チーム・学校名と実績タイトルを入力してください', 'error');
+          return;
+        }
+
+        const list = ensureProfileAchievements();
+        const record = { icon, team, badge, sub, highlight };
+
+        if (editIdxStr !== '' && !Number.isNaN(Number(editIdxStr))) {
+          list[Number(editIdxStr)] = record;
+          showToast('大会実績を更新しました！', 'success');
+        } else {
+          list.push(record);
+          showToast('新しい大会実績を追加しました！', 'success');
+        }
+
+        await saveTextsData();
+        resetAchievementForm();
+        renderProfileAdmin();
       });
     }
   }

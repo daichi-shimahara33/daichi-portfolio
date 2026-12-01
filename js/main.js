@@ -215,17 +215,41 @@ async function loadDynamicPhotos() {
  */
 async function loadDynamicTexts() {
   const textSlots = document.querySelectorAll('[data-text-slot]');
-  if (!textSlots.length) return;
+  const achievementsGrid = document.getElementById('profileAchievementsGrid');
+  if (!textSlots.length && !achievementsGrid) return;
 
   const textData = await fetchDataWithFallback('/api/texts', 'data/site_texts.json', 'ds_portfolio_texts_data');
   if (!textData || typeof textData !== 'object') return;
 
   textSlots.forEach((el) => {
     const key = el.getAttribute('data-text-slot');
-    if (key && textData[key] != null && String(textData[key]).trim() !== '') {
-      el.innerHTML = escapeHtml(String(textData[key])).replace(/\n/g, '<br>');
+    const val = key ? textData[key] : null;
+    if ((typeof val === 'string' || typeof val === 'number') && String(val).trim() !== '') {
+      el.innerHTML = escapeHtml(String(val)).replace(/\n/g, '<br>');
     }
   });
+
+  if (achievementsGrid && Array.isArray(textData.profile_achievements) && textData.profile_achievements.length > 0) {
+    achievementsGrid.innerHTML = textData.profile_achievements.map((item) => {
+      const icon = escapeHtml(item.icon || '🏆');
+      const team = escapeHtml(item.team || '');
+      const badge = escapeHtml(item.badge || '');
+      const sub = escapeHtml(item.sub || '');
+      const isHighlight = Boolean(item.highlight);
+      return `
+        <div class="achievement-item${isHighlight ? ' highlight-achievement' : ''}">
+          <div class="achievement-icon-wrap" aria-hidden="true">${icon}</div>
+          <div class="achievement-info">
+            <div class="achievement-team">${team}</div>
+            <div class="achievement-desc">
+              <span class="achieve-badge${isHighlight ? ' badge-gold' : ''}">${badge}</span>
+              ${sub ? `<span class="achieve-sub">${sub}</span>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
 }
 
 /**

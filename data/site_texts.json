@@ -15,6 +15,43 @@
   "gallery_lead": "コート上の真剣勝負から、遠征先でのリラックスした一コマまで。\nバスケを通じて生まれる、かけがえのない思い出と仲間との絆を大切にしています。",
   "gallery_place": "都内・愛媛県・各遠征先体育館",
   "gallery_activity": "練習試合・地方遠征・グルメ食べ歩き",
-  "gallery_contact": "合同練習・見学・体験 随時受付中"
+  "gallery_contact": "合同練習・見学・体験 随時受付中",
+  "profile_height": "192",
+  "profile_weight": "88",
+  "profile_position": "CF",
+  "profile_hometown": "東京都",
+  "profile_jersey": "#33",
+  "profile_age": "26",
+  "profile_shoes": "ASICS",
+  "profile_team": "EXCELLENCE",
+  "profile_strength_1_title": "インサイド & アウトサイド対応",
+  "profile_strength_1_desc": "192cmの高さを活かしたゴール下の攻防だけでなく、外からのドライブや合わせにも柔軟に対応できるオールラウンドなプレイエリアを持つ。",
+  "profile_strength_2_title": "トランジションからのポストアップ",
+  "profile_strength_2_desc": "攻守の切り替えの速さを活かし、相手ディフェンスの陣形が整う前に素早くインサイドへ侵入。有利な体勢からの強力なポストプレーで確実に得点を狙う。",
+  "profile_strength_3_title": "ゴール下を制するリバウンド",
+  "profile_strength_3_desc": "オフェンス・ディフェンス問わず、粘り強いポジショニングとスクリーンアウトでボールを確保。セカンドチャンスを生み出すインサイドの柱。",
+  "profile_achievements": [
+    {
+      "icon": "🏆",
+      "team": "木場レッドシャークス",
+      "badge": "東京都ベスト8",
+      "sub": "関東招待大会 出場",
+      "highlight": false
+    },
+    {
+      "icon": "⭐",
+      "team": "深川第五中学校",
+      "badge": "学校史上初 東京都ベスト8",
+      "sub": "歴史を塗り替える快挙進出",
+      "highlight": false
+    },
+    {
+      "icon": "🔥",
+      "team": "國學院大學久我山高校",
+      "badge": "インターハイ 3年連続出場",
+      "sub": "全国高校総体（3大会連続）",
+      "highlight": true
+    }
+  ]
 }
 
