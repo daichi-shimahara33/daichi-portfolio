@@ -46,6 +46,7 @@
     <link rel="icon" type="image/svg+xml" href="images/icon-33.svg">
     <link rel="apple-touch-icon" href="images/icon-33.svg">
     <link rel="manifest" href="site.webmanifest">
+    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
 
     <!-- Google 検索エンジン向け構造化データ (JSON-LD: WebPage + CreativeWork + BreadcrumbList) -->
     <script type="application/ld+json">
@@ -1050,9 +1051,27 @@
                 <a href="#works">WORKS</a>
                 <a href="#contact">CONTACT</a>
             </nav>
+            <div class="footer-card-actions">
+                <button type="button" class="footer-card-btn" data-open-digital-card>
+                    <span>🪪 デジタル名刺・QRコード</span>
+                </button>
+                <button type="button" class="footer-card-btn footer-share-btn" data-share-site>
+                    <span>📤 このサイトを共有</span>
+                </button>
+            </div>
             <p class="footer-note">&copy; 2026 DAICHI SHIMAHARA. Official Portfolio Page | Built from Scratch</p>
         </div>
     </footer>
+
+    <!-- スマホ専用：下部にそっと出るクイック相談バー（#contact表示時は自動非表示） -->
+    <div class="works-mobile-cta-bar" id="worksMobileCtaBar" aria-hidden="true">
+        <a href="#contact" class="mobile-cta-primary" id="mobileCtaEstimateBtn">
+            <span>💬 無料見積もり・相談</span>
+        </a>
+        <a href="https://ig.me/m/ds.2084" target="_blank" rel="noopener noreferrer" class="mobile-cta-ig">
+            <span>📸 インスタDM</span>
+        </a>
+    </div>
 
     <!-- トップへ戻るフローティングボタン -->
     <button type="button" class="back-to-top-btn" id="backToTopBtn" aria-label="ページの一番上へ戻る">

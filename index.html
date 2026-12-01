@@ -46,6 +46,8 @@
     <link rel="icon" type="image/svg+xml" href="images/icon-33.svg">
     <link rel="apple-touch-icon" href="images/icon-33.svg">
     <link rel="manifest" href="site.webmanifest">
+    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+    <link rel="preload" as="image" href="https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093955/avfuiwgqjdvtjwek0hhc.jpg" fetchpriority="high">
 
     <!-- Google 検索エンジン向け構造化データ (JSON-LD / 画面表示には一切影響しません) -->
     <script type="application/ld+json">
@@ -68,7 +70,7 @@
           "name": "島原 大智",
           "alternateName": ["島原大智", "DAICHI SHIMAHARA", "Daichi Shimahara #33"],
           "url": "https://daichi-portfolio-lmgl.vercel.app/",
-          "image": "https://daichi-portfolio-lmgl.vercel.app/https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093955/avfuiwgqjdvtjwek0hhc.jpg",
+          "image": "https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093955/avfuiwgqjdvtjwek0hhc.jpg",
           "jobTitle": ["バスケットボール選手", "Webクリエイター", "映像クリエイター", "Basketball Player", "Web Developer", "Video Creator"],
           "description": "東京都社会人バスケットボールクラブ『EXCELLENCE』所属（#33 / CF / 192cm）。國學院大學久我山高校でインターハイ3年連続出場。Webサイト制作・プロモーションおよび卒団記念映像制作を手がけるアスリート＆クリエイター。",
           "height": "192 cm",
@@ -187,6 +189,8 @@
             <li class="mobile-nav-divider" aria-hidden="true"><span>WORKS &amp; CONTACT / 実績・ご相談（別ページ）</span></li>
             <li><a href="works.html#works">WORKS <span class="nav-sub">/ 制作実績</span></a></li>
             <li><a href="works.html#contact">CONTACT <span class="nav-sub">/ お見積もり・お問い合わせ</span></a></li>
+            <li class="mobile-nav-divider" aria-hidden="true"><span>DIGITAL CARD / 会場ですぐ共有</span></li>
+            <li><button type="button" class="mobile-nav-card-btn" data-open-digital-card>🪪 デジタル名刺・QRコードを表示</button></li>
         </ul>
     </div>
 
@@ -948,6 +952,14 @@
                 <a href="works.html#works">WORKS</a>
                 <a href="works.html#contact">CONTACT</a>
             </nav>
+            <div class="footer-card-actions">
+                <button type="button" class="footer-card-btn" data-open-digital-card>
+                    <span>🪪 デジタル名刺・QRコード</span>
+                </button>
+                <button type="button" class="footer-card-btn footer-share-btn" data-share-site>
+                    <span>📤 このサイトを共有</span>
+                </button>
+            </div>
             <p class="footer-note">&copy; 2026 DAICHI SHIMAHARA. Official Portfolio Page | Built from Scratch</p>
         </div>
     </footer>

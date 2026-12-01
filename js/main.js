@@ -18,6 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initWnbaTeamSpotlight();
   initInsightAccordions();
   initEstimateCalculator();
+  initScrollProgressBar();
+  initWorksMobileCtaBar();
+  initDigitalBusinessCard();
 });
 
 /**
@@ -1347,5 +1350,226 @@ ${msg}
     });
   }
 }
+
+/**
+ * ③ Top Gold Scroll Progress Bar (GPU-accelerated, zero layout thrash)
+ */
+function initScrollProgressBar() {
+  if (document.getElementById('scrollProgressBar')) return;
+
+  const bar = document.createElement('div');
+  bar.id = 'scrollProgressBar';
+  bar.className = 'scroll-progress-bar';
+  bar.setAttribute('aria-hidden', 'true');
+  bar.innerHTML = '<div class="scroll-progress-fill" id="scrollProgressFill"></div>';
+  document.body.prepend(bar);
+
+  const fill = document.getElementById('scrollProgressFill');
+  let ticking = false;
+
+  const update = () => {
+    const doc = document.documentElement;
+    const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+    const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    if (fill) {
+      fill.style.transform = `scaleX(${ratio})`;
+    }
+    ticking = false;
+  };
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      window.requestAnimationFrame(update);
+      ticking = true;
+    }
+  }, { passive: true });
+  window.addEventListener('resize', update, { passive: true });
+  update();
+}
+
+/**
+ * ① Works Page Mobile Sticky Quick-CTA Bar (auto-hides when #contact is in view)
+ */
+function initWorksMobileCtaBar() {
+  const bar = document.getElementById('worksMobileCtaBar');
+  const contactSection = document.getElementById('contact');
+  if (!bar) return;
+
+  let contactInView = false;
+
+  const syncBar = () => {
+    const shouldShow = window.scrollY > 240 && !contactInView;
+    bar.classList.toggle('is-visible', shouldShow);
+    bar.setAttribute('aria-hidden', String(!shouldShow));
+    document.body.classList.toggle('has-mobile-cta-bar', shouldShow);
+  };
+
+  if (contactSection && 'IntersectionObserver' in window) {
+    const obs = new IntersectionObserver((entries) => {
+      contactInView = entries.some((entry) => entry.isIntersecting);
+      syncBar();
+    }, { threshold: 0.08 });
+    obs.observe(contactSection);
+  }
+
+  window.addEventListener('scroll', syncBar, { passive: true });
+  syncBar();
+}
+
+/**
+ * ② Digital Business Card (Offline QR Code Modal) & 1-Tap Native Share
+ */
+function initDigitalBusinessCard() {
+  const SHARE_URL = 'https://daichi-portfolio-lmgl.vercel.app/';
+  const SHARE_TITLE = '島原大智 (DAICHI SHIMAHARA #33) 公式ポートフォリオ';
+  const SHARE_TEXT = '192cm現役バスケ選手（EXCELLENCE #33）× Web・映像クリエイター 島原大智の公式ホームページ';
+
+  const showFloatingNotice = (msg) => {
+    let el = document.getElementById('siteFloatingNotice');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'siteFloatingNotice';
+      el.className = 'site-floating-notice';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('is-show');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove('is-show'), 2800);
+  };
+
+  const copyUrl = async (url) => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+        return true;
+      }
+    } catch (_) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  };
+
+  const shareSite = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL });
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    const ok = await copyUrl(SHARE_URL);
+    showFloatingNotice(ok ? '✓ サイトURLをコピーしました！そのままLINEやSNSに貼れます' : 'URLのコピーに失敗しました');
+  };
+
+  let modal = document.getElementById('digitalCardModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'digitalCardModal';
+    modal.className = 'digital-card-modal';
+    modal.setAttribute('aria-hidden', 'true');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', '島原大智 デジタル名刺・QRコード');
+    modal.innerHTML = `
+      <div class="digital-card-backdrop" id="digitalCardBackdrop"></div>
+      <div class="digital-card-sheet">
+        <button type="button" class="digital-card-close" id="digitalCardCloseBtn" aria-label="閉じる">&times;</button>
+        <div class="digital-card-head">
+          <span class="digital-card-pill">DIGITAL CARD // #33</span>
+          <h3 class="digital-card-name">DAICHI <span>SHIMAHARA</span></h3>
+          <p class="digital-card-role">島原 大智｜EXCELLENCE #33 ・ Web＆映像クリエイター</p>
+        </div>
+        <div class="digital-card-qr-box">
+          <img src="images/qr-daichi.svg" alt="島原大智 公式ポートフォリオ QRコード" width="210" height="210">
+        </div>
+        <p class="digital-card-scan-hint">📱 スマホのカメラで読み取ると公式ページが開きます</p>
+        <div class="digital-card-url-pill">daichi-portfolio-lmgl.vercel.app</div>
+        <div class="digital-card-actions">
+          <button type="button" class="dcard-btn dcard-btn-primary" id="dcardShareBtn">
+            <span>📤 LINE・AirDropで共有する</span>
+          </button>
+          <button type="button" class="dcard-btn dcard-btn-secondary" id="dcardCopyBtn">
+            <span>🔗 URLをコピー</span>
+          </button>
+        </div>
+        <a href="https://www.instagram.com/ds.2084/" target="_blank" rel="noopener noreferrer" class="dcard-ig-link">
+          Instagram @ds.2084 を開く ↗
+        </a>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
+
+  const openModal = () => {
+    // Close mobile nav drawer if currently open
+    const mobileNav = document.getElementById('mobile-nav');
+    const menuToggle = document.querySelector('.menu-toggle');
+    if (mobileNav && mobileNav.classList.contains('is-open')) {
+      mobileNav.classList.remove('is-open');
+      if (menuToggle) {
+        menuToggle.classList.remove('is-open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      }
+    }
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeModal = () => {
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  };
+
+  document.querySelectorAll('[data-open-digital-card]').forEach((btn) => {
+    btn.addEventListener('click', openModal);
+  });
+
+  document.querySelectorAll('[data-share-site]').forEach((btn) => {
+    btn.addEventListener('click', shareSite);
+  });
+
+  const closeBtn = document.getElementById('digitalCardCloseBtn');
+  const backdrop = document.getElementById('digitalCardBackdrop');
+  const shareBtn = document.getElementById('dcardShareBtn');
+  const copyBtn = document.getElementById('dcardCopyBtn');
+
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (backdrop) backdrop.addEventListener('click', closeModal);
+  if (shareBtn) shareBtn.addEventListener('click', shareSite);
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      const ok = await copyUrl(SHARE_URL);
+      showFloatingNotice(ok ? '✓ URLをコピーしました！' : 'コピーに失敗しました');
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+      closeModal();
+    }
+  });
+
+  // Auto-open when visiting .../#card directly (bookmarkable on home screen!)
+  if (window.location.hash === '#card') {
+    openModal();
+  }
+}
+
 
 
