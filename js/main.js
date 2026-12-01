@@ -1136,7 +1136,7 @@ ${msg}
             'Accept': 'application/json'
           },
           body: JSON.stringify({
-            _subject: `【🔥ポートフォリオ問い合わせ】${name}様（${spec.category}）`,
+            _subject: `【ポートフォリオ問い合わせ】${name}様（${spec.category}）`,
             _template: 'table',
             _captcha: 'false',
             _replyto: email,
