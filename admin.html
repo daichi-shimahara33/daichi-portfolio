@@ -350,7 +350,7 @@
                             <div class="preview-container">
                                 <article class="news-card" id="live-preview-card">
                                     <div class="news-card-img-wrap">
-                                        <img src="images/SuUS89tdQ3m_J9UOu82GOg.jpg" id="prev-img" alt="プレビュー画像">
+                                        <img src="https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093996/rnmyfsggkllbzmfnih0j.jpg" id="prev-img" alt="プレビュー画像">
                                         <span class="news-badge badge-game" id="prev-badge">GAME</span>
                                     </div>
                                     <div class="news-card-body">
@@ -359,6 +359,42 @@
                                         <p class="news-desc" id="prev-desc">本文プレビュー</p>
                                     </div>
                                 </article>
+                            </div>
+
+                            <!-- ★ ② NEWS × SNS連動：インスタ＆X投稿文 自動作成ボックス ★ -->
+                            <div class="sns-composer-box" id="news-sns-box">
+                                <div class="sns-composer-head">
+                                    <div>
+                                        <span class="sns-badge-pill">📱 NEWS × SNS連動</span>
+                                        <h4 class="sns-composer-title">Instagram / X 投稿文（自動作成）</h4>
+                                    </div>
+                                    <button type="button" class="sns-refresh-btn" id="btn-news-sns-refresh" title="記事の内容から投稿文を作り直す">🔄 記事から再作成</button>
+                                </div>
+
+                                <div class="sns-tabs" role="tablist" aria-label="SNSプラットフォーム選択">
+                                    <button type="button" class="sns-tab-btn is-active" data-inline-sns-platform="instagram" role="tab" aria-selected="true">📸 Instagram用</button>
+                                    <button type="button" class="sns-tab-btn" data-inline-sns-platform="x" role="tab" aria-selected="false">𝕏 X（旧Twitter）用</button>
+                                </div>
+
+                                <div class="sns-tone-bar">
+                                    <span class="sns-tone-label">トーン：</span>
+                                    <button type="button" class="sns-tone-chip is-active" data-inline-sns-tone="standard">✨ 標準</button>
+                                    <button type="button" class="sns-tone-chip" data-inline-sns-tone="casual">😊 カジュアル</button>
+                                    <button type="button" class="sns-tone-chip" data-inline-sns-tone="passionate">🔥 熱量高め</button>
+                                </div>
+
+                                <textarea id="news-sns-textarea" class="sns-textarea" rows="7" aria-label="SNS投稿文"></textarea>
+
+                                <div class="sns-meta-row">
+                                    <span class="sns-hint-text" id="news-sns-hint">このままコピーしてInstagramに貼り付けるだけ！</span>
+                                    <span class="sns-char-count" id="news-sns-char-count">0文字</span>
+                                </div>
+
+                                <div class="sns-action-row">
+                                    <button type="button" class="sns-btn-copy" id="btn-news-sns-copy">📋 投稿文をコピー</button>
+                                    <button type="button" class="sns-btn-ig" id="btn-news-sns-ig">📸 コピーしてInstagramを開く ↗</button>
+                                    <button type="button" class="sns-btn-x" id="btn-news-sns-x" style="display: none;">𝕏 投稿画面を開く ↗</button>
+                                </div>
                             </div>
                         </section>
                     </div>
@@ -903,6 +939,52 @@
                             <span>💾 この文章をサイトに反映する</span>
                         </button>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================
+         📱 NEWS × SNS連動：投稿済みニュースのワンタップSNSシェアモーダル
+         ================================================================= -->
+    <div class="photo-picker-modal" id="sns-share-modal" aria-hidden="true">
+        <div class="photo-picker-backdrop" id="sns-share-backdrop"></div>
+        <div class="photo-picker-dialog sns-share-dialog" role="dialog" aria-modal="true"
+            aria-labelledby="sns-modal-title">
+            <div class="picker-modal-header">
+                <div>
+                    <span class="sns-badge-pill">📱 NEWS × SNS連動</span>
+                    <h3 class="picker-modal-title" id="sns-modal-title" style="margin-top: 6px;">SNS投稿文をワンタップ作成</h3>
+                    <p class="picker-modal-sub" id="sns-modal-sub">記事の内容とハッシュタグを自動整形しました。このままコピーまたは投稿画面を開けます。</p>
+                </div>
+                <button type="button" class="picker-close-btn" id="sns-modal-close-btn" aria-label="閉じる">✕</button>
+            </div>
+
+            <div class="sns-modal-body">
+                <div class="sns-tabs" role="tablist" aria-label="SNSプラットフォーム選択">
+                    <button type="button" class="sns-tab-btn is-active" data-modal-sns-platform="instagram" role="tab" aria-selected="true">📸 Instagram用（ハッシュタグ付き）</button>
+                    <button type="button" class="sns-tab-btn" data-modal-sns-platform="x" role="tab" aria-selected="false">𝕏 X（旧Twitter）用（140字）</button>
+                </div>
+
+                <div class="sns-tone-bar">
+                    <span class="sns-tone-label">トーン切替：</span>
+                    <button type="button" class="sns-tone-chip is-active" data-modal-sns-tone="standard">✨ 標準</button>
+                    <button type="button" class="sns-tone-chip" data-modal-sns-tone="casual">😊 カジュアル</button>
+                    <button type="button" class="sns-tone-chip" data-modal-sns-tone="passionate">🔥 熱量高め</button>
+                    <button type="button" class="sns-refresh-btn" id="btn-modal-sns-refresh" style="margin-left: auto;">🔄 自動文章に戻す</button>
+                </div>
+
+                <textarea id="sns-modal-textarea" class="sns-textarea" rows="9" aria-label="SNS投稿文（モーダル）"></textarea>
+
+                <div class="sns-meta-row">
+                    <span class="sns-hint-text" id="sns-modal-hint">コピーしてInstagramアプリで写真を選び、そのまま貼り付けて投稿できます！</span>
+                    <span class="sns-char-count" id="sns-modal-char-count">0文字</span>
+                </div>
+
+                <div class="sns-action-row">
+                    <button type="button" class="sns-btn-copy" id="btn-modal-sns-copy">📋 投稿文をコピー</button>
+                    <button type="button" class="sns-btn-ig" id="btn-modal-sns-ig">📸 コピーしてInstagramを開く ↗</button>
+                    <button type="button" class="sns-btn-x" id="btn-modal-sns-x" style="display: none;">𝕏 この内容でX投稿画面を開く ↗</button>
                 </div>
             </div>
         </div>

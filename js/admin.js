@@ -463,6 +463,7 @@
     initAiWriterModal();
     initWorksAdminEvents();
     initCloudAndAlbumFilters();
+    initNewsSnsFeature();
 
     if (form) {
       dateInput.addEventListener('input', updateLivePreview);
@@ -1015,8 +1016,9 @@
         if (titleInput) titleInput.value = prop.title || '';
         if (descTextarea) descTextarea.value = prop.body || '';
         if (categorySelect && prop.category) categorySelect.value = prop.category;
+        inlineSnsState.manual = false;
         updateLivePreview();
-        showToast('タイトルと本文を自動入力しました！', 'success');
+        showToast('タイトル・本文とSNS投稿文（インスタ＆X用）を自動作成しました！', 'success');
       }
     );
   }
@@ -1051,8 +1053,9 @@
           <p class="news-desc" style="font-size: 0.82rem; -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;">${escapeHtml(item.desc)}</p>
         </div>
         <div class="vmap-news-actions-bar">
-          <button type="button" class="btn-swap-photo btn-news-photo-only">📸 写真変更</button>
-          <button type="button" class="btn-action-edit btn-news-edit" style="flex:1;">✨ AI文章・編集</button>
+          <button type="button" class="btn-swap-photo btn-news-photo-only">📸 写真</button>
+          <button type="button" class="btn-news-sns">📱 SNS投稿</button>
+          <button type="button" class="btn-action-edit btn-news-edit" style="flex:1;">✨ 編集</button>
           <button type="button" class="btn-action-delete btn-news-del">削除</button>
         </div>
       `;
@@ -1065,6 +1068,10 @@
           renderLibraryAdmin();
           showToast(`NEWS ${idx + 1}枚目の写真を変更しました！`, 'success');
         });
+      });
+
+      card.querySelector('.btn-news-sns').addEventListener('click', () => {
+        openSnsShareModal(item);
       });
 
       card.querySelector('.btn-news-edit').addEventListener('click', () => {
@@ -1878,6 +1885,8 @@
     prevTitle.textContent = title;
     prevDesc.textContent = desc;
     prevImg.src = img;
+
+    syncInlineSnsPost();
   }
 
   async function handleFormSubmit(e) {
@@ -1952,6 +1961,7 @@
 
     formModeTitle.textContent = 'お知らせを編集（上のAIライターで書き直しもOK）';
     btnSubmitText.textContent = '変更を保存する';
+    inlineSnsState.manual = false;
     if (vmapNewsEditorBox) {
       vmapNewsEditorBox.style.display = 'block';
       vmapNewsEditorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1961,6 +1971,7 @@
 
   function cancelEdit() {
     editingItemId = null;
+    inlineSnsState.manual = false;
     if (editIdInput) editIdInput.value = '';
     if (formModeTitle) formModeTitle.textContent = '新しいお知らせを投稿';
     if (btnSubmitText) btnSubmitText.textContent = 'この内容で保存する';
@@ -2176,6 +2187,458 @@
 
   async function saveWorksData() {
     await persistResource(API_WORKS_URL, LS_WORKS_KEY, worksList);
+  }
+
+  /* =========================================================================
+   * ② NEWS × SNS連動（Instagram / X 投稿文自動作成 ＆ ワンタップコピー・起動）
+   * ========================================================================= */
+  const SITE_BASE_URL = 'https://daichi-portfolio-lmgl.vercel.app';
+  const INSTAGRAM_PROFILE_URL = 'https://www.instagram.com/ds.2084/';
+
+  const inlineSnsState = {
+    platform: 'instagram',
+    tone: 'standard',
+    manual: false
+  };
+
+  const modalSnsState = {
+    item: null,
+    platform: 'instagram',
+    tone: 'standard'
+  };
+
+  const SNS_CATEGORY_PRESETS = {
+    GAME: {
+      emoji: '🏀',
+      leadStandard: '【試合結果・活動報告】',
+      leadCasual: '週末の試合レポート🏀',
+      leadPassionate: '🔥 GAME REPORT // 勝利の記録',
+      ctaIg: '詳しいレポートはプロフィールのサイトリンクからチェックしてください👇',
+      tagsIg: ['#島原大智', '#DAICHI33', '#EXCELLENCE', '#社会人バスケ', '#バスケ', '#東京都バスケ', '#バスケットボール'],
+      tagsX: ['#島原大智', '#社会人バスケ', '#EXCELLENCE']
+    },
+    VISIT: {
+      emoji: '✈️',
+      leadStandard: '【遠征・チーム訪問レポート】',
+      leadCasual: '遠征＆合同練習に行ってきました✈️🏀',
+      leadPassionate: '🔥 地方遠征＆チーム訪問レポート',
+      ctaIg: '練習訪問や合同練習のご相談はDM・プロフィールURLからお気軽にどうぞ！',
+      tagsIg: ['#島原大智', '#DAICHI33', '#バスケ遠征', '#社会人バスケ', '#愛媛バスケ', '#バスケで繋がる', '#バスケットボール'],
+      tagsX: ['#島原大智', '#バスケ遠征', '#社会人バスケ']
+    },
+    CREATIVE: {
+      emoji: '💻',
+      leadStandard: '【Web・映像制作のお知らせ】',
+      leadCasual: '制作プロジェクトのご報告💻🎬',
+      leadPassionate: '⚡ CREATIVE WORKS UPDATE',
+      ctaIg: 'Webサイト・卒団ムービー制作のご相談はDMまたはプロフィールURLから受付中です👇',
+      tagsIg: ['#島原大智', '#Web制作', '#映像制作', '#ホームページ制作', '#卒団ムービー', '#ポートフォリオ', '#クリエイター'],
+      tagsX: ['#Web制作', '#映像制作', '#ポートフォリオ']
+    },
+    TEAM: {
+      emoji: '🔥',
+      leadStandard: '【所属チーム EXCELLENCE 活動報告】',
+      leadCasual: 'チーム活動アップデート🔥🏀',
+      leadPassionate: '🔥 EXCELLENCE #33 // TEAM UPDATE',
+      ctaIg: '活動スケジュールやプロフィール詳細はリンクからご覧いただけます👇',
+      tagsIg: ['#島原大智', '#DAICHI33', '#EXCELLENCE', '#社会人バスケ', '#バスケ部', '#インサイド', '#バスケットボール'],
+      tagsX: ['#EXCELLENCE', '#社会人バスケ', '#島原大智']
+    },
+    SPECIAL: {
+      emoji: '⭐',
+      leadStandard: '【特集記事を公開しました】',
+      leadCasual: '注目の特集をサイトにまとめました⭐',
+      leadPassionate: '🏆 SPECIAL FEATURE 公開！',
+      ctaIg: '現役選手目線の解説・まとめはプロフィールのリンクから読めます👇',
+      tagsIg: ['#島原大智', '#WNBA', '#バスケ解説', '#バスケットボール', '#女子バスケ', '#バスケ好きと繋がりたい'],
+      tagsX: ['#WNBA', '#バスケ', '#島原大智']
+    },
+    PRIVATE: {
+      emoji: '☕',
+      leadStandard: '【Off the Court // オフショット】',
+      leadCasual: 'バスケ以外の休日オフショット☕✨',
+      leadPassionate: '✨ OFF THE COURT // リフレッシュ記録',
+      ctaIg: 'ギャラリーにも写真を載せているのでプロフィールのURLからぜひ👇',
+      tagsIg: ['#島原大智', '#オフショット', '#休日の過ごし方', '#バスケ選手の休日', '#東京カフェ', '#DAICHI33'],
+      tagsX: ['#オフショット', '#島原大智', '#バスケ']
+    },
+    INFO: {
+      emoji: '📢',
+      leadStandard: '【お知らせ】',
+      leadCasual: 'ホームページを更新しました📢',
+      leadPassionate: '📢 OFFICIAL UPDATE // お知らせ',
+      ctaIg: '詳細はプロフィールのホームページリンクからチェックしてください👇',
+      tagsIg: ['#島原大智', '#DAICHI33', '#公式ホームページ', '#バスケ', '#Web制作', '#映像制作'],
+      tagsX: ['#島原大智', '#お知らせ', '#ポートフォリオ']
+    }
+  };
+
+  function getSnsTargetUrl(item) {
+    const cat = (item && item.category) || 'INFO';
+    const title = (item && item.title) || '';
+    if (cat === 'CREATIVE') return `${SITE_BASE_URL}/works.html`;
+    if (cat === 'SPECIAL' && /WNBA/i.test(title)) return `${SITE_BASE_URL}/wnba.html`;
+    return `${SITE_BASE_URL}/#news`;
+  }
+
+  function buildSnsPost(item, platform = 'instagram', tone = 'standard') {
+    const cat = (item && item.category) || 'INFO';
+    const preset = SNS_CATEGORY_PRESETS[cat] || SNS_CATEGORY_PRESETS.INFO;
+    const rawTitle = ((item && item.title) || '最新のお知らせ').replace(/\n+/g, ' ').trim();
+    const rawDesc = ((item && item.desc) || '').trim();
+    const cleanDesc = rawDesc.replace(/\n{3,}/g, '\n\n');
+    const url = getSnsTargetUrl(item);
+
+    const lead = tone === 'casual'
+      ? preset.leadCasual
+      : tone === 'passionate'
+        ? preset.leadPassionate
+        : preset.leadStandard;
+
+    if (platform === 'instagram') {
+      const closing = tone === 'casual'
+        ? `よかったらプロフィールのリンクからも覗いてみてください🙌\n感想やご相談もDMでお気軽にどうぞ！`
+        : tone === 'passionate'
+          ? `コートの上でも、クリエイティブでも、全力で突き進みます。\n${preset.ctaIg}`
+          : preset.ctaIg;
+
+      const bodyBlock = cleanDesc
+        ? `${cleanDesc}\n\n${closing}`
+        : closing;
+
+      const tagsLine = preset.tagsIg.join(' ');
+      return `${lead}\n${preset.emoji} ${rawTitle}\n\n${bodyBlock}\n\n.\n.\n${tagsLine}`;
+    }
+
+    // X（旧Twitter）用：140文字以内に収まるよう自動整形
+    const tagsX = preset.tagsX.join(' ');
+    const prefix = tone === 'passionate'
+      ? `${preset.emoji} ${rawTitle}`
+      : tone === 'casual'
+        ? `${rawTitle} ${preset.emoji}`
+        : `${preset.emoji} ${rawTitle}`;
+
+    const suffix = `\n\n${url}\n${tagsX}`;
+    // XではURLは一律23文字換算、余裕を持って全体138文字以内に調整
+    const xEffectiveLen = (str) => str.replace(/https?:\/\/\S+/g, 'x'.repeat(23)).length;
+    const oneLineDesc = rawDesc.replace(/\s+/g, ' ').trim();
+
+    let candidate = `${prefix}${oneLineDesc ? '\n' + oneLineDesc : ''}${suffix}`;
+    if (xEffectiveLen(candidate) <= 138) {
+      return candidate;
+    }
+
+    // 本文をちょうど収まる長さに自動トリミング
+    const baseWithoutDesc = `${prefix}\n${suffix}`;
+    const remaining = 138 - xEffectiveLen(baseWithoutDesc) - 1;
+    if (remaining >= 18 && oneLineDesc) {
+      const trimmed = oneLineDesc.slice(0, remaining) + '…';
+      return `${prefix}\n${trimmed}${suffix}`;
+    }
+
+    // タイトルが長すぎる場合はタイトルも整える
+    const titleMax = Math.max(20, 138 - xEffectiveLen(`${preset.emoji} ${suffix}`) - 1);
+    const shortTitle = rawTitle.length > titleMax ? rawTitle.slice(0, titleMax) + '…' : rawTitle;
+    return `${preset.emoji} ${shortTitle}${suffix}`;
+  }
+
+  function calcXDisplayCount(text) {
+    return (text || '').replace(/https?:\/\/\S+/g, 'x'.repeat(23)).length;
+  }
+
+  async function copyTextToClipboard(text) {
+    if (!text) return false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) {
+      // fallback below
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function updateSnsMetaUI({ platform, text, hintEl, countEl, igBtn, xBtn }) {
+    if (igBtn) igBtn.style.display = platform === 'instagram' ? 'inline-flex' : 'none';
+    if (xBtn) xBtn.style.display = platform === 'x' ? 'inline-flex' : 'none';
+
+    if (platform === 'x') {
+      const len = calcXDisplayCount(text);
+      if (countEl) {
+        countEl.textContent = `${len} / 140文字（URL自動短縮換算）`;
+        countEl.classList.toggle('is-over', len > 140);
+      }
+      if (hintEl) {
+        hintEl.textContent = len > 140
+          ? '⚠️ 140文字を少し超えています。上の欄で少し短く調整してください。'
+          : 'ボタンを押すと、この文章が入った状態でXの投稿画面が開きます！';
+      }
+    } else {
+      const len = (text || '').length;
+      if (countEl) {
+        countEl.textContent = `${len}文字`;
+        countEl.classList.remove('is-over');
+      }
+      if (hintEl) {
+        hintEl.textContent = 'コピーしてInstagramで写真を選び、キャプションに貼り付けるだけ！';
+      }
+    }
+  }
+
+  function syncInlineSnsPost(force = false) {
+    const textarea = document.getElementById('news-sns-textarea');
+    if (!textarea) return;
+    if (!force && inlineSnsState.manual) return;
+
+    const item = {
+      title: (titleInput && titleInput.value.trim()) || 'タイトルを入力するとSNS投稿文が自動で完成します',
+      desc: (descTextarea && descTextarea.value.trim()) || '',
+      category: (categorySelect && categorySelect.value) || 'GAME',
+      date: (dateInput && dateInput.value) || ''
+    };
+
+    const generated = buildSnsPost(item, inlineSnsState.platform, inlineSnsState.tone);
+    textarea.value = generated;
+
+    updateSnsMetaUI({
+      platform: inlineSnsState.platform,
+      text: generated,
+      hintEl: document.getElementById('news-sns-hint'),
+      countEl: document.getElementById('news-sns-char-count'),
+      igBtn: document.getElementById('btn-news-sns-ig'),
+      xBtn: document.getElementById('btn-news-sns-x')
+    });
+  }
+
+  function syncModalSnsPost() {
+    const textarea = document.getElementById('sns-modal-textarea');
+    if (!textarea || !modalSnsState.item) return;
+
+    const generated = buildSnsPost(modalSnsState.item, modalSnsState.platform, modalSnsState.tone);
+    textarea.value = generated;
+
+    updateSnsMetaUI({
+      platform: modalSnsState.platform,
+      text: generated,
+      hintEl: document.getElementById('sns-modal-hint'),
+      countEl: document.getElementById('sns-modal-char-count'),
+      igBtn: document.getElementById('btn-modal-sns-ig'),
+      xBtn: document.getElementById('btn-modal-sns-x')
+    });
+  }
+
+  function openSnsShareModal(item) {
+    const modal = document.getElementById('sns-share-modal');
+    const titleEl = document.getElementById('sns-modal-title');
+    if (!modal || !item) return;
+
+    modalSnsState.item = item;
+    modalSnsState.platform = 'instagram';
+    modalSnsState.tone = 'standard';
+
+    if (titleEl) {
+      const cleanTitle = (item.title || '').replace(/\n+/g, ' ');
+      titleEl.textContent = `SNS投稿文：「${cleanTitle.slice(0, 28)}${cleanTitle.length > 28 ? '…' : ''}」`;
+    }
+
+    document.querySelectorAll('[data-modal-sns-platform]').forEach((b) => {
+      const active = b.getAttribute('data-modal-sns-platform') === 'instagram';
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('[data-modal-sns-tone]').forEach((b) => {
+      b.classList.toggle('is-active', b.getAttribute('data-modal-sns-tone') === 'standard');
+    });
+
+    syncModalSnsPost();
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSnsShareModal() {
+    const modal = document.getElementById('sns-share-modal');
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  function initNewsSnsFeature() {
+    // 1. Inline SNS Composer (NEWSエディタ内)
+    const inlineTa = document.getElementById('news-sns-textarea');
+    const inlineHint = document.getElementById('news-sns-hint');
+    const inlineCount = document.getElementById('news-sns-char-count');
+    const inlineIgBtn = document.getElementById('btn-news-sns-ig');
+    const inlineXBtn = document.getElementById('btn-news-sns-x');
+    const inlineCopyBtn = document.getElementById('btn-news-sns-copy');
+    const inlineRefreshBtn = document.getElementById('btn-news-sns-refresh');
+
+    document.querySelectorAll('[data-inline-sns-platform]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        inlineSnsState.platform = btn.getAttribute('data-inline-sns-platform') || 'instagram';
+        inlineSnsState.manual = false;
+        document.querySelectorAll('[data-inline-sns-platform]').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        syncInlineSnsPost(true);
+      });
+    });
+
+    document.querySelectorAll('[data-inline-sns-tone]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        inlineSnsState.tone = btn.getAttribute('data-inline-sns-tone') || 'standard';
+        inlineSnsState.manual = false;
+        document.querySelectorAll('[data-inline-sns-tone]').forEach((b) => {
+          b.classList.toggle('is-active', b === btn);
+        });
+        syncInlineSnsPost(true);
+      });
+    });
+
+    if (inlineTa) {
+      inlineTa.addEventListener('input', () => {
+        inlineSnsState.manual = true;
+        updateSnsMetaUI({
+          platform: inlineSnsState.platform,
+          text: inlineTa.value,
+          hintEl: inlineHint,
+          countEl: inlineCount,
+          igBtn: inlineIgBtn,
+          xBtn: inlineXBtn
+        });
+      });
+    }
+
+    if (inlineRefreshBtn) {
+      inlineRefreshBtn.addEventListener('click', () => {
+        inlineSnsState.manual = false;
+        syncInlineSnsPost(true);
+        showToast('記事の内容からSNS投稿文を再作成しました！', 'success');
+      });
+    }
+
+    if (inlineCopyBtn && inlineTa) {
+      inlineCopyBtn.addEventListener('click', async () => {
+        const ok = await copyTextToClipboard(inlineTa.value);
+        showToast(ok ? 'SNS投稿文をコピーしました！そのまま貼り付けて使えます 📋' : 'コピーに失敗しました', ok ? 'success' : 'error');
+      });
+    }
+
+    if (inlineIgBtn && inlineTa) {
+      inlineIgBtn.addEventListener('click', async () => {
+        await copyTextToClipboard(inlineTa.value);
+        showToast('投稿文をコピーしました！Instagramで写真を選んで貼り付けてください 📸', 'success');
+        window.open(INSTAGRAM_PROFILE_URL, '_blank', 'noopener');
+      });
+    }
+
+    if (inlineXBtn && inlineTa) {
+      inlineXBtn.addEventListener('click', () => {
+        const intentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(inlineTa.value)}`;
+        window.open(intentUrl, '_blank', 'noopener');
+      });
+    }
+
+    // 2. Modal SNS Share (各NEWSカードから起動)
+    const modalBackdrop = document.getElementById('sns-share-backdrop');
+    const modalCloseBtn = document.getElementById('sns-modal-close-btn');
+    const modalTa = document.getElementById('sns-modal-textarea');
+    const modalHint = document.getElementById('sns-modal-hint');
+    const modalCount = document.getElementById('sns-modal-char-count');
+    const modalIgBtn = document.getElementById('btn-modal-sns-ig');
+    const modalXBtn = document.getElementById('btn-modal-sns-x');
+    const modalCopyBtn = document.getElementById('btn-modal-sns-copy');
+    const modalRefreshBtn = document.getElementById('btn-modal-sns-refresh');
+
+    if (modalBackdrop) modalBackdrop.addEventListener('click', closeSnsShareModal);
+    if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeSnsShareModal);
+
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('sns-share-modal');
+      if (e.key === 'Escape' && modal && modal.classList.contains('is-open')) {
+        closeSnsShareModal();
+      }
+    });
+
+    document.querySelectorAll('[data-modal-sns-platform]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        modalSnsState.platform = btn.getAttribute('data-modal-sns-platform') || 'instagram';
+        document.querySelectorAll('[data-modal-sns-platform]').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        syncModalSnsPost();
+      });
+    });
+
+    document.querySelectorAll('[data-modal-sns-tone]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        modalSnsState.tone = btn.getAttribute('data-modal-sns-tone') || 'standard';
+        document.querySelectorAll('[data-modal-sns-tone]').forEach((b) => {
+          b.classList.toggle('is-active', b === btn);
+        });
+        syncModalSnsPost();
+      });
+    });
+
+    if (modalTa) {
+      modalTa.addEventListener('input', () => {
+        updateSnsMetaUI({
+          platform: modalSnsState.platform,
+          text: modalTa.value,
+          hintEl: modalHint,
+          countEl: modalCount,
+          igBtn: modalIgBtn,
+          xBtn: modalXBtn
+        });
+      });
+    }
+
+    if (modalRefreshBtn) {
+      modalRefreshBtn.addEventListener('click', () => {
+        syncModalSnsPost();
+        showToast('自動生成の文章に戻しました！', 'success');
+      });
+    }
+
+    if (modalCopyBtn && modalTa) {
+      modalCopyBtn.addEventListener('click', async () => {
+        const ok = await copyTextToClipboard(modalTa.value);
+        showToast(ok ? 'SNS投稿文をコピーしました！ 📋' : 'コピーに失敗しました', ok ? 'success' : 'error');
+      });
+    }
+
+    if (modalIgBtn && modalTa) {
+      modalIgBtn.addEventListener('click', async () => {
+        await copyTextToClipboard(modalTa.value);
+        showToast('投稿文をコピーしました！Instagramで貼り付けて投稿してください 📸', 'success');
+        window.open(INSTAGRAM_PROFILE_URL, '_blank', 'noopener');
+      });
+    }
+
+    if (modalXBtn && modalTa) {
+      modalXBtn.addEventListener('click', () => {
+        const intentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(modalTa.value)}`;
+        window.open(intentUrl, '_blank', 'noopener');
+      });
+    }
   }
 
   function showToast(message, type = 'info') {
