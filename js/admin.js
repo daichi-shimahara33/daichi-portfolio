@@ -458,6 +458,21 @@
       });
     });
 
+    // 🔼⏺🔽 写真の上下位置（トリミング）ワンクリック調整ボタン（固定スロット）
+    document.querySelectorAll('[data-slot-pos-slot]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const slotKey = btn.getAttribute('data-slot-pos-slot');
+        const pos = btn.getAttribute('data-pos') || 'center';
+        const slotObj = photosData.slots && photosData.slots[slotKey];
+        if (!slotObj) return;
+        slotObj.position = pos;
+        await savePhotosData();
+        renderVisualSlots();
+        const labelMap = { top: '上寄り（顔・上部重視）', center: '中央', bottom: '下寄り（下部重視）' };
+        showToast(`写真の位置を「${labelMap[pos] || pos}」に調整しました！`, 'success');
+      });
+    });
+
     // ✨ AI文章作成・変更ボタン（① ABOUT / ② STATEMENT / ④ VISION / ⑤ GALLERY）
     document.querySelectorAll('[data-ai-text-trigger]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -712,12 +727,26 @@
     }
   }
 
+  function resolvePhotoObjectPosition(pos) {
+    if (pos === 'top') return 'center 15%';
+    if (pos === 'bottom') return 'center 85%';
+    return 'center center';
+  }
+
   function renderVisualSlots() {
     if (!photosData.slots) return;
     Object.entries(photosData.slots).forEach(([slotKey, slotInfo]) => {
       const imgEl = document.getElementById(`vmap-img-${slotKey}`);
+      const pos = (slotInfo && slotInfo.position) || 'center';
       if (imgEl && slotInfo && slotInfo.src) {
         imgEl.src = slotInfo.src;
+        imgEl.style.objectPosition = resolvePhotoObjectPosition(pos);
+      }
+      const posBar = document.querySelector(`[data-slot-pos-bar="${slotKey}"]`);
+      if (posBar) {
+        posBar.querySelectorAll('.photo-pos-btn').forEach((b) => {
+          b.classList.toggle('is-active', b.getAttribute('data-pos') === pos);
+        });
       }
     });
   }
@@ -1118,14 +1147,23 @@
         ? `🟢 NEWS ${idx + 1}枚目（最初から表示）`
         : `🟠 NEWS ${idx + 1}枚目（「＋もっと見る」枠）`;
 
+      const curPos = item.position || 'center';
+      const objPosCss = resolvePhotoObjectPosition(curPos);
+
       card.innerHTML = `
         <div class="vmap-news-pos-bar">
           <span>${posLabel}</span>
           <span>${escapeHtml(item.date)}</span>
         </div>
         <div class="news-card-img-wrap" style="height: 185px;">
-          <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" style="width:100%;height:100%;object-fit:cover;">
+          <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" style="width:100%;height:100%;object-fit:cover;object-position:${objPosCss};">
           <span class="news-badge ${catMeta.badgeClass}">${escapeHtml(catMeta.label)}</span>
+        </div>
+        <div class="photo-pos-bar photo-pos-bar-compact" aria-label="ニュース写真の位置調整">
+          <span class="photo-pos-label">位置：</span>
+          <button type="button" class="photo-pos-btn${curPos === 'top' ? ' is-active' : ''}" data-news-pos="top">🔼 上</button>
+          <button type="button" class="photo-pos-btn${curPos === 'center' ? ' is-active' : ''}" data-news-pos="center">⏺ 中</button>
+          <button type="button" class="photo-pos-btn${curPos === 'bottom' ? ' is-active' : ''}" data-news-pos="bottom">🔽 下</button>
         </div>
         <div class="news-card-body" style="padding: 16px;">
           <h4 class="news-title" style="font-size: 1rem; margin-bottom: 8px;">${escapeHtml(item.title).replace(/\n/g, '<br>')}</h4>
@@ -1138,6 +1176,15 @@
           <button type="button" class="btn-action-delete btn-news-del">削除</button>
         </div>
       `;
+
+      card.querySelectorAll('[data-news-pos]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          item.position = btn.getAttribute('data-news-pos') || 'center';
+          await saveNewsData();
+          renderVisualNewsCards();
+          showToast(`NEWS ${idx + 1}枚目の写真位置を調整しました！`, 'success');
+        });
+      });
 
       card.querySelector('.btn-news-photo-only').addEventListener('click', () => {
         openPhotoPicker(`③ NEWS ${idx + 1}枚目「${item.title}」の写真を変更`, item.image, async (newUrl) => {
@@ -1183,6 +1230,9 @@
         ? `🟢 上段・左から${index + 1}枚目`
         : `🟠 下段（もっと見る）・${index - 3}枚目`;
 
+      const curGalPos = item.position || 'center';
+      const galObjPosCss = resolvePhotoObjectPosition(curGalPos);
+
       card.innerHTML = `
         <div class="gallery-card-top">
           <span>${posLabel}</span>
@@ -1192,13 +1242,27 @@
           </div>
         </div>
         <div class="gallery-thumb-wrap">
-          <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt)}" loading="lazy">
+          <img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.alt)}" style="object-position:${galObjPosCss};" loading="lazy">
+        </div>
+        <div class="photo-pos-bar photo-pos-bar-compact" aria-label="オフショット写真の位置調整">
+          <button type="button" class="photo-pos-btn${curGalPos === 'top' ? ' is-active' : ''}" data-gal-pos="top">🔼 上</button>
+          <button type="button" class="photo-pos-btn${curGalPos === 'center' ? ' is-active' : ''}" data-gal-pos="center">⏺ 中</button>
+          <button type="button" class="photo-pos-btn${curGalPos === 'bottom' ? ' is-active' : ''}" data-gal-pos="bottom">🔽 下</button>
         </div>
         <div class="gallery-card-actions">
           <button type="button" class="btn-swap-photo">📸 ここの写真を変更</button>
           <button type="button" class="btn-action-delete" title="取り外す">🗑</button>
         </div>
       `;
+
+      card.querySelectorAll('[data-gal-pos]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          item.position = btn.getAttribute('data-gal-pos') || 'center';
+          await savePhotosData();
+          renderGalleryAdmin();
+          showToast(`オフショット ${index + 1}枚目の写真位置を調整しました！`, 'success');
+        });
+      });
 
       card.querySelector('.btn-move-prev').addEventListener('click', async () => {
         if (index <= 0) return;

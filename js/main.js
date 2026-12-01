@@ -145,6 +145,13 @@ async function fetchDataWithFallback(apiPath, jsonPath, storageKey) {
   return null;
 }
 
+function resolveObjectPosition(pos) {
+  if (pos === 'top') return 'center 15%';
+  if (pos === 'center') return 'center center';
+  if (pos === 'bottom') return 'center 85%';
+  return '';
+}
+
 /**
  * Loads dynamic photos configuration from /api/photos, data/photos.json, or localStorage
  */
@@ -163,6 +170,8 @@ async function loadDynamicPhotos() {
       if (imgEl) {
         imgEl.src = slotInfo.src;
         if (slotInfo.alt) imgEl.alt = slotInfo.alt;
+        const objPos = resolveObjectPosition(slotInfo.position);
+        if (objPos) imgEl.style.objectPosition = objPos;
       }
     });
   }
@@ -181,9 +190,11 @@ async function loadDynamicPhotos() {
       const renderPhotoItem = (p, extraClass = '') => {
         const src = escapeHtml(p.src || '');
         const alt = escapeHtml(p.alt || '島原大智 オフショット写真');
+        const objPos = resolveObjectPosition(p.position);
+        const posStyle = objPos ? ` style="object-position: ${objPos};"` : '';
         return `
           <div class="collage-photo-item${extraClass}" tabindex="0" role="img" aria-label="${alt}">
-            <img src="${src}" alt="${alt}" loading="lazy" decoding="async">
+            <img src="${src}" alt="${alt}"${posStyle} loading="lazy" decoding="async">
           </div>
         `;
       };
@@ -356,7 +367,7 @@ function renderNewsCards(container, items) {
       <article class="news-card${extraClass}">
         ${linkStart}
         <div class="news-card-img-wrap">
-          <img src="${image}" alt="${escapeHtml(rawTitle.replace(/\n/g, ' '))}" loading="lazy" decoding="async">
+          <img src="${image}" alt="${escapeHtml(rawTitle.replace(/\n/g, ' '))}"${resolveObjectPosition(item.position) ? ` style="object-position: ${resolveObjectPosition(item.position)};"` : ''} loading="lazy" decoding="async">
           <span class="news-badge ${badgeClass}">${cat}</span>
         </div>
         <div class="news-card-body">
