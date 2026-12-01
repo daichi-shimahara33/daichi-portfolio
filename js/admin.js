@@ -961,13 +961,16 @@
     if (aiModalNuance) aiModalNuance.focus();
   }
 
-  async function renderModalAiProposals(targetKey, nuance) {
-    if (!aiModalProposals) return;
-    aiModalProposals.style.display = 'grid';
-    aiModalProposals.innerHTML = '<div style="grid-column: 1/-1; color: var(--color-accent); font-weight:700;">🤖 AIが3パターンの文章を作成中...</div>';
+  /**
+   * 共通AI 3パターン提案カード描画ヘルパー（モーダル・NEWS・WORKS共通）
+   */
+  async function renderAiProposalCards(container, loadingMessage, targetKey, nuance, btnLabel, onApply) {
+    if (!container) return;
+    container.style.display = 'grid';
+    container.innerHTML = `<div style="grid-column: 1/-1; color: var(--color-accent); font-weight:700;">${escapeHtml(loadingMessage)}</div>`;
 
     const proposals = await requestAiProposals(targetKey, nuance);
-    aiModalProposals.innerHTML = '';
+    container.innerHTML = '';
 
     proposals.forEach((prop) => {
       const card = document.createElement('div');
@@ -976,50 +979,46 @@
         <span class="ai-prop-badge">${escapeHtml(prop.badge)}</span>
         <div class="ai-prop-title">${escapeHtml(prop.title || '').replace(/\n/g, '<br>')}</div>
         <div class="ai-prop-body">${escapeHtml(prop.body || '').replace(/\n/g, '<br>')}</div>
-        <button type="button" class="btn-use-proposal">この文章をセットする ✓</button>
+        <button type="button" class="btn-use-proposal">${escapeHtml(btnLabel)}</button>
       `;
+      card.querySelector('.btn-use-proposal').addEventListener('click', () => onApply(prop));
+      container.appendChild(card);
+    });
+  }
 
-      card.querySelector('.btn-use-proposal').addEventListener('click', () => {
+  async function renderModalAiProposals(targetKey, nuance) {
+    await renderAiProposalCards(
+      aiModalProposals,
+      '🤖 AIが3パターンの文章を作成中...',
+      targetKey,
+      nuance,
+      'この文章をセットする ✓',
+      (prop) => {
         if (aiModalEditTitle && prop.title) aiModalEditTitle.value = prop.title;
         if (aiModalEditBody && prop.body) aiModalEditBody.value = prop.body;
         showToast('下の確認欄にセットしました！「💾 この文章をサイトに反映する」で保存できます', 'success');
-      });
-
-      aiModalProposals.appendChild(card);
-    });
+      }
+    );
   }
 
   /**
    * ③ NEWS フォーム内インラインAIライター
    */
   async function runNewsInlineAi(nuance) {
-    if (!newsAiProposalsList) return;
-    newsAiProposalsList.style.display = 'grid';
-    newsAiProposalsList.innerHTML = '<div style="grid-column: 1/-1; color: var(--color-accent); font-weight:700;">🤖 AIがニュース記事を3パターン作成中...</div>';
-
-    const proposals = await requestAiProposals('news', nuance);
-    newsAiProposalsList.innerHTML = '';
-
-    proposals.forEach((prop) => {
-      const card = document.createElement('div');
-      card.className = 'ai-proposal-card';
-      card.innerHTML = `
-        <span class="ai-prop-badge">${escapeHtml(prop.badge)}</span>
-        <div class="ai-prop-title">${escapeHtml(prop.title || '')}</div>
-        <div class="ai-prop-body">${escapeHtml(prop.body || '')}</div>
-        <button type="button" class="btn-use-proposal">この記事を使う ✓</button>
-      `;
-
-      card.querySelector('.btn-use-proposal').addEventListener('click', () => {
+    await renderAiProposalCards(
+      newsAiProposalsList,
+      '🤖 AIがニュース記事を3パターン作成中...',
+      'news',
+      nuance,
+      'この記事を使う ✓',
+      (prop) => {
         if (titleInput) titleInput.value = prop.title || '';
         if (descTextarea) descTextarea.value = prop.body || '';
         if (categorySelect && prop.category) categorySelect.value = prop.category;
         updateLivePreview();
         showToast('タイトルと本文を自動入力しました！', 'success');
-      });
-
-      newsAiProposalsList.appendChild(card);
-    });
+      }
+    );
   }
 
   /**
@@ -2078,39 +2077,30 @@
     }
   }
 
+  function populateWorksForm(data) {
+    document.getElementById('works-type').value = data.type || 'web';
+    document.getElementById('works-eyebrow').value = data.eyebrow || '';
+    document.getElementById('works-badge').value = data.badge || data.work_badge || '';
+    document.getElementById('works-title').value = data.title || '';
+    document.getElementById('works-meta1').value = data.meta1 || '';
+    document.getElementById('works-meta2').value = data.meta2 || '';
+    document.getElementById('works-desc').value = data.desc || data.body || '';
+    document.getElementById('works-quote').value = data.quote || '';
+  }
+
   async function runWorksInlineAi(nuance) {
     const listEl = document.getElementById('works-ai-proposals-list');
-    if (!listEl) return;
-    listEl.style.display = 'grid';
-    listEl.innerHTML = '<div style="grid-column: 1/-1; color: var(--color-accent); font-weight:700;">🤖 AIが制作実績カードを3パターン作成中...</div>';
-
-    const proposals = await requestAiProposals('works', nuance);
-    listEl.innerHTML = '';
-
-    proposals.forEach((prop) => {
-      const card = document.createElement('div');
-      card.className = 'ai-proposal-card';
-      card.innerHTML = `
-        <span class="ai-prop-badge">${escapeHtml(prop.badge)}</span>
-        <div class="ai-prop-title">${escapeHtml(prop.title || '')}</div>
-        <div class="ai-prop-body">${escapeHtml(prop.body || '')}</div>
-        <button type="button" class="btn-use-proposal">この実績カードを使う ✓</button>
-      `;
-
-      card.querySelector('.btn-use-proposal').addEventListener('click', () => {
-        document.getElementById('works-type').value = prop.type || 'web';
-        document.getElementById('works-eyebrow').value = prop.eyebrow || '';
-        document.getElementById('works-badge').value = prop.work_badge || '';
-        document.getElementById('works-title').value = prop.title || '';
-        document.getElementById('works-meta1').value = prop.meta1 || '';
-        document.getElementById('works-meta2').value = prop.meta2 || '';
-        document.getElementById('works-desc').value = prop.body || '';
-        document.getElementById('works-quote').value = prop.quote || '';
+    await renderAiProposalCards(
+      listEl,
+      '🤖 AIが制作実績カードを3パターン作成中...',
+      'works',
+      nuance,
+      'この実績カードを使う ✓',
+      (prop) => {
+        populateWorksForm(prop);
         showToast('全7項目を自動入力しました！「💾 この制作実績カードを保存する」で追加できます', 'success');
-      });
-
-      listEl.appendChild(card);
-    });
+      }
+    );
   }
 
   function renderVisualWorksCards() {
@@ -2147,14 +2137,7 @@
       card.querySelector('.btn-work-edit').addEventListener('click', () => {
         const worksEditorBox = document.getElementById('vmap-works-editor-box');
         document.getElementById('works-edit-id').value = w.id;
-        document.getElementById('works-type').value = w.type || 'web';
-        document.getElementById('works-eyebrow').value = w.eyebrow || '';
-        document.getElementById('works-badge').value = w.badge || '';
-        document.getElementById('works-title').value = w.title || '';
-        document.getElementById('works-meta1').value = w.meta1 || '';
-        document.getElementById('works-meta2').value = w.meta2 || '';
-        document.getElementById('works-desc').value = w.desc || '';
-        document.getElementById('works-quote').value = w.quote || '';
+        populateWorksForm(w);
         document.getElementById('works-form-mode-title').textContent = `制作実績「${w.title}」を編集`;
         document.getElementById('works-submit-text').textContent = '💾 変更を保存する';
         if (worksEditorBox) {

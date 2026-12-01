@@ -854,16 +854,11 @@ function initEstimateCalculator() {
 
   // Form input changes trigger recalculation
   form.addEventListener('change', updateQuotation);
-  if (form) {
-    form.addEventListener('input', (e) => {
-      if (e.target.id === 'teamName' || e.target.id === 'teamLocation') {
-        updateQuotation();
-      }
-    });
-  }
-
-  // Helper format currency
-  const formatYen = (num) => '¥' + num.toLocaleString('ja-JP');
+  form.addEventListener('input', (e) => {
+    if (e.target.id === 'teamName' || e.target.id === 'teamLocation') {
+      updateQuotation();
+    }
+  });
 
   // Spec Sheet Calculation & Dynamic Update (No Price Figures)
   function updateQuotation() {
@@ -953,20 +948,20 @@ function initEstimateCalculator() {
       }
     }
 
-    // Render Table Rows
+    // Render Table Rows (with XSS escaping)
     itemsList.forEach(item => {
       const tr = document.createElement('tr');
       const tdName = document.createElement('td');
       tdName.innerHTML = `
         <div class="item-name-cell">
-          <span>${item.name}</span>
-          <span class="item-badge-pill">[${item.badge}]</span>
+          <span>${escapeHtml(item.name)}</span>
+          <span class="item-badge-pill">[${escapeHtml(item.badge)}]</span>
         </div>
       `;
 
       const tdStatus = document.createElement('td');
       tdStatus.className = 'text-right';
-      tdStatus.innerHTML = `<span style="color:var(--color-accent); font-weight:700; font-size:0.82rem;">${item.status}</span>`;
+      tdStatus.innerHTML = `<span style="color:var(--color-accent); font-weight:700; font-size:0.82rem;">${escapeHtml(item.status)}</span>`;
 
       tr.appendChild(tdName);
       tr.appendChild(tdStatus);

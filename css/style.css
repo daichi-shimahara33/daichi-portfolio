@@ -1319,74 +1319,6 @@ button {
   margin-top: 3px;
 }
 
-.sub-img-container {
-  max-width: 850px;
-  margin: 0 auto;
-  text-align: center;
-}
-
-.sub-img {
-  width: 100%;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-card-border);
-  background: var(--color-bg-dark);
-}
-
-.sub-img-caption {
-  margin-top: 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-  letter-spacing: 1px;
-}
-
-.sub-img-team-label {
-  font-weight: 600;
-  color: var(--color-text-light);
-  letter-spacing: 1.5px;
-}
-
-.team-instagram-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 16px;
-  border-radius: 9999px;
-  background: rgba(225, 48, 108, 0.12);
-  border: 1px solid rgba(225, 48, 108, 0.35);
-  color: #ff6584;
-  text-decoration: none;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  transition: all var(--transition-fast);
-}
-
-.team-instagram-badge:hover {
-  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-  color: #ffffff;
-  border-color: transparent;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(220, 39, 67, 0.4);
-}
-
-.team-insta-icon {
-  width: 15px;
-  height: 15px;
-  fill: currentColor;
-  flex-shrink: 0;
-}
-
-.team-instagram-badge .external-icon {
-  width: 13px;
-  height: 13px;
-  stroke: currentColor;
-  flex-shrink: 0;
-}
-
 /* ==========================================================================
    Creative Works Section
    ========================================================================== */
@@ -2535,18 +2467,19 @@ button {
   margin: 0;
 }
 
-.quotation-notice {
-  font-size: 0.74rem;
-  line-height: 1.6;
-  color: #8B949E;
-  margin: 0 0 22px;
-}
-
 /* Actions */
 .quotation-actions {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.btn-insta-dm-form {
+  margin-top: 10px;
+  justify-content: center;
+  width: 100%;
+  max-width: 440px;
+  padding: 12px 18px;
 }
 
 .btn-submit-estimate {
@@ -6151,55 +6084,6 @@ main > .subpage-nav-bar:first-child + .section-padding {
 
   .site-footer {
     padding: 36px 16px 28px;
-  }
-  .mobile-collapse-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    margin: 18px 0 8px;
-    padding: 14px 20px;
-    border-radius: var(--radius-md);
-    background: linear-gradient(135deg, rgba(224, 169, 109, 0.16) 0%, rgba(224, 169, 109, 0.06) 100%);
-    border: 1px solid rgba(224, 169, 109, 0.45);
-    color: var(--color-accent);
-    font-size: 0.9rem;
-    font-weight: 800;
-    letter-spacing: 0.03em;
-    cursor: pointer;
-    transition: all 0.25s ease;
-  }
-
-  .mobile-collapse-btn.is-open {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.2);
-    color: var(--color-text-light);
-    margin-bottom: 18px;
-  }
-
-  .mobile-collapsible-content {
-    display: none !important;
-  }
-
-  .mobile-collapsible-content.is-mobile-expanded {
-    display: block !important;
-    animation: mobileExpandFade 0.28s ease-out;
-  }
-
-  .manifest-right.mobile-collapsible-content.is-mobile-expanded {
-    display: flex !important;
-    flex-direction: column;
-  }
-
-  @keyframes mobileExpandFade {
-    from {
-      opacity: 0;
-      transform: translateY(-6px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
   }
 }
 
