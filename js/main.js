@@ -1082,11 +1082,8 @@ ${msg}
   const modalBackdrop = document.getElementById('modalBackdrop');
   const modalSummary = document.getElementById('modalQuoteSummary');
 
-  // FormSubmit recipient (obfuscated to protect from spam scrapers; can be swapped to FormSubmit hash ID after activation)
-  const getFormSubmitEndpoint = () => {
-    const parts = ['daichi020793', 'gmail.com'];
-    return `https://formsubmit.co/ajax/${parts[0]}@${parts[1]}`;
-  };
+  // FormSubmit encrypted endpoint (raw email address is completely hidden from source code)
+  const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/81ab606e2bddeb1c409be07675266889';
 
   const closeModal = () => {
     if (modal) {
@@ -1132,7 +1129,7 @@ ${msg}
 
       let sendSucceeded = false;
       try {
-        const res = await fetch(getFormSubmitEndpoint(), {
+        const res = await fetch(FORMSUBMIT_ENDPOINT, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
