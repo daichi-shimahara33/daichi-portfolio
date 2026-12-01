@@ -30,26 +30,20 @@
   const ADMIN_PASSCODE = '3333';
 
   const FALLBACK_IMAGES = [
-    'images/IMG_8532.jpg',
-    'images/eLr9eA4LT82MnBISvnik9A.jpg',
-    'images/h4aNTqaAQzqDKAj3AHMgBw.jpg',
-    'images/oIQj8Fq1Q5iU708Wj7-1Lw.jpg',
-    'images/ehime_mikan_juice.jpg',
-    'images/wwCRiC-ORKeJXwpUnWNovw.jpg',
-    'images/zbICtdpkRRSUus1xPqoVEQ.jpg',
-    'images/5hWodn-VTF6pPPU5mBzwjA.jpg',
-    'images/SuUS89tdQ3m_J9UOu82GOg.jpg',
-    'images/nCodfH6uTi-zfORtPWL2Kw.jpg',
-    'images/ehime_team_salute.jpg',
-    'images/IwPsWPFURlSngd9m60T98w.jpg',
-    'images/5wmlkUItSNWx0Gh7hiKayw.jpg',
-    'images/mRke21uCSjeQj7z8Q57I-Q.jpg',
-    'images/wnba_action.jpg',
-    'images/42CEC728-1355-4EE4-BE7F-14211B1E352D_1791466461.jpg',
-    'images/5Vo3Q0riS66ICKpqVD2ebA.jpg',
-    'images/4NU0R9pwTzyqtoKNnRF7aw.jpg',
-    'images/team.jpg',
-    'images/tokyo_autumn_tournament.jpg'
+    'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093955/avfuiwgqjdvtjwek0hhc.jpg',
+    'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093977/iqrowpa9htxwktfcaxar.jpg',
+    'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093984/pjru7l6lymhjlces2ocj.jpg',
+    'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093992/qn6zcfruofjaf3mjxgfn.jpg',
+    'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093979/ec7ihvvbhikopxdasq3y.jpg',
+    'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795094013/ulpkaykbvpdnp5butsdf.jpg',
+    'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795094016/mr9nmb5remzronek0mpe.jpg',
+    'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093948/aizf7h9kfycdquseaij7.jpg',
+    'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093972/v8rzrdl7k6ycrten7nsx.jpg',
+    'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093990/ddfqw4qhrmtgrzg36zjv.jpg',
+    'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093982/b35jw5dvrhhkbicshf6y.jpg',
+    'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093970/f9mdcjgxjvj8wmbufqqb.jpg',
+    'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093950/hictt18ticspdyty6nlb.jpg',
+    'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093987/wfkeoywnaxmdi9fmw2bu.jpg'
   ];
 
   const DEFAULT_PHOTOS_DATA = {
@@ -57,49 +51,49 @@
       hero: {
         label: '① トップ画面（ABOUT）右側のメイン写真',
         section: '① ABOUT（トップ画面）',
-        src: 'images/IMG_8532.jpg',
+        src: 'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093955/avfuiwgqjdvtjwek0hhc.jpg',
         alt: '島原大智 ポートレート写真'
       },
       statement_1: {
         label: '② STATEMENT【左カード】背景写真',
         section: '② STATEMENT（3つの柱）',
-        src: 'images/nCodfH6uTi-zfORtPWL2Kw.jpg',
+        src: 'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093990/ddfqw4qhrmtgrzg36zjv.jpg',
         alt: 'EXCELLENCEでの試合・チーム風景'
       },
       statement_2: {
         label: '② STATEMENT【真ん中カード】背景写真',
         section: '② STATEMENT（3つの柱）',
-        src: 'images/ehime_team_salute.jpg',
+        src: 'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093982/b35jw5dvrhhkbicshf6y.jpg',
         alt: '愛媛県クラブチームとの練習・交流風景'
       },
       statement_3: {
         label: '② STATEMENT【右カード】背景写真',
         section: '② STATEMENT（3つの柱）',
-        src: 'images/IwPsWPFURlSngd9m60T98w.jpg',
+        src: 'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093970/f9mdcjgxjvj8wmbufqqb.jpg',
         alt: 'チームの熱量とストーリーを表現する一枚'
       },
       vision_1: {
         label: '④ VISION【左：地方遠征カード】写真',
         section: '④ VISION（今後の展望）',
-        src: 'images/5wmlkUItSNWx0Gh7hiKayw.jpg',
+        src: 'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093950/hictt18ticspdyty6nlb.jpg',
         alt: '地方遠征 & 海辺での一枚'
       },
       vision_2: {
         label: '④ VISION【右：チーム募集カード】写真',
         section: '④ VISION（今後の展望）',
-        src: 'images/mRke21uCSjeQj7z8Q57I-Q.jpg',
+        src: 'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093987/wfkeoywnaxmdi9fmw2bu.jpg',
         alt: '黒ユニフォーム チーム集合写真'
       }
     },
     gallery: [
-      { id: 'gal-1', src: 'images/eLr9eA4LT82MnBISvnik9A.jpg', alt: '島原大智 オフショット写真 1（練習・遠征風景）' },
-      { id: 'gal-2', src: 'images/h4aNTqaAQzqDKAj3AHMgBw.jpg', alt: '島原大智 オフショット写真 2（チームメイトとの交流）' },
-      { id: 'gal-3', src: 'images/oIQj8Fq1Q5iU708Wj7-1Lw.jpg', alt: '島原大智 オフショット写真 3（体育館でのワンシーン）' },
-      { id: 'gal-4', src: 'images/ehime_mikan_juice.jpg', alt: '島原大智 愛媛遠征オフショット（蛇口みかんジュース）' },
-      { id: 'gal-5', src: 'images/wwCRiC-ORKeJXwpUnWNovw.jpg', alt: '島原大智 オフショット写真 5（遠征先でのスナップ）' },
-      { id: 'gal-6', src: 'images/zbICtdpkRRSUus1xPqoVEQ.jpg', alt: '島原大智 オフショット写真 6（バスケ仲間との記念撮影）' },
-      { id: 'gal-7', src: 'images/5hWodn-VTF6pPPU5mBzwjA.jpg', alt: '島原大智 オフショット写真 7（コートサイド風景）' },
-      { id: 'gal-8', src: 'images/SuUS89tdQ3m_J9UOu82GOg.jpg', alt: '島原大智 オフショット写真 8（試合後のオフショット）' }
+      { id: 'gal-1', src: 'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093977/iqrowpa9htxwktfcaxar.jpg', alt: '島原大智 オフショット写真 1（練習・遠征風景）' },
+      { id: 'gal-2', src: 'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093984/pjru7l6lymhjlces2ocj.jpg', alt: '島原大智 オフショット写真 2（チームメイトとの交流）' },
+      { id: 'gal-3', src: 'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093992/qn6zcfruofjaf3mjxgfn.jpg', alt: '島原大智 オフショット写真 3（体育館でのワンシーン）' },
+      { id: 'gal-4', src: 'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093979/ec7ihvvbhikopxdasq3y.jpg', alt: '島原大智 愛媛遠征オフショット（蛇口みかんジュース）' },
+      { id: 'gal-5', src: 'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795094013/ulpkaykbvpdnp5butsdf.jpg', alt: '島原大智 オフショット写真 5（遠征先でのスナップ）' },
+      { id: 'gal-6', src: 'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795094016/mr9nmb5remzronek0mpe.jpg', alt: '島原大智 オフショット写真 6（バスケ仲間との記念撮影）' },
+      { id: 'gal-7', src: 'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093948/aizf7h9kfycdquseaij7.jpg', alt: '島原大智 オフショット写真 7（コートサイド風景）' },
+      { id: 'gal-8', src: 'https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093972/v8rzrdl7k6ycrten7nsx.jpg', alt: '島原大智 オフショット写真 8（試合後のオフショット）' }
     ]
   };
 
@@ -2130,7 +2124,7 @@
     const cat = categorySelect.value || 'GAME';
     const title = titleInput.value.trim() || 'タイトルがここに表示されます';
     const desc = descTextarea.value.trim() || '本文のプレビューがここにリアルタイムで表示されます。';
-    const img = imageSelect.value || (availableImages[0] || 'images/IMG_8532.jpg');
+    const img = imageSelect.value || (availableImages[0] || FALLBACK_IMAGES[0]);
 
     const catMeta = CATEGORY_MAP[cat] || { label: cat, badgeClass: 'badge-game' };
 
@@ -2734,95 +2728,111 @@
     document.body.style.overflow = '';
   }
 
-  function initNewsSnsFeature() {
-    // 1. Inline SNS Composer (NEWSエディタ内)
-    const inlineTa = document.getElementById('news-sns-textarea');
-    const inlineHint = document.getElementById('news-sns-hint');
-    const inlineCount = document.getElementById('news-sns-char-count');
-    const inlineIgBtn = document.getElementById('btn-news-sns-ig');
-    const inlineXBtn = document.getElementById('btn-news-sns-x');
-    const inlineCopyBtn = document.getElementById('btn-news-sns-copy');
-    const inlineRefreshBtn = document.getElementById('btn-news-sns-refresh');
+  function bindSnsComposer({
+    state,
+    platformAttr,
+    toneAttr,
+    textareaId,
+    hintId,
+    countId,
+    igBtnId,
+    xBtnId,
+    copyBtnId,
+    refreshBtnId,
+    onSync,
+    trackManual = false,
+    refreshToast = '自動生成の文章に戻しました！'
+  }) {
+    const ta = document.getElementById(textareaId);
+    const hintEl = document.getElementById(hintId);
+    const countEl = document.getElementById(countId);
+    const igBtn = document.getElementById(igBtnId);
+    const xBtn = document.getElementById(xBtnId);
+    const copyBtn = document.getElementById(copyBtnId);
+    const refreshBtn = document.getElementById(refreshBtnId);
 
-    document.querySelectorAll('[data-inline-sns-platform]').forEach((btn) => {
+    document.querySelectorAll(`[${platformAttr}]`).forEach((btn) => {
       btn.addEventListener('click', () => {
-        inlineSnsState.platform = btn.getAttribute('data-inline-sns-platform') || 'instagram';
-        inlineSnsState.manual = false;
-        document.querySelectorAll('[data-inline-sns-platform]').forEach((b) => {
+        state.platform = btn.getAttribute(platformAttr) || 'instagram';
+        if (trackManual) state.manual = false;
+        document.querySelectorAll(`[${platformAttr}]`).forEach((b) => {
           const active = b === btn;
           b.classList.toggle('is-active', active);
           b.setAttribute('aria-selected', String(active));
         });
-        syncInlineSnsPost(true);
+        onSync();
       });
     });
 
-    document.querySelectorAll('[data-inline-sns-tone]').forEach((btn) => {
+    document.querySelectorAll(`[${toneAttr}]`).forEach((btn) => {
       btn.addEventListener('click', () => {
-        inlineSnsState.tone = btn.getAttribute('data-inline-sns-tone') || 'standard';
-        inlineSnsState.manual = false;
-        document.querySelectorAll('[data-inline-sns-tone]').forEach((b) => {
+        state.tone = btn.getAttribute(toneAttr) || 'standard';
+        if (trackManual) state.manual = false;
+        document.querySelectorAll(`[${toneAttr}]`).forEach((b) => {
           b.classList.toggle('is-active', b === btn);
         });
-        syncInlineSnsPost(true);
+        onSync();
       });
     });
 
-    if (inlineTa) {
-      inlineTa.addEventListener('input', () => {
-        inlineSnsState.manual = true;
-        updateSnsMetaUI({
-          platform: inlineSnsState.platform,
-          text: inlineTa.value,
-          hintEl: inlineHint,
-          countEl: inlineCount,
-          igBtn: inlineIgBtn,
-          xBtn: inlineXBtn
-        });
+    if (ta) {
+      ta.addEventListener('input', () => {
+        if (trackManual) state.manual = true;
+        updateSnsMetaUI({ platform: state.platform, text: ta.value, hintEl, countEl, igBtn, xBtn });
       });
     }
 
-    if (inlineRefreshBtn) {
-      inlineRefreshBtn.addEventListener('click', () => {
-        inlineSnsState.manual = false;
-        syncInlineSnsPost(true);
-        showToast('記事の内容からSNS投稿文を再作成しました！', 'success');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', () => {
+        if (trackManual) state.manual = false;
+        onSync();
+        showToast(refreshToast, 'success');
       });
     }
 
-    if (inlineCopyBtn && inlineTa) {
-      inlineCopyBtn.addEventListener('click', async () => {
-        const ok = await copyTextToClipboard(inlineTa.value);
+    if (copyBtn && ta) {
+      copyBtn.addEventListener('click', async () => {
+        const ok = await copyTextToClipboard(ta.value);
         showToast(ok ? 'SNS投稿文をコピーしました！そのまま貼り付けて使えます 📋' : 'コピーに失敗しました', ok ? 'success' : 'error');
       });
     }
 
-    if (inlineIgBtn && inlineTa) {
-      inlineIgBtn.addEventListener('click', async () => {
-        await copyTextToClipboard(inlineTa.value);
+    if (igBtn && ta) {
+      igBtn.addEventListener('click', async () => {
+        await copyTextToClipboard(ta.value);
         showToast('投稿文をコピーしました！Instagramで写真を選んで貼り付けてください 📸', 'success');
         window.open(INSTAGRAM_PROFILE_URL, '_blank', 'noopener');
       });
     }
 
-    if (inlineXBtn && inlineTa) {
-      inlineXBtn.addEventListener('click', () => {
-        const intentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(inlineTa.value)}`;
-        window.open(intentUrl, '_blank', 'noopener');
+    if (xBtn && ta) {
+      xBtn.addEventListener('click', () => {
+        window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(ta.value)}`, '_blank', 'noopener');
       });
     }
+  }
+
+  function initNewsSnsFeature() {
+    // 1. Inline SNS Composer (NEWSエディタ内)
+    bindSnsComposer({
+      state: inlineSnsState,
+      platformAttr: 'data-inline-sns-platform',
+      toneAttr: 'data-inline-sns-tone',
+      textareaId: 'news-sns-textarea',
+      hintId: 'news-sns-hint',
+      countId: 'news-sns-char-count',
+      igBtnId: 'btn-news-sns-ig',
+      xBtnId: 'btn-news-sns-x',
+      copyBtnId: 'btn-news-sns-copy',
+      refreshBtnId: 'btn-news-sns-refresh',
+      onSync: () => syncInlineSnsPost(true),
+      trackManual: true,
+      refreshToast: '記事の内容からSNS投稿文を再作成しました！'
+    });
 
     // 2. Modal SNS Share (各NEWSカードから起動)
     const modalBackdrop = document.getElementById('sns-share-backdrop');
     const modalCloseBtn = document.getElementById('sns-modal-close-btn');
-    const modalTa = document.getElementById('sns-modal-textarea');
-    const modalHint = document.getElementById('sns-modal-hint');
-    const modalCount = document.getElementById('sns-modal-char-count');
-    const modalIgBtn = document.getElementById('btn-modal-sns-ig');
-    const modalXBtn = document.getElementById('btn-modal-sns-x');
-    const modalCopyBtn = document.getElementById('btn-modal-sns-copy');
-    const modalRefreshBtn = document.getElementById('btn-modal-sns-refresh');
-
     if (modalBackdrop) modalBackdrop.addEventListener('click', closeSnsShareModal);
     if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeSnsShareModal);
 
@@ -2833,69 +2843,19 @@
       }
     });
 
-    document.querySelectorAll('[data-modal-sns-platform]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        modalSnsState.platform = btn.getAttribute('data-modal-sns-platform') || 'instagram';
-        document.querySelectorAll('[data-modal-sns-platform]').forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-selected', String(active));
-        });
-        syncModalSnsPost();
-      });
+    bindSnsComposer({
+      state: modalSnsState,
+      platformAttr: 'data-modal-sns-platform',
+      toneAttr: 'data-modal-sns-tone',
+      textareaId: 'sns-modal-textarea',
+      hintId: 'sns-modal-hint',
+      countId: 'sns-modal-char-count',
+      igBtnId: 'btn-modal-sns-ig',
+      xBtnId: 'btn-modal-sns-x',
+      copyBtnId: 'btn-modal-sns-copy',
+      refreshBtnId: 'btn-modal-sns-refresh',
+      onSync: syncModalSnsPost
     });
-
-    document.querySelectorAll('[data-modal-sns-tone]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        modalSnsState.tone = btn.getAttribute('data-modal-sns-tone') || 'standard';
-        document.querySelectorAll('[data-modal-sns-tone]').forEach((b) => {
-          b.classList.toggle('is-active', b === btn);
-        });
-        syncModalSnsPost();
-      });
-    });
-
-    if (modalTa) {
-      modalTa.addEventListener('input', () => {
-        updateSnsMetaUI({
-          platform: modalSnsState.platform,
-          text: modalTa.value,
-          hintEl: modalHint,
-          countEl: modalCount,
-          igBtn: modalIgBtn,
-          xBtn: modalXBtn
-        });
-      });
-    }
-
-    if (modalRefreshBtn) {
-      modalRefreshBtn.addEventListener('click', () => {
-        syncModalSnsPost();
-        showToast('自動生成の文章に戻しました！', 'success');
-      });
-    }
-
-    if (modalCopyBtn && modalTa) {
-      modalCopyBtn.addEventListener('click', async () => {
-        const ok = await copyTextToClipboard(modalTa.value);
-        showToast(ok ? 'SNS投稿文をコピーしました！ 📋' : 'コピーに失敗しました', ok ? 'success' : 'error');
-      });
-    }
-
-    if (modalIgBtn && modalTa) {
-      modalIgBtn.addEventListener('click', async () => {
-        await copyTextToClipboard(modalTa.value);
-        showToast('投稿文をコピーしました！Instagramで貼り付けて投稿してください 📸', 'success');
-        window.open(INSTAGRAM_PROFILE_URL, '_blank', 'noopener');
-      });
-    }
-
-    if (modalXBtn && modalTa) {
-      modalXBtn.addEventListener('click', () => {
-        const intentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(modalTa.value)}`;
-        window.open(intentUrl, '_blank', 'noopener');
-      });
-    }
   }
 
   /* =========================================================================

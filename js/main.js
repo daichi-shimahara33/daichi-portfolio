@@ -395,6 +395,32 @@ function escapeHtml(str) {
 }
 
 /**
+ * Shared Clipboard Helper (Clipboard API with textarea fallback)
+ */
+async function copyTextToClipboard(text) {
+  if (!text) return false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (_) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+/**
  * Gallery Full-Screen Lightbox Viewer (Click / Keyboard / Touch Swipe)
  */
 function initGalleryLightbox() {
@@ -1186,10 +1212,10 @@ ${msg}
   // Copy Request Specification to Clipboard
   const copyBtn = document.getElementById('copyEstimateBtn');
   if (copyBtn) {
-    copyBtn.addEventListener('click', () => {
+    copyBtn.addEventListener('click', async () => {
       const { fullText } = buildSpecSummaryText();
-
-      navigator.clipboard.writeText(fullText).then(() => {
+      const ok = await copyTextToClipboard(fullText);
+      if (ok) {
         const originalText = copyBtn.innerHTML;
         copyBtn.innerHTML = `
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#10B981" stroke-width="2.5">
@@ -1200,9 +1226,9 @@ ${msg}
         setTimeout(() => {
           copyBtn.innerHTML = originalText;
         }, 2200);
-      }).catch(() => {
+      } else {
         alert('クリップボードへのコピーに失敗しました。');
-      });
+      }
     });
   }
 
@@ -1212,9 +1238,7 @@ ${msg}
     if (!dmBtn) return;
     dmBtn.addEventListener('click', () => {
       const { fullText } = buildSpecSummaryText();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(fullText).catch(() => {});
-      }
+      copyTextToClipboard(fullText);
       const spanEl = dmBtn.querySelector('span');
       if (spanEl) {
         const origLabel = spanEl.textContent;
@@ -1440,28 +1464,6 @@ function initDigitalBusinessCard() {
     el._timer = setTimeout(() => el.classList.remove('is-show'), 2800);
   };
 
-  const copyUrl = async (url) => {
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(url);
-        return true;
-      }
-    } catch (_) {}
-    try {
-      const ta = document.createElement('textarea');
-      ta.value = url;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      return true;
-    } catch (_) {
-      return false;
-    }
-  };
-
   const shareSite = async () => {
     if (navigator.share) {
       try {
@@ -1471,7 +1473,7 @@ function initDigitalBusinessCard() {
         if (e && e.name === 'AbortError') return;
       }
     }
-    const ok = await copyUrl(SHARE_URL);
+    const ok = await copyTextToClipboard(SHARE_URL);
     showFloatingNotice(ok ? '✓ サイトURLをコピーしました！そのままLINEやSNSに貼れます' : 'URLのコピーに失敗しました');
   };
 
@@ -1554,7 +1556,7 @@ function initDigitalBusinessCard() {
   if (shareBtn) shareBtn.addEventListener('click', shareSite);
   if (copyBtn) {
     copyBtn.addEventListener('click', async () => {
-      const ok = await copyUrl(SHARE_URL);
+      const ok = await copyTextToClipboard(SHARE_URL);
       showFloatingNotice(ok ? '✓ URLをコピーしました！' : 'コピーに失敗しました');
     });
   }
