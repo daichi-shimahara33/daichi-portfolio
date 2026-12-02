@@ -927,16 +927,34 @@
                     </div>
                 </div>
 
-                <!-- 独立したご連絡先情報専用フォーム（別枠カード） -->
+                <!-- 独立したご連絡先情報専用フォーム（別枠カード：入力 → 確認画面 → 送信完了） -->
                 <div class="contact-standalone-box" id="contactFormBox">
-                    <div class="standalone-box-header">
+                    <!-- 3ステップ進捗インジケーター（入力 → 確認 → 完了） -->
+                    <ol class="contact-progress-steps" id="contactProgressSteps" aria-label="お問い合わせ送信ステップ">
+                        <li class="contact-step-item is-active" data-form-step="1">
+                            <span class="contact-step-num">1</span>
+                            <span class="contact-step-label">内容入力</span>
+                        </li>
+                        <li class="contact-step-arrow" aria-hidden="true">›</li>
+                        <li class="contact-step-item" data-form-step="2">
+                            <span class="contact-step-num">2</span>
+                            <span class="contact-step-label">入力内容の確認</span>
+                        </li>
+                        <li class="contact-step-arrow" aria-hidden="true">›</li>
+                        <li class="contact-step-item" data-form-step="3">
+                            <span class="contact-step-num">3</span>
+                            <span class="contact-step-label">送信完了</span>
+                        </li>
+                    </ol>
+
+                    <div class="standalone-box-header" id="contactInputHeader">
                         <div class="standalone-badge">
                             <span class="step-num">STEP 02</span>
                             <span>CONTACT &amp; INQUIRY</span>
                         </div>
                         <h3 class="standalone-title">ご連絡先・ご相談内容の入力</h3>
                         <p class="standalone-desc">
-                            上記で選択されたご希望仕様をもとにご連絡いたします。下記にご入力のうえ送信してください。
+                            上記で選択されたご希望仕様をもとにご連絡いたします。ご入力後、次の<strong>確認画面</strong>で内容をチェックしてから送信できます。
                         </p>
                     </div>
 
@@ -964,14 +982,16 @@
                             </div>
                         </div>
 
-                        <!-- 独立フォームの送信ボタン -->
+                        <div class="contact-validation-error" id="contactValidationError" role="alert" style="display: none;"></div>
+
+                        <!-- 独立フォームの確認画面へ進むボタン -->
                         <div class="standalone-submit-row">
                             <button type="button" class="btn-submit-estimate btn-standalone-submit" id="submitEstimateBtn">
                                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                    <line x1="22" y1="2" x2="11" y2="13"></line>
-                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                    <path d="M9 11l3 3L22 4"></path>
+                                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
                                 </svg>
-                                <span>上記の内容でご相談・お見積もりを送信する</span>
+                                <span>入力内容を確認する</span>
                             </button>
                             <a href="https://ig.me/m/ds.2084"
                                target="_blank"
@@ -985,11 +1005,42 @@
                                 <span>内容を自動コピーして Instagram DM（@ds.2084）で送る</span>
                             </a>
                             <p class="submit-note">
-                                ※ 送信ボタンを押すと島原大智本人へ直接届きます。内容を確認のうえ、24時間以内にご返信いたします。<br>
+                                ※ 「入力内容を確認する」ボタンを押しても、まだ送信されません。確認画面で内容をチェック後に正式送信されます。<br>
                                 ※ ご入力いただいた個人情報は、お問い合わせへのご返信・ご連絡の目的のみに利用し、第三者へ提供することはございません。
                             </p>
                         </div>
                     </form>
+
+                    <!-- ★ 入力内容の確認画面（STEP 2） ★ -->
+                    <div class="contact-confirm-view" id="contactConfirmView" style="display: none;" aria-live="polite">
+                        <div class="standalone-box-header">
+                            <div class="standalone-badge confirm-badge">
+                                <span class="step-num">CONFIRM</span>
+                                <span>入力内容の最終確認</span>
+                            </div>
+                            <h3 class="standalone-title">こちらの内容で送信しますか？</h3>
+                            <p class="standalone-desc confirm-notice-text">
+                                ※ <strong>まだ送信は完了していません。</strong>ご入力内容にお間違いがないかご確認のうえ、下のボタンを押してください。
+                            </p>
+                        </div>
+
+                        <dl class="confirm-summary-list" id="confirmSummaryList">
+                            <!-- JSで入力内容を一覧描画 -->
+                        </dl>
+
+                        <div class="confirm-actions-row">
+                            <button type="button" class="btn-confirm-back" id="btnBackToEditForm">
+                                <span>&larr; 入力画面に戻って修正する</span>
+                            </button>
+                            <button type="button" class="btn-submit-estimate btn-confirm-send" id="btnConfirmSendForm">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                                <span>この内容で正式に送信する</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- 送信完了モーダル / フィードバック表示エリア -->

@@ -1265,8 +1265,18 @@ ${msg}
     });
   }
 
-  // Submit and Modal (FormSubmit AJAX email delivery + Instagram DM hybrid)
+  // 3-Step Inquiry Flow: Input -> Confirmation Screen -> FormSubmit AJAX + Modal
   const submitBtn = document.getElementById('submitEstimateBtn');
+  const contactFormEl = document.getElementById('standaloneContactForm');
+  const contactInputHeader = document.getElementById('contactInputHeader');
+  const confirmView = document.getElementById('contactConfirmView');
+  const confirmList = document.getElementById('confirmSummaryList');
+  const backToEditBtn = document.getElementById('btnBackToEditForm');
+  const confirmSendBtn = document.getElementById('btnConfirmSendForm');
+  const validationErrorEl = document.getElementById('contactValidationError');
+  const contactFormBox = document.getElementById('contactFormBox');
+  const stepItems = document.querySelectorAll('#contactProgressSteps [data-form-step]');
+
   const modal = document.getElementById('estimateModal');
   const modalCloseBtn = document.getElementById('modalCloseBtn');
   const modalDoneBtn = document.getElementById('modalDoneBtn');
@@ -1276,47 +1286,143 @@ ${msg}
   // FormSubmit encrypted endpoint (raw email address is completely hidden from source code)
   const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/81ab606e2bddeb1c409be07675266889';
 
+  let pendingPayload = null;
+  let lastSendSucceeded = false;
+
+  const setFormStepUI = (activeStep) => {
+    stepItems.forEach((el) => {
+      const stepNum = Number(el.getAttribute('data-form-step'));
+      el.classList.toggle('is-active', stepNum === activeStep);
+      el.classList.toggle('is-done', stepNum < activeStep);
+    });
+  };
+
+  const showValidationError = (message) => {
+    if (!validationErrorEl) {
+      alert(message);
+      return;
+    }
+    validationErrorEl.textContent = message;
+    validationErrorEl.style.display = 'block';
+  };
+
+  const clearValidationError = () => {
+    if (validationErrorEl) {
+      validationErrorEl.textContent = '';
+      validationErrorEl.style.display = 'none';
+    }
+  };
+
+  const showInputScreen = (shouldScroll = false) => {
+    if (contactFormEl) contactFormEl.style.display = 'block';
+    if (contactInputHeader) contactInputHeader.style.display = 'block';
+    if (confirmView) confirmView.style.display = 'none';
+    setFormStepUI(1);
+    if (shouldScroll && contactFormBox) {
+      contactFormBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   const closeModal = () => {
     if (modal) {
       modal.classList.remove('is-open');
       modal.setAttribute('aria-hidden', 'true');
+    }
+    if (lastSendSucceeded) {
+      if (contactFormEl) contactFormEl.reset();
+      pendingPayload = null;
+      lastSendSucceeded = false;
+      showInputScreen(false);
     }
   };
 
   if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);
   if (modalDoneBtn) modalDoneBtn.addEventListener('click', closeModal);
   if (modalBackdrop) modalBackdrop.addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal && modal.classList.contains('is-open')) {
+      closeModal();
+    }
+  });
 
+  // STEP 1 -> STEP 2: Validate input & render confirmation screen
   if (submitBtn) {
-    submitBtn.addEventListener('click', async (e) => {
+    submitBtn.addEventListener('click', (e) => {
       e.preventDefault();
+      clearValidationError();
 
-      // Simple Validation
       const name = nameInput?.value.trim();
       const emailInput = document.getElementById('senderEmail');
       const email = emailInput?.value.trim();
 
       if (!name) {
-        alert('「お名前」を入力してください。');
+        showValidationError('⚠️ 「お名前」を入力してください。');
         nameInput?.focus();
         return;
       }
 
-      if (!email || !email.includes('@')) {
-        alert('有効な「メールアドレス」を入力してください。');
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showValidationError('⚠️ 有効な「メールアドレス」を入力してください（例: name@example.com）。');
         emailInput?.focus();
         return;
       }
 
       const spec = buildSpecSummaryText();
-      const org = orgInput?.value.trim() || '個人';
+      const org = orgInput?.value.trim() || '個人（未記入）';
       const sns = document.getElementById('senderSns')?.value.trim() || '未記入';
-      const msg = document.getElementById('senderMessage')?.value.trim() || 'なし';
+      const msg = document.getElementById('senderMessage')?.value.trim() || '未記入';
 
-      // Set loading state
-      const originalBtnHtml = submitBtn.innerHTML;
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<span>送信中... しばらくお待ちください</span>';
+      pendingPayload = { name, email, org, sns, msg, spec };
+
+      if (confirmList) {
+        const rows = [
+          { label: 'ご相談種別', value: spec.category },
+          { label: 'ご希望要件・構成仕様書', value: spec.itemsText || '未選択（ご相談のみ）' },
+          { label: 'お名前', value: `${name} 様` },
+          { label: '貴社名 / チーム名', value: org },
+          { label: 'メールアドレス', value: email },
+          { label: 'Instagram ID / お電話番号', value: sns },
+          { label: 'ご相談内容・ご要望詳細', value: msg }
+        ];
+        confirmList.innerHTML = rows.map((r) => `
+          <div class="confirm-summary-row">
+            <dt>${escapeHtml(r.label)}</dt>
+            <dd>${escapeHtml(r.value).replace(/\n/g, '<br>')}</dd>
+          </div>
+        `).join('');
+      }
+
+      if (contactFormEl) contactFormEl.style.display = 'none';
+      if (contactInputHeader) contactInputHeader.style.display = 'none';
+      if (confirmView) confirmView.style.display = 'block';
+      setFormStepUI(2);
+
+      if (contactFormBox) {
+        contactFormBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
+
+  // STEP 2 -> STEP 1: Go back and edit
+  if (backToEditBtn) {
+    backToEditBtn.addEventListener('click', () => {
+      showInputScreen(true);
+    });
+  }
+
+  // STEP 2 -> STEP 3: Officially submit via FormSubmit AJAX
+  if (confirmSendBtn) {
+    confirmSendBtn.addEventListener('click', async () => {
+      if (!pendingPayload) {
+        showInputScreen(true);
+        return;
+      }
+
+      const { name, email, org, sns, msg, spec } = pendingPayload;
+      const originalBtnHtml = confirmSendBtn.innerHTML;
+      confirmSendBtn.disabled = true;
+      if (backToEditBtn) backToEditBtn.disabled = true;
+      confirmSendBtn.innerHTML = '<span>送信中... しばらくお待ちください</span>';
 
       let sendSucceeded = false;
       try {
@@ -1346,11 +1452,15 @@ ${msg}
       } catch (err) {
         console.warn('FormSubmit delivery fallback:', err);
       } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalBtnHtml;
+        confirmSendBtn.disabled = false;
+        if (backToEditBtn) backToEditBtn.disabled = false;
+        confirmSendBtn.innerHTML = originalBtnHtml;
       }
 
-      // Build summary for modal
+      lastSendSucceeded = sendSucceeded;
+      setFormStepUI(3);
+
+      // Build summary for completion modal
       if (modalSummary) {
         const statusNote = sendSucceeded
           ? '✓ 島原大智本人宛にメール送信が完了しました（24時間以内にご返信いたします）'
@@ -1366,7 +1476,7 @@ ${msg}
         `;
       }
 
-      // Open Modal
+      // Open Completion Modal
       if (modal) {
         modal.classList.add('is-open');
         modal.setAttribute('aria-hidden', 'false');
