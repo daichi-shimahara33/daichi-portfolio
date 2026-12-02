@@ -1011,74 +1011,6 @@
                         </div>
                     </form>
                 </div>
-
-                <!-- ★ ポップアウト型：入力内容の確認モーダル（STEP 2） ★ -->
-                <div class="confirm-popout-modal" id="contactConfirmModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="confirmPopoutTitle">
-                    <div class="confirm-popout-backdrop" id="confirmPopoutBackdrop"></div>
-                    <div class="confirm-popout-card">
-                        <button type="button" class="confirm-popout-close" id="confirmPopoutCloseBtn" aria-label="確認画面を閉じて修正する">&times;</button>
-
-                        <div class="confirm-popout-head">
-                            <div class="standalone-badge confirm-badge">
-                                <span class="step-num">STEP 02 // CONFIRM</span>
-                                <span>入力内容の最終確認</span>
-                            </div>
-                            <h4 class="confirm-popout-title" id="confirmPopoutTitle">こちらの内容で送信しますか？</h4>
-                            <p class="confirm-popout-sub">
-                                ※ <strong>まだ送信は完了していません。</strong>お間違いがないか確認してください。
-                            </p>
-                        </div>
-
-                        <div class="confirm-popout-body">
-                            <dl class="confirm-summary-list" id="confirmSummaryList">
-                                <!-- JSで入力内容を一覧描画 -->
-                            </dl>
-                        </div>
-
-                        <div class="confirm-popout-footer">
-                            <button type="button" class="btn-confirm-back" id="btnBackToEditForm">
-                                <span>&larr; 戻って修正する</span>
-                            </button>
-                            <button type="button" class="btn-submit-estimate btn-confirm-send" id="btnConfirmSendForm">
-                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                    <line x1="22" y1="2" x2="11" y2="13"></line>
-                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                                </svg>
-                                <span>この内容で正式に送信する</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 送信完了モーダル / フィードバック表示エリア -->
-                <div class="estimate-modal" id="estimateModal" aria-hidden="true" role="dialog" aria-modal="true">
-                    <div class="estimate-modal-backdrop" id="modalBackdrop"></div>
-                    <div class="estimate-modal-card">
-                        <button type="button" class="modal-close-btn" id="modalCloseBtn" aria-label="閉じる">&times;</button>
-                        <div class="modal-icon-wrap">
-                            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#E0A96D" stroke-width="2.5" aria-hidden="true">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <polyline points="16 10 11 15 8 12"></polyline>
-                            </svg>
-                        </div>
-                        <h4 class="modal-title">お問い合わせを受け付けました</h4>
-                        <p class="modal-desc">
-                            ご相談・構成仕様書の内容を受け付けました。<br>
-                            内容を確認のうえ、24時間以内に島原大智（#33）よりご連絡させていただきます。
-                        </p>
-                        <div class="modal-quote-summary" id="modalQuoteSummary">
-                            <!-- 送信内容の要約 -->
-                        </div>
-                        <div class="modal-actions">
-                            <a href="https://ig.me/m/ds.2084" target="_blank" rel="noopener noreferrer" class="modal-btn modal-btn-primary" id="modalInstaDmBtn">
-                                <span>Instagram DM（@ds.2084）でも連絡する</span>
-                            </a>
-                            <button type="button" class="modal-btn modal-btn-secondary" id="modalDoneBtn">
-                                <span>閉じる</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
             </div>
         </section>
 
@@ -1138,6 +1070,74 @@
         </svg>
         <span>TOP</span>
     </button>
+
+    <!-- ★ ポップアウト型：入力内容の確認モーダル（STEP 2 / ヘッダーより最前面に配置） ★ -->
+    <div class="confirm-popout-modal" id="contactConfirmModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="confirmPopoutTitle">
+        <div class="confirm-popout-backdrop" id="confirmPopoutBackdrop"></div>
+        <div class="confirm-popout-card">
+            <button type="button" class="confirm-popout-close" id="confirmPopoutCloseBtn" aria-label="確認画面を閉じて修正する">&times;</button>
+
+            <div class="confirm-popout-head">
+                <div class="confirm-pill-badge">
+                    <span class="confirm-pill-tag">STEP 02</span>
+                    <span class="confirm-pill-text">入力内容の最終確認</span>
+                </div>
+                <h4 class="confirm-popout-title" id="confirmPopoutTitle">こちらの内容で送信しますか？</h4>
+                <p class="confirm-popout-sub">
+                    ※ <strong>まだ送信は完了していません。</strong>お間違いがないか確認してください。
+                </p>
+            </div>
+
+            <div class="confirm-popout-body">
+                <dl class="confirm-summary-list" id="confirmSummaryList">
+                    <!-- JSで入力内容を一覧描画 -->
+                </dl>
+            </div>
+
+            <div class="confirm-popout-footer">
+                <button type="button" class="btn-confirm-back" id="btnBackToEditForm">
+                    <span>&larr; 戻って修正する</span>
+                </button>
+                <button type="button" class="btn-submit-estimate btn-confirm-send" id="btnConfirmSendForm">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                    <span>この内容で正式に送信する</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 送信完了モーダル（ヘッダーより最前面に配置） -->
+    <div class="estimate-modal" id="estimateModal" aria-hidden="true" role="dialog" aria-modal="true">
+        <div class="estimate-modal-backdrop" id="modalBackdrop"></div>
+        <div class="estimate-modal-card">
+            <button type="button" class="modal-close-btn" id="modalCloseBtn" aria-label="閉じる">&times;</button>
+            <div class="modal-icon-wrap">
+                <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="#E0A96D" stroke-width="2.5" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="16 10 11 15 8 12"></polyline>
+                </svg>
+            </div>
+            <h4 class="modal-title">お問い合わせを受け付けました</h4>
+            <p class="modal-desc">
+                ご相談・構成仕様書の内容を受け付けました。<br>
+                内容を確認のうえ、24時間以内に島原大智（#33）よりご連絡させていただきます。
+            </p>
+            <div class="modal-quote-summary" id="modalQuoteSummary">
+                <!-- 送信内容の要約 -->
+            </div>
+            <div class="modal-actions">
+                <a href="https://ig.me/m/ds.2084" target="_blank" rel="noopener noreferrer" class="modal-btn modal-btn-primary" id="modalInstaDmBtn">
+                    <span>Instagram DM（@ds.2084）でも連絡する</span>
+                </a>
+                <button type="button" class="modal-btn modal-btn-secondary" id="modalDoneBtn">
+                    <span>閉じる</span>
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- スクリプト -->
     <script src="js/main.js" defer></script>

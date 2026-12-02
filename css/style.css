@@ -2634,7 +2634,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 10060;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s ease;
@@ -6985,7 +6985,7 @@ main > .subpage-nav-bar:first-child + .section-padding {
 .confirm-popout-modal {
   position: fixed;
   inset: 0;
-  z-index: 9700;
+  z-index: 10050;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -7057,9 +7057,31 @@ main > .subpage-nav-bar:first-child + .section-padding {
   text-align: center;
 }
 
-.confirm-badge {
-  border-color: rgba(224, 169, 109, 0.65);
-  background: rgba(224, 169, 109, 0.16);
+.confirm-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 16px 5px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(224, 169, 109, 0.55);
+  background: rgba(224, 169, 109, 0.14);
+}
+
+.confirm-pill-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #0B0E14;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+.confirm-pill-text {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--color-accent);
 }
 
 .confirm-popout-title {
