@@ -1010,30 +1010,37 @@
                             </p>
                         </div>
                     </form>
+                </div>
 
-                    <!-- ★ 入力内容の確認画面（STEP 2） ★ -->
-                    <div class="contact-confirm-view" id="contactConfirmView" style="display: none;" aria-live="polite">
-                        <div class="standalone-box-header">
+                <!-- ★ ポップアウト型：入力内容の確認モーダル（STEP 2） ★ -->
+                <div class="confirm-popout-modal" id="contactConfirmModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="confirmPopoutTitle">
+                    <div class="confirm-popout-backdrop" id="confirmPopoutBackdrop"></div>
+                    <div class="confirm-popout-card">
+                        <button type="button" class="confirm-popout-close" id="confirmPopoutCloseBtn" aria-label="確認画面を閉じて修正する">&times;</button>
+
+                        <div class="confirm-popout-head">
                             <div class="standalone-badge confirm-badge">
-                                <span class="step-num">CONFIRM</span>
+                                <span class="step-num">STEP 02 // CONFIRM</span>
                                 <span>入力内容の最終確認</span>
                             </div>
-                            <h3 class="standalone-title">こちらの内容で送信しますか？</h3>
-                            <p class="standalone-desc confirm-notice-text">
-                                ※ <strong>まだ送信は完了していません。</strong>ご入力内容にお間違いがないかご確認のうえ、下のボタンを押してください。
+                            <h4 class="confirm-popout-title" id="confirmPopoutTitle">こちらの内容で送信しますか？</h4>
+                            <p class="confirm-popout-sub">
+                                ※ <strong>まだ送信は完了していません。</strong>お間違いがないか確認してください。
                             </p>
                         </div>
 
-                        <dl class="confirm-summary-list" id="confirmSummaryList">
-                            <!-- JSで入力内容を一覧描画 -->
-                        </dl>
+                        <div class="confirm-popout-body">
+                            <dl class="confirm-summary-list" id="confirmSummaryList">
+                                <!-- JSで入力内容を一覧描画 -->
+                            </dl>
+                        </div>
 
-                        <div class="confirm-actions-row">
+                        <div class="confirm-popout-footer">
                             <button type="button" class="btn-confirm-back" id="btnBackToEditForm">
-                                <span>&larr; 入力画面に戻って修正する</span>
+                                <span>&larr; 戻って修正する</span>
                             </button>
                             <button type="button" class="btn-submit-estimate btn-confirm-send" id="btnConfirmSendForm">
-                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <line x1="22" y1="2" x2="11" y2="13"></line>
                                     <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                                 </svg>

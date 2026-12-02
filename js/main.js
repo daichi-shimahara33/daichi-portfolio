@@ -1265,16 +1265,16 @@ ${msg}
     });
   }
 
-  // 3-Step Inquiry Flow: Input -> Confirmation Screen -> FormSubmit AJAX + Modal
+  // 3-Step Inquiry Flow: Input -> Pop-out Confirmation Modal -> FormSubmit AJAX + Completion Modal
   const submitBtn = document.getElementById('submitEstimateBtn');
   const contactFormEl = document.getElementById('standaloneContactForm');
-  const contactInputHeader = document.getElementById('contactInputHeader');
-  const confirmView = document.getElementById('contactConfirmView');
+  const confirmModal = document.getElementById('contactConfirmModal');
+  const confirmBackdrop = document.getElementById('confirmPopoutBackdrop');
+  const confirmCloseBtn = document.getElementById('confirmPopoutCloseBtn');
   const confirmList = document.getElementById('confirmSummaryList');
   const backToEditBtn = document.getElementById('btnBackToEditForm');
   const confirmSendBtn = document.getElementById('btnConfirmSendForm');
   const validationErrorEl = document.getElementById('contactValidationError');
-  const contactFormBox = document.getElementById('contactFormBox');
   const stepItems = document.querySelectorAll('#contactProgressSteps [data-form-step]');
 
   const modal = document.getElementById('estimateModal');
@@ -1313,14 +1313,21 @@ ${msg}
     }
   };
 
-  const showInputScreen = (shouldScroll = false) => {
-    if (contactFormEl) contactFormEl.style.display = 'block';
-    if (contactInputHeader) contactInputHeader.style.display = 'block';
-    if (confirmView) confirmView.style.display = 'none';
-    setFormStepUI(1);
-    if (shouldScroll && contactFormBox) {
-      contactFormBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const openConfirmModal = () => {
+    if (!confirmModal) return;
+    confirmModal.classList.add('is-open');
+    confirmModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    setFormStepUI(2);
+  };
+
+  const closeConfirmModal = (resetToStep1 = true) => {
+    if (confirmModal) {
+      confirmModal.classList.remove('is-open');
+      confirmModal.setAttribute('aria-hidden', 'true');
     }
+    document.body.style.overflow = '';
+    if (resetToStep1) setFormStepUI(1);
   };
 
   const closeModal = () => {
@@ -1328,24 +1335,31 @@ ${msg}
       modal.classList.remove('is-open');
       modal.setAttribute('aria-hidden', 'true');
     }
+    document.body.style.overflow = '';
     if (lastSendSucceeded) {
       if (contactFormEl) contactFormEl.reset();
       pendingPayload = null;
       lastSendSucceeded = false;
-      showInputScreen(false);
+      setFormStepUI(1);
     }
   };
 
   if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);
   if (modalDoneBtn) modalDoneBtn.addEventListener('click', closeModal);
   if (modalBackdrop) modalBackdrop.addEventListener('click', closeModal);
+  if (confirmCloseBtn) confirmCloseBtn.addEventListener('click', () => closeConfirmModal(true));
+  if (confirmBackdrop) confirmBackdrop.addEventListener('click', () => closeConfirmModal(true));
+
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal && modal.classList.contains('is-open')) {
+    if (e.key !== 'Escape') return;
+    if (confirmModal && confirmModal.classList.contains('is-open') && !confirmSendBtn?.disabled) {
+      closeConfirmModal(true);
+    } else if (modal && modal.classList.contains('is-open')) {
       closeModal();
     }
   });
 
-  // STEP 1 -> STEP 2: Validate input & render confirmation screen
+  // STEP 1 -> STEP 2: Validate input & pop out confirmation modal
   if (submitBtn) {
     submitBtn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -1392,21 +1406,14 @@ ${msg}
         `).join('');
       }
 
-      if (contactFormEl) contactFormEl.style.display = 'none';
-      if (contactInputHeader) contactInputHeader.style.display = 'none';
-      if (confirmView) confirmView.style.display = 'block';
-      setFormStepUI(2);
-
-      if (contactFormBox) {
-        contactFormBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      openConfirmModal();
     });
   }
 
-  // STEP 2 -> STEP 1: Go back and edit
+  // STEP 2 -> STEP 1: Close pop-out modal and edit
   if (backToEditBtn) {
     backToEditBtn.addEventListener('click', () => {
-      showInputScreen(true);
+      closeConfirmModal(true);
     });
   }
 
@@ -1414,7 +1421,7 @@ ${msg}
   if (confirmSendBtn) {
     confirmSendBtn.addEventListener('click', async () => {
       if (!pendingPayload) {
-        showInputScreen(true);
+        closeConfirmModal(true);
         return;
       }
 
@@ -1458,6 +1465,7 @@ ${msg}
       }
 
       lastSendSucceeded = sendSucceeded;
+      closeConfirmModal(false);
       setFormStepUI(3);
 
       // Build summary for completion modal
@@ -1480,6 +1488,7 @@ ${msg}
       if (modal) {
         modal.classList.add('is-open');
         modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
       }
     });
   }
