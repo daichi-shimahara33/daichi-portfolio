@@ -7246,39 +7246,39 @@ body {
   transition: background-color 0.7s ease, border-color 0.7s ease;
 }
 
-/* ☀️ DAY (06:00 - 15:59): Clear Deep Sapphire Arena */
+/* ☀️ DAY (06:00 - 15:59): Executive Deep Navy */
 html[data-time-theme="day"] {
-  --color-bg-dark: #102033;
-  --color-card-bg: #172B44;
-  --color-card-border: #2B486B;
-  --color-text-muted: #A6BBD1;
-  --gradient-hero: radial-gradient(circle at 80% 18%, rgba(56, 189, 248, 0.34) 0%, rgba(224, 169, 109, 0.16) 40%, transparent 72%);
+  --color-bg-dark: #0F1D2E;
+  --color-card-bg: #16273C;
+  --color-card-border: #263F5C;
+  --color-text-muted: #9EB4CA;
+  --gradient-hero: radial-gradient(circle at 80% 18%, rgba(56, 139, 200, 0.28) 0%, rgba(224, 169, 109, 0.14) 42%, transparent 72%);
 }
 
 html[data-time-theme="day"] body {
-  background-image: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(56, 189, 248, 0.16) 0%, transparent 70%);
+  background-image: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(56, 139, 200, 0.14) 0%, transparent 70%);
 }
 
 html[data-time-theme="day"] .site-header.scrolled {
-  background-color: rgba(16, 32, 51, 0.94);
+  background-color: rgba(15, 29, 46, 0.94);
 }
 
-/* 🌇 SUNSET (16:00 - 18:59): Golden Hour Warm Dusk */
+/* 🌇 SUNSET (16:00 - 18:59): Executive Warm Charcoal & Champagne Gold */
 html[data-time-theme="sunset"] {
-  --color-bg-dark: #19111B;
-  --color-card-bg: #261A29;
-  --color-card-border: #462F4A;
-  --color-accent: #F4B860;
-  --color-text-muted: #BFAAB8;
-  --gradient-hero: radial-gradient(circle at 78% 20%, rgba(249, 115, 22, 0.36) 0%, rgba(244, 184, 96, 0.18) 42%, transparent 74%);
+  --color-bg-dark: #141312;
+  --color-card-bg: #1E1C1A;
+  --color-card-border: #363029;
+  --color-accent: #E8B574;
+  --color-text-muted: #B0A69B;
+  --gradient-hero: radial-gradient(circle at 78% 20%, rgba(224, 169, 109, 0.28) 0%, rgba(196, 130, 68, 0.12) 44%, transparent 74%);
 }
 
 html[data-time-theme="sunset"] body {
-  background-image: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(249, 115, 22, 0.18) 0%, transparent 70%);
+  background-image: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(224, 169, 109, 0.13) 0%, transparent 70%);
 }
 
 html[data-time-theme="sunset"] .site-header.scrolled {
-  background-color: rgba(25, 17, 27, 0.94);
+  background-color: rgba(20, 19, 18, 0.94);
 }
 
 /* Footer Atmosphere Switcher Pill */
