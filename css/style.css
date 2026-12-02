@@ -435,15 +435,15 @@ button {
   transform: translate(-50%, -50%);
   font-family: var(--font-family-display);
   font-size: clamp(20rem, 35vw, 36rem);
-  color: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.04);
   font-weight: 700;
   z-index: 0;
   pointer-events: none;
   user-select: none;
-  text-shadow: 
-    0 0 22px rgba(15, 82, 87, 0.45),
-    4px 6px 16px rgba(0, 0, 0, 0.85);
-  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.24);
+  text-shadow:
+    0 0 28px rgba(255, 255, 255, 0.12),
+    4px 8px 18px rgba(0, 0, 0, 0.65);
+  -webkit-text-stroke: 2.5px rgba(255, 255, 255, 0.52);
 }
 
 .hero-text {
