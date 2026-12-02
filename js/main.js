@@ -1499,9 +1499,9 @@ ${msg}
       if (modalSummary) {
         const statusNote = sendSucceeded
           ? (deliveryProvider === 'aws-ses'
-            ? '✓ 島原大智本人宛にメール送信が完了しました（Amazon SES経由・24時間以内にご返信いたします）'
-            : '✓ 島原大智本人宛にメール送信が完了しました（24時間以内にご返信いたします）')
-          : '※ 通信環境により自動送信が完了できませんでした。下のInstagram DMボタン（仕様書自動コピー済）よりそのままご連絡ください。';
+            ? '✓ 島原大智本人宛にメール送信が完了しました<br>（Amazon SES経由・24時間以内にご返信いたします）'
+            : '✓ 島原大智本人宛にメール送信が完了しました<br>（24時間以内にご返信いたします）')
+          : '※ 通信環境により自動送信が完了できませんでした。<br>下のInstagram DMボタン（仕様書自動コピー済）よりそのままご連絡ください。';
 
         modalSummary.innerHTML = `
           <div style="margin-bottom:6px;"><strong>ご相談種別:</strong> ${escapeHtml(spec.category)}</div>
