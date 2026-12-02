@@ -20,7 +20,7 @@
   --color-card-bg: #121820;
   --color-card-border: #212B36;
   --color-text-light: #F0F6FC;
-  --color-text-muted: #8B949E;
+  --color-text-muted: #9EA9B6;
   --color-text-body: #C9D1D9;
   --color-white: #FFFFFF;
 
@@ -479,11 +479,11 @@ button {
 }
 
 .hero-desc {
-  color: var(--color-text-muted);
+  color: var(--color-text-body);
   font-size: 1.05rem;
   margin-bottom: 32px;
   max-width: 520px;
-  line-height: 1.8;
+  line-height: 1.85;
 }
 
 .btn-group {
@@ -508,6 +508,29 @@ button {
 .btn-primary:hover,
 .btn-primary:focus-visible {
   background-color: var(--color-white);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.btn-secondary {
+  display: inline-block;
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--color-white);
+  border: 1.5px solid rgba(224, 169, 109, 0.78);
+  font-weight: 700;
+  padding: 12px 28px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+  font-size: 0.95rem;
+  letter-spacing: 0.8px;
+}
+
+.btn-secondary:hover,
+.btn-secondary:focus-visible {
+  background-color: rgba(224, 169, 109, 0.16);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
   transform: translateY(-2px);
   outline: none;
 }
@@ -2619,8 +2642,8 @@ button {
 }
 
 .submit-note {
-  font-size: 0.8rem;
-  color: #8B949E;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
   margin: 0;
 }
 
@@ -6927,7 +6950,7 @@ main > .subpage-nav-bar:first-child + .section-padding {
   gap: 8px;
   font-size: 0.82rem;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.64);
   transition: color 0.2s ease;
 }
 
@@ -6941,8 +6964,8 @@ main > .subpage-nav-bar:first-child + .section-padding {
   font-family: 'Outfit', sans-serif;
   font-size: 0.78rem;
   font-weight: 800;
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.76);
 }
 
 .contact-step-item.is-active {
@@ -6966,7 +6989,7 @@ main > .subpage-nav-bar:first-child + .section-padding {
 }
 
 .contact-step-arrow {
-  color: rgba(255, 255, 255, 0.25);
+  color: rgba(255, 255, 255, 0.42);
   font-size: 1rem;
   font-weight: 700;
 }
