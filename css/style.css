@@ -7013,14 +7013,14 @@ main > .subpage-nav-bar:first-child + .section-padding {
 .confirm-popout-card {
   position: relative;
   z-index: 2;
-  width: min(680px, 100%);
-  max-height: min(88vh, 760px);
+  width: min(840px, 94vw);
+  max-height: min(92vh, 880px);
   display: flex;
   flex-direction: column;
-  border-radius: 22px;
+  border-radius: 24px;
   background: linear-gradient(180deg, #161D29 0%, #0B0E14 100%);
-  border: 1px solid rgba(224, 169, 109, 0.48);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  border: 1px solid rgba(224, 169, 109, 0.52);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
   overflow: hidden;
   transform: translateY(20px) scale(0.94);
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -7032,15 +7032,15 @@ main > .subpage-nav-bar:first-child + .section-padding {
 
 .confirm-popout-close {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 38px;
-  height: 38px;
+  top: 18px;
+  right: 18px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   color: #fff;
-  font-size: 1.35rem;
+  font-size: 1.5rem;
   line-height: 1;
   cursor: pointer;
   z-index: 3;
@@ -7052,7 +7052,7 @@ main > .subpage-nav-bar:first-child + .section-padding {
 }
 
 .confirm-popout-head {
-  padding: 26px 28px 16px;
+  padding: 30px 36px 20px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   text-align: center;
 }
@@ -7063,15 +7063,15 @@ main > .subpage-nav-bar:first-child + .section-padding {
 }
 
 .confirm-popout-title {
-  margin: 12px 0 6px;
-  font-size: 1.35rem;
+  margin: 14px 0 8px;
+  font-size: 1.55rem;
   font-weight: 900;
   color: #fff;
 }
 
 .confirm-popout-sub {
   margin: 0;
-  font-size: 0.84rem;
+  font-size: 0.92rem;
   color: var(--color-text-muted);
 }
 
@@ -7080,24 +7080,24 @@ main > .subpage-nav-bar:first-child + .section-padding {
 }
 
 .confirm-popout-body {
-  padding: 18px 28px;
+  padding: 24px 36px;
   overflow-y: auto;
   flex: 1;
 }
 
 .confirm-summary-list {
   margin: 0;
-  border-radius: 14px;
+  border-radius: 16px;
   overflow: hidden;
-  border: 1px solid rgba(224, 169, 109, 0.24);
+  border: 1px solid rgba(224, 169, 109, 0.26);
   background: rgba(8, 11, 17, 0.72);
 }
 
 .confirm-summary-row {
   display: grid;
-  grid-template-columns: 185px 1fr;
-  gap: 14px;
-  padding: 13px 18px;
+  grid-template-columns: 220px 1fr;
+  gap: 18px;
+  padding: 16px 22px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -7106,7 +7106,7 @@ main > .subpage-nav-bar:first-child + .section-padding {
 }
 
 .confirm-summary-row dt {
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   font-weight: 800;
   color: var(--color-accent);
   margin: 0;
@@ -7114,30 +7114,30 @@ main > .subpage-nav-bar:first-child + .section-padding {
 
 .confirm-summary-row dd {
   margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.65;
+  font-size: 1rem;
+  line-height: 1.75;
   color: #f3f5f8;
   word-break: break-word;
 }
 
 .confirm-popout-footer {
-  padding: 16px 28px 22px;
+  padding: 20px 36px 26px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(11, 14, 20, 0.92);
+  background: rgba(11, 14, 20, 0.94);
   display: flex;
-  gap: 12px;
+  gap: 14px;
   align-items: stretch;
   justify-content: center;
 }
 
 .btn-confirm-back {
   flex: 1;
-  padding: 14px 18px;
-  border-radius: 13px;
+  padding: 16px 22px;
+  border-radius: 14px;
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.22);
   color: #fff;
-  font-size: 0.9rem;
+  font-size: 0.96rem;
   font-weight: 800;
   cursor: pointer;
   transition: background 0.2s ease, transform 0.2s ease;
@@ -7150,7 +7150,8 @@ main > .subpage-nav-bar:first-child + .section-padding {
 
 .btn-confirm-send {
   flex: 1.45;
-  padding: 14px 18px;
+  padding: 16px 22px;
+  font-size: 0.98rem;
 }
 
 @media (max-width: 700px) {
@@ -7165,29 +7166,42 @@ main > .subpage-nav-bar:first-child + .section-padding {
   }
 
   .confirm-popout-modal {
-    padding: 12px;
+    padding: 8px;
+  }
+
+  .confirm-popout-card {
+    width: 96vw;
+    max-height: 92vh;
   }
 
   .confirm-popout-head {
-    padding: 22px 18px 14px;
+    padding: 24px 18px 16px;
   }
 
   .confirm-popout-title {
-    font-size: 1.15rem;
+    font-size: 1.25rem;
+  }
+
+  .confirm-popout-sub {
+    font-size: 0.84rem;
   }
 
   .confirm-popout-body {
-    padding: 14px 16px;
+    padding: 16px 16px;
   }
 
   .confirm-summary-row {
     grid-template-columns: 1fr;
-    gap: 4px;
-    padding: 12px 14px;
+    gap: 5px;
+    padding: 13px 16px;
+  }
+
+  .confirm-summary-row dd {
+    font-size: 0.95rem;
   }
 
   .confirm-popout-footer {
-    padding: 14px 16px 18px;
+    padding: 16px 16px 20px;
     flex-direction: column-reverse;
   }
 
