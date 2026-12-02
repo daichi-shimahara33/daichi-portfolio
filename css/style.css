@@ -7232,3 +7232,97 @@ main > .subpage-nav-bar:first-child + .section-padding {
     width: 100%;
   }
 }
+
+/* ==========================================================================
+   Time-of-Day Ambient Themes (☀️ Day / 🌇 Sunset / 🌙 Night)
+   ========================================================================== */
+body {
+  transition: background-color 0.7s ease;
+}
+
+.site-header,
+.bg-card,
+.site-footer {
+  transition: background-color 0.7s ease, border-color 0.7s ease;
+}
+
+/* ☀️ DAY (06:00 - 15:59): Clear Deep Sapphire Arena */
+html[data-time-theme="day"] {
+  --color-bg-dark: #102033;
+  --color-card-bg: #172B44;
+  --color-card-border: #2B486B;
+  --color-text-muted: #A6BBD1;
+  --gradient-hero: radial-gradient(circle at 80% 18%, rgba(56, 189, 248, 0.34) 0%, rgba(224, 169, 109, 0.16) 40%, transparent 72%);
+}
+
+html[data-time-theme="day"] body {
+  background-image: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(56, 189, 248, 0.16) 0%, transparent 70%);
+}
+
+html[data-time-theme="day"] .site-header.scrolled {
+  background-color: rgba(16, 32, 51, 0.94);
+}
+
+/* 🌇 SUNSET (16:00 - 18:59): Golden Hour Warm Dusk */
+html[data-time-theme="sunset"] {
+  --color-bg-dark: #19111B;
+  --color-card-bg: #261A29;
+  --color-card-border: #462F4A;
+  --color-accent: #F4B860;
+  --color-text-muted: #BFAAB8;
+  --gradient-hero: radial-gradient(circle at 78% 20%, rgba(249, 115, 22, 0.36) 0%, rgba(244, 184, 96, 0.18) 42%, transparent 74%);
+}
+
+html[data-time-theme="sunset"] body {
+  background-image: radial-gradient(ellipse 90% 45% at 50% 0%, rgba(249, 115, 22, 0.18) 0%, transparent 70%);
+}
+
+html[data-time-theme="sunset"] .site-header.scrolled {
+  background-color: rgba(25, 17, 27, 0.94);
+}
+
+/* Footer Atmosphere Switcher Pill */
+.time-theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 4px auto 16px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.time-theme-label {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--color-text-muted);
+  padding: 0 6px;
+}
+
+.time-theme-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.time-theme-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.time-theme-btn.is-active {
+  background: rgba(224, 169, 109, 0.2);
+  border-color: rgba(224, 169, 109, 0.55);
+  color: var(--color-accent);
+}

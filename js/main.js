@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initScrollProgressBar();
   initWorksMobileCtaBar();
   initDigitalBusinessCard();
+  initTimeOfDayTheme();
 });
 
 /**
@@ -1690,6 +1691,71 @@ function initDigitalBusinessCard() {
   if (window.location.hash === '#card') {
     openModal();
   }
+}
+
+/**
+ * Time-of-Day Ambient Theme (Auto: Day 6-15 / Sunset 16-18 / Night 19-5 + Manual Preview Switcher)
+ */
+function initTimeOfDayTheme() {
+  const STORAGE_KEY = 'ds_time_theme_mode';
+
+  const getAutoTheme = () => {
+    const hour = new Date().getHours();
+    if (hour >= 6 && hour < 16) return 'day';
+    if (hour >= 16 && hour < 19) return 'sunset';
+    return 'night';
+  };
+
+  const applyTheme = (mode) => {
+    const resolved = mode === 'auto' ? getAutoTheme() : mode;
+    document.documentElement.setAttribute('data-time-theme', resolved);
+    document.querySelectorAll('[data-theme-mode]').forEach((btn) => {
+      const isActive = btn.getAttribute('data-theme-mode') === mode;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    });
+  };
+
+  let savedMode = 'auto';
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored && ['auto', 'day', 'sunset', 'night'].includes(stored)) {
+      savedMode = stored;
+    }
+  } catch (_) {}
+
+  // Inject subtle atmosphere switcher inside site footer
+  const footerContainer = document.querySelector('.footer-container');
+  if (footerContainer && !document.getElementById('timeThemeSwitcher')) {
+    const wrap = document.createElement('div');
+    wrap.id = 'timeThemeSwitcher';
+    wrap.className = 'time-theme-switcher';
+    wrap.setAttribute('role', 'group');
+    wrap.setAttribute('aria-label', '時間帯の背景テーマ切替');
+    wrap.innerHTML = `
+      <span class="time-theme-label">ATMOSPHERE</span>
+      <button type="button" class="time-theme-btn" data-theme-mode="auto">🕒 自動</button>
+      <button type="button" class="time-theme-btn" data-theme-mode="day">☀️ 昼</button>
+      <button type="button" class="time-theme-btn" data-theme-mode="sunset">🌇 夕方</button>
+      <button type="button" class="time-theme-btn" data-theme-mode="night">🌙 夜</button>
+    `;
+    const footerNote = footerContainer.querySelector('.footer-note');
+    if (footerNote) {
+      footerContainer.insertBefore(wrap, footerNote);
+    } else {
+      footerContainer.appendChild(wrap);
+    }
+
+    wrap.querySelectorAll('[data-theme-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-theme-mode') || 'auto';
+        try { localStorage.setItem(STORAGE_KEY, mode); } catch (_) {}
+        applyTheme(mode);
+      });
+    });
+  }
+
+  applyTheme(savedMode);
 }
 
 
