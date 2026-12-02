@@ -1284,8 +1284,10 @@ ${msg}
   const modalBackdrop = document.getElementById('modalBackdrop');
   const modalSummary = document.getElementById('modalQuoteSummary');
 
-  // FormSubmit encrypted endpoint (raw email address is completely hidden from source code)
-  const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/81ab606e2bddeb1c409be07675266889';
+  // Primary: Vercel Serverless Function -> Amazon SES (/api/contact)
+  // Fallback (local dev only when /api/contact is unavailable): FormSubmit encrypted endpoint
+  const SES_CONTACT_API = '/api/contact';
+  const FORMSUBMIT_FALLBACK_ENDPOINT = 'https://formsubmit.co/ajax/81ab606e2bddeb1c409be07675266889';
 
   let pendingPayload = null;
   let lastSendSucceeded = false;
@@ -1433,32 +1435,56 @@ ${msg}
       confirmSendBtn.innerHTML = '<span>送信中... しばらくお待ちください</span>';
 
       let sendSucceeded = false;
+      let deliveryProvider = 'aws-ses';
       try {
-        const res = await fetch(FORMSUBMIT_ENDPOINT, {
+        const res = await fetch(SES_CONTACT_API, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json'
           },
           body: JSON.stringify({
-            _subject: `【ポートフォリオ問い合わせ】${name}様（${spec.category}）`,
-            _template: 'table',
-            _captcha: 'false',
-            _replyto: email,
-            ご相談種別: spec.category,
-            お名前: `${name} 様`,
-            貴社名_チーム名: org,
-            メールアドレス: email,
-            Instagram_電話番号: sns,
-            ご希望要件_構成仕様書: spec.itemsText,
-            ご相談内容_詳細: msg
+            category: spec.category,
+            name,
+            org,
+            email,
+            sns,
+            itemsText: spec.itemsText,
+            message: msg
           })
         });
         if (res.ok) {
-          sendSucceeded = true;
+          const data = await res.json().catch(() => ({}));
+          if (data && data.ok) {
+            sendSucceeded = true;
+          }
+        } else if (res.status === 404) {
+          // Local static server preview fallback
+          deliveryProvider = 'formsubmit';
+          const fbRes = await fetch(FORMSUBMIT_FALLBACK_ENDPOINT, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+              _subject: `【ポートフォリオ問い合わせ】${name}様（${spec.category}）`,
+              _template: 'table',
+              _captcha: 'false',
+              _replyto: email,
+              ご相談種別: spec.category,
+              お名前: `${name} 様`,
+              貴社名_チーム名: org,
+              メールアドレス: email,
+              Instagram_電話番号: sns,
+              ご希望要件_構成仕様書: spec.itemsText,
+              ご相談内容_詳細: msg
+            })
+          });
+          if (fbRes.ok) sendSucceeded = true;
         }
       } catch (err) {
-        console.warn('FormSubmit delivery fallback:', err);
+        console.warn('Contact delivery error:', err);
       } finally {
         confirmSendBtn.disabled = false;
         if (backToEditBtn) backToEditBtn.disabled = false;
@@ -1472,7 +1498,9 @@ ${msg}
       // Build summary for completion modal
       if (modalSummary) {
         const statusNote = sendSucceeded
-          ? '✓ 島原大智本人宛にメール送信が完了しました（24時間以内にご返信いたします）'
+          ? (deliveryProvider === 'aws-ses'
+            ? '✓ 島原大智本人宛にメール送信が完了しました（Amazon SES経由・24時間以内にご返信いたします）'
+            : '✓ 島原大智本人宛にメール送信が完了しました（24時間以内にご返信いたします）')
           : '※ 通信環境により自動送信が完了できませんでした。下のInstagram DMボタン（仕様書自動コピー済）よりそのままご連絡ください。';
 
         modalSummary.innerHTML = `
