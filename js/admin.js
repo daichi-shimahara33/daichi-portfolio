@@ -15,6 +15,7 @@
   const API_UPLOAD_URL = '/api/upload';
   const API_DELETE_IMAGE_URL = '/api/delete-image';
   const API_PUBLISH_URL = '/api/publish';
+  const API_INQUIRIES_URL = '/api/inquiries';
 
   const LS_NEWS_KEY = 'ds_portfolio_news_data';
   const LS_PHOTOS_KEY = 'ds_portfolio_photos_data';
@@ -27,6 +28,7 @@
     uploadPreset: 'daichi_upload'
   };
   const SESSION_AUTH_KEY = 'ds_admin_unlocked_v1';
+  const SESSION_PASSCODE_KEY = 'ds_admin_passcode_v1';
   const ADMIN_PASSCODE = '3333';
 
   const FALLBACK_IMAGES = [
@@ -385,6 +387,9 @@
     initEventListeners();
     await checkServerAndLoadData();
     updateLivePreview();
+    if (sessionStorage.getItem(SESSION_AUTH_KEY) === 'true') {
+      loadInquiriesFromCloud(true);
+    }
   });
 
   function initAuthGate() {
@@ -399,10 +404,12 @@
         const code = (authInput.value || '').trim();
         if (code === ADMIN_PASSCODE) {
           sessionStorage.setItem(SESSION_AUTH_KEY, 'true');
+          sessionStorage.setItem(SESSION_PASSCODE_KEY, code);
           authGate.classList.add('is-unlocked');
           authError.style.display = 'none';
           authInput.value = '';
           showToast('ロックを解除しました！', 'success');
+          loadInquiriesFromCloud(true);
         } else {
           authError.style.display = 'block';
           authInput.select();
@@ -413,6 +420,7 @@
     if (btnLockAdmin) {
       btnLockAdmin.addEventListener('click', () => {
         sessionStorage.removeItem(SESSION_AUTH_KEY);
+        sessionStorage.removeItem(SESSION_PASSCODE_KEY);
         authGate.classList.remove('is-unlocked');
         if (authInput) authInput.focus();
       });
@@ -544,6 +552,7 @@
     initCloudAndAlbumFilters();
     initNewsSnsFeature();
     initProfileAdminEvents();
+    initInquiriesAdminEvents();
 
     if (form) {
       dateInput.addEventListener('input', updateLivePreview);
@@ -3048,6 +3057,444 @@
         await saveTextsData();
         resetAchievementForm();
         renderProfileAdmin();
+      });
+    }
+  }
+
+  /* =========================================================================
+   * 📥 お問い合わせデータベース管理（Cloud Firestore 連携・CRM＆CSV出力）
+   * ========================================================================= */
+  let inquiriesList = [];
+  let inquiriesStatusFilter = 'all';
+  let inquiriesSearchQuery = '';
+  let inquiriesConfigured = true;
+  let inquiriesLoadError = '';
+  let isLoadingInquiries = false;
+
+  const INQUIRY_STATUS_META = {
+    new: { label: '🔴 未対応', short: '未対応', badgeClass: 'inq-status-new' },
+    replied: { label: '🟡 返信済み', short: '返信済み', badgeClass: 'inq-status-replied' },
+    done: { label: '🟢 完了', short: '完了', badgeClass: 'inq-status-done' }
+  };
+
+  function getActiveAdminPasscode() {
+    return sessionStorage.getItem(SESSION_PASSCODE_KEY) || ADMIN_PASSCODE;
+  }
+
+  function formatInquiryDate(inq) {
+    if (inq.sentAtJst) return inq.sentAtJst;
+    if (!inq.createdAt) return '日時不明';
+    const d = new Date(inq.createdAt);
+    if (Number.isNaN(d.getTime())) return String(inq.createdAt);
+    return d.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' });
+  }
+
+  function getFilteredInquiries() {
+    const q = inquiriesSearchQuery.trim().toLowerCase();
+    return inquiriesList.filter((inq) => {
+      const st = inq.status || 'new';
+      if (inquiriesStatusFilter !== 'all' && st !== inquiriesStatusFilter) return false;
+      if (!q) return true;
+      const hay = [
+        inq.name,
+        inq.org,
+        inq.email,
+        inq.sns,
+        inq.category,
+        inq.itemsText,
+        inq.message,
+        inq.memo
+      ]
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function updateInquiriesSummaryKpis() {
+    const totalEl = document.getElementById('inq-kpi-total');
+    const newEl = document.getElementById('inq-kpi-new');
+    const newCardEl = document.getElementById('inq-kpi-new-card');
+    const handledEl = document.getElementById('inq-kpi-handled');
+    const topCatEl = document.getElementById('inq-kpi-top-cat');
+    const topCatSubEl = document.getElementById('inq-kpi-top-cat-sub');
+    const jumpBadgeEl = document.getElementById('jump-inquiries-badge');
+
+    const total = inquiriesList.length;
+    const newCount = inquiriesList.filter((i) => (i.status || 'new') === 'new').length;
+    const handledCount = total - newCount;
+
+    if (totalEl) totalEl.textContent = `${total} 件`;
+    if (newEl) newEl.textContent = `${newCount} 件`;
+    if (handledEl) handledEl.textContent = `${handledCount} 件`;
+    if (newCardEl) {
+      newCardEl.classList.toggle('has-unread', newCount > 0);
+    }
+
+    if (jumpBadgeEl) {
+      if (newCount > 0) {
+        jumpBadgeEl.textContent = String(newCount);
+        jumpBadgeEl.style.display = 'inline-flex';
+      } else {
+        jumpBadgeEl.style.display = 'none';
+      }
+    }
+
+    if (topCatEl) {
+      if (total === 0) {
+        topCatEl.textContent = 'データなし';
+        if (topCatSubEl) topCatSubEl.textContent = '受信すると自動で集計されます';
+      } else {
+        const counts = {};
+        inquiriesList.forEach((i) => {
+          const cat = (i.category || 'お問い合わせ').trim();
+          counts[cat] = (counts[cat] || 0) + 1;
+        });
+        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        const [topName, topCount] = sorted[0];
+        topCatEl.textContent = topName;
+        if (topCatSubEl) {
+          const pct = Math.round((topCount / total) * 100);
+          topCatSubEl.textContent = `${topCount}件（全体の${pct}%）`;
+        }
+      }
+    }
+  }
+
+  function renderInquiriesList() {
+    const listEl = document.getElementById('inquiries-list');
+    if (!listEl) return;
+
+    updateInquiriesSummaryKpis();
+
+    if (isLoadingInquiries) {
+      listEl.innerHTML = '<div class="inquiries-empty-state">🔄 Cloud Firestore から最新のお問い合わせを読み込み中...</div>';
+      return;
+    }
+
+    if (!inquiriesConfigured) {
+      listEl.innerHTML = `
+        <div class="inquiries-empty-state">
+          <strong>☁️ データベース連携待ち</strong><br>
+          本番サイト（Vercel）で <code>FIREBASE_SERVICE_ACCOUNT_JSON</code> が有効になると、ここに受信履歴が自動表示されます。
+        </div>
+      `;
+      return;
+    }
+
+    if (inquiriesLoadError) {
+      listEl.innerHTML = `
+        <div class="inquiries-empty-state inquiries-error-state">
+          <strong>⚠️ 読み込みエラー</strong><br>
+          ${escapeHtml(inquiriesLoadError)}
+        </div>
+      `;
+      return;
+    }
+
+    const filtered = getFilteredInquiries();
+    if (filtered.length === 0) {
+      const msg =
+        inquiriesList.length === 0
+          ? 'まだお問い合わせは届いていません。WORKSページのフォームから送信されると、ここに自動保存されます！'
+          : '条件に一致するお問い合わせはありません。';
+      listEl.innerHTML = `<div class="inquiries-empty-state">${escapeHtml(msg)}</div>`;
+      return;
+    }
+
+    listEl.innerHTML = '';
+    filtered.forEach((inq) => {
+      const st = INQUIRY_STATUS_META[inq.status] ? inq.status : 'new';
+      const meta = INQUIRY_STATUS_META[st];
+      const mailSubject = encodeURIComponent(`Re: 【お問い合わせありがとうございます】${inq.category || 'ご相談の件'}`);
+      const mailHref = inq.email ? `mailto:${encodeURIComponent(inq.email)}?subject=${mailSubject}` : '#';
+
+      const card = document.createElement('article');
+      card.className = `inquiry-card is-status-${st}`;
+      card.innerHTML = `
+        <div class="inquiry-card-top">
+          <div class="inquiry-card-badges">
+            <span class="inq-status-badge ${meta.badgeClass}">${meta.label}</span>
+            <span class="inq-category-badge">${escapeHtml(inq.category || 'お問い合わせ')}</span>
+          </div>
+          <span class="inq-date">🕒 ${escapeHtml(formatInquiryDate(inq))}</span>
+        </div>
+
+        <div class="inquiry-card-person">
+          <div class="inq-person-main">
+            <strong class="inq-name">${escapeHtml(inq.name || '名称未記入')} 様</strong>
+            <span class="inq-org">${escapeHtml(inq.org || '個人（未記入）')}</span>
+          </div>
+          <div class="inq-person-contacts">
+            ${inq.email ? `<a href="${mailHref}" class="inq-contact-link">✉️ ${escapeHtml(inq.email)}</a>` : ''}
+            ${inq.sns && inq.sns !== '未記入' ? `<span class="inq-contact-chip">📱 ${escapeHtml(inq.sns)}</span>` : ''}
+          </div>
+        </div>
+
+        <div class="inquiry-card-body">
+          <div class="inq-detail-block">
+            <div class="inq-detail-label">📋 ご希望要件・構成仕様書</div>
+            <div class="inq-detail-text">${escapeHtml(inq.itemsText || '未選択（ご相談のみ）')}</div>
+          </div>
+          <div class="inq-detail-block">
+            <div class="inq-detail-label">💬 ご相談内容・詳細</div>
+            <div class="inq-detail-text">${escapeHtml(inq.message || '未記入')}</div>
+          </div>
+        </div>
+
+        <div class="inquiry-card-footer">
+          <div class="inq-status-controls" role="group" aria-label="対応ステータス変更">
+            <button type="button" class="inq-st-btn${st === 'new' ? ' is-active' : ''}" data-set-status="new">🔴 未対応</button>
+            <button type="button" class="inq-st-btn${st === 'replied' ? ' is-active' : ''}" data-set-status="replied">🟡 返信済み</button>
+            <button type="button" class="inq-st-btn${st === 'done' ? ' is-active' : ''}" data-set-status="done">🟢 完了</button>
+          </div>
+
+          <div class="inq-memo-row">
+            <input type="text" class="form-input inq-memo-input" value="${escapeHtml(inq.memo || '')}" placeholder="📝 対応メモ（例：見積り送付済み・来週MTG予定）">
+            <button type="button" class="admin-btn-outline inq-btn-save-memo">💾 メモ保存</button>
+            ${inq.email ? `<a href="${mailHref}" class="admin-btn-outline inq-btn-reply">✉️ 返信</a>` : ''}
+            <button type="button" class="btn-action-delete inq-btn-delete" title="このデータを削除">🗑 削除</button>
+          </div>
+        </div>
+      `;
+
+      // Status toggle buttons
+      card.querySelectorAll('[data-set-status]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const nextStatus = btn.getAttribute('data-set-status');
+          if (!nextStatus || nextStatus === inq.status) return;
+          btn.disabled = true;
+          await updateInquiryOnCloud(inq.id, { status: nextStatus });
+        });
+      });
+
+      // Memo save button & Enter key
+      const memoInput = card.querySelector('.inq-memo-input');
+      const saveMemoBtn = card.querySelector('.inq-btn-save-memo');
+      const handleSaveMemo = async () => {
+        if (!memoInput) return;
+        if (saveMemoBtn) saveMemoBtn.disabled = true;
+        await updateInquiryOnCloud(inq.id, { memo: memoInput.value.trim() });
+        if (saveMemoBtn) saveMemoBtn.disabled = false;
+      };
+      if (saveMemoBtn) saveMemoBtn.addEventListener('click', handleSaveMemo);
+      if (memoInput) {
+        memoInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSaveMemo();
+          }
+        });
+      }
+
+      // Delete button
+      const delBtn = card.querySelector('.inq-btn-delete');
+      if (delBtn) {
+        delBtn.addEventListener('click', async () => {
+          if (!window.confirm(`${inq.name || ''}様のお問い合わせデータをデータベースから完全に削除しますか？`)) return;
+          delBtn.disabled = true;
+          await deleteInquiryOnCloud(inq.id);
+        });
+      }
+
+      listEl.appendChild(card);
+    });
+  }
+
+  async function loadInquiriesFromCloud(silent = false) {
+    isLoadingInquiries = true;
+    inquiriesLoadError = '';
+    renderInquiriesList();
+
+    try {
+      const res = await fetch(API_INQUIRIES_URL, {
+        method: 'GET',
+        cache: 'no-store',
+        headers: {
+          'X-Admin-Passcode': getActiveAdminPasscode()
+        }
+      });
+
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        inquiriesConfigured = false;
+        inquiriesList = [];
+        isLoadingInquiries = false;
+        renderInquiriesList();
+        return;
+      }
+
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error((data && (data.error || data.detail)) || `HTTP ${res.status}`);
+      }
+
+      inquiriesConfigured = Boolean(data.configured);
+      inquiriesList = Array.isArray(data.inquiries) ? data.inquiries : [];
+      isLoadingInquiries = false;
+      renderInquiriesList();
+
+      if (!silent) {
+        showToast(`お問い合わせ ${inquiriesList.length} 件を最新化しました！`, 'success');
+      }
+    } catch (err) {
+      isLoadingInquiries = false;
+      inquiriesLoadError = err && err.message ? err.message : '読み込みに失敗しました';
+      renderInquiriesList();
+      if (!silent) {
+        showToast(`お問い合わせの読み込みに失敗しました: ${inquiriesLoadError}`, 'error');
+      }
+    }
+  }
+
+  async function updateInquiryOnCloud(id, patch) {
+    try {
+      const res = await fetch(API_INQUIRIES_URL, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Admin-Passcode': getActiveAdminPasscode()
+        },
+        body: JSON.stringify({ id, ...patch })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error((data && data.error) || `HTTP ${res.status}`);
+      }
+      const idx = inquiriesList.findIndex((item) => item.id === id);
+      if (idx !== -1 && data.inquiry) {
+        inquiriesList[idx] = { ...inquiriesList[idx], ...data.inquiry };
+      }
+      renderInquiriesList();
+      if (patch.status) {
+        const label = (INQUIRY_STATUS_META[patch.status] && INQUIRY_STATUS_META[patch.status].short) || patch.status;
+        showToast(`ステータスを「${label}」に更新しました！`, 'success');
+      } else {
+        showToast('対応メモを保存しました！', 'success');
+      }
+    } catch (err) {
+      showToast(`更新エラー: ${err && err.message ? err.message : '失敗しました'}`, 'error');
+      renderInquiriesList();
+    }
+  }
+
+  async function deleteInquiryOnCloud(id) {
+    try {
+      const res = await fetch(`${API_INQUIRIES_URL}?id=${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: {
+          'X-Admin-Passcode': getActiveAdminPasscode()
+        }
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error((data && data.error) || `HTTP ${res.status}`);
+      }
+      inquiriesList = inquiriesList.filter((item) => item.id !== id);
+      renderInquiriesList();
+      showToast('お問い合わせデータを削除しました', 'success');
+    } catch (err) {
+      showToast(`削除エラー: ${err && err.message ? err.message : '失敗しました'}`, 'error');
+      renderInquiriesList();
+    }
+  }
+
+  function csvEscapeCell(val) {
+    const str = String(val == null ? '' : val).replace(/\r\n/g, '\n');
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+
+  function exportInquiriesCsv() {
+    const rows = getFilteredInquiries();
+    if (rows.length === 0) {
+      showToast('CSV出力するお問い合わせデータがありません', 'error');
+      return;
+    }
+
+    const headers = [
+      '受信日時(JST)',
+      'ステータス',
+      'ご相談種別',
+      'お名前',
+      '貴社名・チーム名',
+      'メールアドレス',
+      'Instagram/電話番号',
+      'ご希望要件・構成仕様書',
+      'ご相談内容・詳細',
+      '対応メモ',
+      'データベースID'
+    ];
+
+    const lines = [headers.map(csvEscapeCell).join(',')];
+    rows.forEach((inq) => {
+      const stLabel =
+        (INQUIRY_STATUS_META[inq.status] && INQUIRY_STATUS_META[inq.status].short) || '未対応';
+      lines.push(
+        [
+          formatInquiryDate(inq),
+          stLabel,
+          inq.category || '',
+          inq.name || '',
+          inq.org || '',
+          inq.email || '',
+          inq.sns || '',
+          inq.itemsText || '',
+          inq.message || '',
+          inq.memo || '',
+          inq.id || ''
+        ]
+          .map(csvEscapeCell)
+          .join(',')
+      );
+    });
+
+    // UTF-8 BOM付きでExcel/Numbersでも日本語が文字化けしないように出力
+    const bom = '\uFEFF';
+    const blob = new Blob([bom + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const now = new Date();
+    const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `daichi-inquiries-${ymd}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    showToast(`お問い合わせ ${rows.length} 件をCSVダウンロードしました 📊`, 'success');
+  }
+
+  function initInquiriesAdminEvents() {
+    const btnRefresh = document.getElementById('btn-refresh-inquiries');
+    const btnCsv = document.getElementById('btn-export-inquiries-csv');
+    const searchInput = document.getElementById('inquiries-search-input');
+    const statusTabs = document.getElementById('inquiries-status-tabs');
+
+    if (btnRefresh) {
+      btnRefresh.addEventListener('click', () => loadInquiriesFromCloud(false));
+    }
+
+    if (btnCsv) {
+      btnCsv.addEventListener('click', exportInquiriesCsv);
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        inquiriesSearchQuery = searchInput.value || '';
+        renderInquiriesList();
+      });
+    }
+
+    if (statusTabs) {
+      statusTabs.querySelectorAll('[data-inq-filter]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          inquiriesStatusFilter = tab.getAttribute('data-inq-filter') || 'all';
+          statusTabs.querySelectorAll('[data-inq-filter]').forEach((t) => {
+            t.classList.toggle('is-active', t === tab);
+          });
+          renderInquiriesList();
+        });
       });
     }
   }

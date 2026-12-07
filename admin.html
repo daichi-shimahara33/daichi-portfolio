@@ -56,10 +56,12 @@
             <a href="index.html" target="_blank" class="admin-btn-outline" title="実際のサイトを別タブで開く">
                 <span>実際のサイトを見る ↗</span>
             </a>
-            <button type="button" id="btn-undo-admin" class="admin-btn-outline btn-undo-admin" disabled title="直前の変更を1つ前に戻す">
+            <button type="button" id="btn-undo-admin" class="admin-btn-outline btn-undo-admin" disabled
+                title="直前の変更を1つ前に戻す">
                 <span>↩️ 元に戻す</span>
             </button>
-            <button type="button" id="btn-publish-live" class="admin-btn-primary btn-save-publish" title="すべての変更を保存して本番サイト（Vercel）へ公開反映">
+            <button type="button" id="btn-publish-live" class="admin-btn-primary btn-save-publish"
+                title="すべての変更を保存して本番サイト（Vercel）へ公開反映">
                 <span class="unsaved-dot" id="unsaved-dot" aria-hidden="true"></span>
                 <span id="btn-publish-live-text">🚀 保存して本番公開</span>
             </button>
@@ -89,6 +91,8 @@
             <span class="jump-arrow">➔</span>
             <a href="#vsec-works" class="jump-pill">💼 ⑥ 制作実績（WORKSページ）</a>
             <span class="jump-sep">｜</span>
+            <a href="#vsec-inquiries" class="jump-pill jump-pill-inquiries">📥 お問い合わせ管理 <span
+                    class="jump-pill-badge" id="jump-inquiries-badge" style="display: none;">0</span></a>
             <a href="#vsec-library" class="jump-pill jump-pill-lib">🗂 全写真フォルダ</a>
         </div>
     </nav>
@@ -138,14 +142,18 @@
                     </div>
                     <div class="vmap-hero-right">
                         <div class="vmap-photo-frame hero-frame-preview">
-                            <img src="https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093955/avfuiwgqjdvtjwek0hhc.jpg" id="vmap-img-hero" alt="トップ画面メイン写真">
+                            <img src="https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093955/avfuiwgqjdvtjwek0hhc.jpg"
+                                id="vmap-img-hero" alt="トップ画面メイン写真">
                             <div class="vmap-location-tag">📍 トップ画面・右側のメイン写真</div>
                         </div>
                         <div class="photo-pos-bar" data-slot-pos-bar="hero" aria-label="写真の上下位置調整">
                             <span class="photo-pos-label">位置：</span>
-                            <button type="button" class="photo-pos-btn" data-slot-pos-slot="hero" data-pos="top">🔼 上寄り</button>
-                            <button type="button" class="photo-pos-btn is-active" data-slot-pos-slot="hero" data-pos="center">⏺ 中央</button>
-                            <button type="button" class="photo-pos-btn" data-slot-pos-slot="hero" data-pos="bottom">🔽 下寄り</button>
+                            <button type="button" class="photo-pos-btn" data-slot-pos-slot="hero" data-pos="top">🔼
+                                上寄り</button>
+                            <button type="button" class="photo-pos-btn is-active" data-slot-pos-slot="hero"
+                                data-pos="center">⏺ 中央</button>
+                            <button type="button" class="photo-pos-btn" data-slot-pos-slot="hero" data-pos="bottom">🔽
+                                下寄り</button>
                         </div>
                         <button type="button" class="btn-change-here" data-slot-trigger="hero">
                             📸 ここの写真を変更する
@@ -172,7 +180,8 @@
                     <!-- 左カード: PILLAR 01 -->
                     <div class="vmap-story-card">
                         <div class="vmap-story-preview">
-                            <img src="https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093990/ddfqw4qhrmtgrzg36zjv.jpg" id="vmap-img-statement_1" alt="">
+                            <img src="https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093990/ddfqw4qhrmtgrzg36zjv.jpg"
+                                id="vmap-img-statement_1" alt="">
                             <div class="vmap-story-overlay">
                                 <span class="vmap-story-num">左のカード // PILLAR 01 (ON THE COURT)</span>
                                 <h4 class="vmap-story-h" id="vmap-txt-statement_1_title">
@@ -185,9 +194,12 @@
                         <div class="vmap-dual-btn-stack">
                             <div class="photo-pos-bar" data-slot-pos-bar="statement_1" aria-label="写真の上下位置調整">
                                 <span class="photo-pos-label">位置：</span>
-                                <button type="button" class="photo-pos-btn" data-slot-pos-slot="statement_1" data-pos="top">🔼 上寄り</button>
-                                <button type="button" class="photo-pos-btn is-active" data-slot-pos-slot="statement_1" data-pos="center">⏺ 中央</button>
-                                <button type="button" class="photo-pos-btn" data-slot-pos-slot="statement_1" data-pos="bottom">🔽 下寄り</button>
+                                <button type="button" class="photo-pos-btn" data-slot-pos-slot="statement_1"
+                                    data-pos="top">🔼 上寄り</button>
+                                <button type="button" class="photo-pos-btn is-active" data-slot-pos-slot="statement_1"
+                                    data-pos="center">⏺ 中央</button>
+                                <button type="button" class="photo-pos-btn" data-slot-pos-slot="statement_1"
+                                    data-pos="bottom">🔽 下寄り</button>
                             </div>
                             <button type="button" class="btn-change-here" data-slot-trigger="statement_1">
                                 📸 【左カード】の背景写真を変更する
@@ -201,7 +213,8 @@
                     <!-- 中央カード: PILLAR 02 -->
                     <div class="vmap-story-card">
                         <div class="vmap-story-preview">
-                            <img src="https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093982/b35jw5dvrhhkbicshf6y.jpg" id="vmap-img-statement_2" alt="">
+                            <img src="https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093982/b35jw5dvrhhkbicshf6y.jpg"
+                                id="vmap-img-statement_2" alt="">
                             <div class="vmap-story-overlay">
                                 <span class="vmap-story-num">真ん中のカード // PILLAR 02 (BEYOND BORDERS)</span>
                                 <h4 class="vmap-story-h" id="vmap-txt-statement_2_title">東京から愛媛、全国へ。<br>1つのボールが世代の壁を溶かす。
@@ -214,9 +227,12 @@
                         <div class="vmap-dual-btn-stack">
                             <div class="photo-pos-bar" data-slot-pos-bar="statement_2" aria-label="写真の上下位置調整">
                                 <span class="photo-pos-label">位置：</span>
-                                <button type="button" class="photo-pos-btn" data-slot-pos-slot="statement_2" data-pos="top">🔼 上寄り</button>
-                                <button type="button" class="photo-pos-btn is-active" data-slot-pos-slot="statement_2" data-pos="center">⏺ 中央</button>
-                                <button type="button" class="photo-pos-btn" data-slot-pos-slot="statement_2" data-pos="bottom">🔽 下寄り</button>
+                                <button type="button" class="photo-pos-btn" data-slot-pos-slot="statement_2"
+                                    data-pos="top">🔼 上寄り</button>
+                                <button type="button" class="photo-pos-btn is-active" data-slot-pos-slot="statement_2"
+                                    data-pos="center">⏺ 中央</button>
+                                <button type="button" class="photo-pos-btn" data-slot-pos-slot="statement_2"
+                                    data-pos="bottom">🔽 下寄り</button>
                             </div>
                             <button type="button" class="btn-change-here" data-slot-trigger="statement_2">
                                 📸 【真ん中カード】の背景写真を変更する
@@ -230,7 +246,8 @@
                     <!-- 右カード: PILLAR 03 -->
                     <div class="vmap-story-card">
                         <div class="vmap-story-preview">
-                            <img src="https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093970/f9mdcjgxjvj8wmbufqqb.jpg" id="vmap-img-statement_3" alt="">
+                            <img src="https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093970/f9mdcjgxjvj8wmbufqqb.jpg"
+                                id="vmap-img-statement_3" alt="">
                             <div class="vmap-story-overlay">
                                 <span class="vmap-story-num">右のカード // PILLAR 03 (CREATIVE &amp; WEB)</span>
                                 <h4 class="vmap-story-h" id="vmap-txt-statement_3_title">
@@ -243,9 +260,12 @@
                         <div class="vmap-dual-btn-stack">
                             <div class="photo-pos-bar" data-slot-pos-bar="statement_3" aria-label="写真の上下位置調整">
                                 <span class="photo-pos-label">位置：</span>
-                                <button type="button" class="photo-pos-btn" data-slot-pos-slot="statement_3" data-pos="top">🔼 上寄り</button>
-                                <button type="button" class="photo-pos-btn is-active" data-slot-pos-slot="statement_3" data-pos="center">⏺ 中央</button>
-                                <button type="button" class="photo-pos-btn" data-slot-pos-slot="statement_3" data-pos="bottom">🔽 下寄り</button>
+                                <button type="button" class="photo-pos-btn" data-slot-pos-slot="statement_3"
+                                    data-pos="top">🔼 上寄り</button>
+                                <button type="button" class="photo-pos-btn is-active" data-slot-pos-slot="statement_3"
+                                    data-pos="center">⏺ 中央</button>
+                                <button type="button" class="photo-pos-btn" data-slot-pos-slot="statement_3"
+                                    data-pos="bottom">🔽 下寄り</button>
                             </div>
                             <button type="button" class="btn-change-here" data-slot-trigger="statement_3">
                                 📸 【右カード】の背景写真を変更する
@@ -377,7 +397,8 @@
                             <div class="preview-container">
                                 <article class="news-card" id="live-preview-card">
                                     <div class="news-card-img-wrap">
-                                        <img src="https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093996/rnmyfsggkllbzmfnih0j.jpg" id="prev-img" alt="プレビュー画像">
+                                        <img src="https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093996/rnmyfsggkllbzmfnih0j.jpg"
+                                            id="prev-img" alt="プレビュー画像">
                                         <span class="news-badge badge-game" id="prev-badge">GAME</span>
                                     </div>
                                     <div class="news-card-body">
@@ -395,22 +416,30 @@
                                         <span class="sns-badge-pill">📱 NEWS × SNS連動</span>
                                         <h4 class="sns-composer-title">Instagram / X 投稿文（自動作成）</h4>
                                     </div>
-                                    <button type="button" class="sns-refresh-btn" id="btn-news-sns-refresh" title="記事の内容から投稿文を作り直す">🔄 記事から再作成</button>
+                                    <button type="button" class="sns-refresh-btn" id="btn-news-sns-refresh"
+                                        title="記事の内容から投稿文を作り直す">🔄 記事から再作成</button>
                                 </div>
 
                                 <div class="sns-tabs" role="tablist" aria-label="SNSプラットフォーム選択">
-                                    <button type="button" class="sns-tab-btn is-active" data-inline-sns-platform="instagram" role="tab" aria-selected="true">📸 Instagram用</button>
-                                    <button type="button" class="sns-tab-btn" data-inline-sns-platform="x" role="tab" aria-selected="false">𝕏 X（旧Twitter）用</button>
+                                    <button type="button" class="sns-tab-btn is-active"
+                                        data-inline-sns-platform="instagram" role="tab" aria-selected="true">📸
+                                        Instagram用</button>
+                                    <button type="button" class="sns-tab-btn" data-inline-sns-platform="x" role="tab"
+                                        aria-selected="false">𝕏 X（旧Twitter）用</button>
                                 </div>
 
                                 <div class="sns-tone-bar">
                                     <span class="sns-tone-label">トーン：</span>
-                                    <button type="button" class="sns-tone-chip is-active" data-inline-sns-tone="standard">✨ 標準</button>
-                                    <button type="button" class="sns-tone-chip" data-inline-sns-tone="casual">😊 カジュアル</button>
-                                    <button type="button" class="sns-tone-chip" data-inline-sns-tone="passionate">🔥 熱量高め</button>
+                                    <button type="button" class="sns-tone-chip is-active"
+                                        data-inline-sns-tone="standard">✨ 標準</button>
+                                    <button type="button" class="sns-tone-chip" data-inline-sns-tone="casual">😊
+                                        カジュアル</button>
+                                    <button type="button" class="sns-tone-chip" data-inline-sns-tone="passionate">🔥
+                                        熱量高め</button>
                                 </div>
 
-                                <textarea id="news-sns-textarea" class="sns-textarea" rows="7" aria-label="SNS投稿文"></textarea>
+                                <textarea id="news-sns-textarea" class="sns-textarea" rows="7"
+                                    aria-label="SNS投稿文"></textarea>
 
                                 <div class="sns-meta-row">
                                     <span class="sns-hint-text" id="news-sns-hint">このままコピーしてInstagramに貼り付けるだけ！</span>
@@ -418,9 +447,12 @@
                                 </div>
 
                                 <div class="sns-action-row">
-                                    <button type="button" class="sns-btn-copy" id="btn-news-sns-copy">📋 投稿文をコピー</button>
-                                    <button type="button" class="sns-btn-ig" id="btn-news-sns-ig">📸 コピーしてInstagramを開く ↗</button>
-                                    <button type="button" class="sns-btn-x" id="btn-news-sns-x" style="display: none;">𝕏 投稿画面を開く ↗</button>
+                                    <button type="button" class="sns-btn-copy" id="btn-news-sns-copy">📋
+                                        投稿文をコピー</button>
+                                    <button type="button" class="sns-btn-ig" id="btn-news-sns-ig">📸 コピーしてInstagramを開く
+                                        ↗</button>
+                                    <button type="button" class="sns-btn-x" id="btn-news-sns-x"
+                                        style="display: none;">𝕏 投稿画面を開く ↗</button>
                                 </div>
                             </div>
                         </section>
@@ -498,21 +530,29 @@
                     <div class="profile-strengths-grid">
                         <div class="profile-strength-card">
                             <span class="profile-strength-tag">01 / ALL-ROUND PLAY</span>
-                            <h4 class="profile-strength-title" id="vmap-txt-profile_strength_1_title">インサイド &amp; アウトサイド対応</h4>
-                            <p class="profile-strength-desc" id="vmap-txt-profile_strength_1_desc">192cmの高さを活かしたゴール下の攻防だけでなく、外からのドライブや合わせにも柔軟に対応できるオールラウンドなプレイエリアを持つ。</p>
-                            <button type="button" class="btn-ai-edit-text" data-ai-text-trigger="profile_strength_1">✨ AIで強み01を編集</button>
+                            <h4 class="profile-strength-title" id="vmap-txt-profile_strength_1_title">インサイド &amp;
+                                アウトサイド対応</h4>
+                            <p class="profile-strength-desc" id="vmap-txt-profile_strength_1_desc">
+                                192cmの高さを活かしたゴール下の攻防だけでなく、外からのドライブや合わせにも柔軟に対応できるオールラウンドなプレイエリアを持つ。</p>
+                            <button type="button" class="btn-ai-edit-text" data-ai-text-trigger="profile_strength_1">✨
+                                AIで強み01を編集</button>
                         </div>
                         <div class="profile-strength-card">
                             <span class="profile-strength-tag">02 / TRANSITION TO POST-UP</span>
-                            <h4 class="profile-strength-title" id="vmap-txt-profile_strength_2_title">トランジションからのポストアップ</h4>
-                            <p class="profile-strength-desc" id="vmap-txt-profile_strength_2_desc">攻守の切り替えの速さを活かし、相手ディフェンスの陣形が整う前に素早くインサイドへ侵入。有利な体勢からの強力なポストプレーで確実に得点を狙う。</p>
-                            <button type="button" class="btn-ai-edit-text" data-ai-text-trigger="profile_strength_2">✨ AIで強み02を編集</button>
+                            <h4 class="profile-strength-title" id="vmap-txt-profile_strength_2_title">トランジションからのポストアップ
+                            </h4>
+                            <p class="profile-strength-desc" id="vmap-txt-profile_strength_2_desc">
+                                攻守の切り替えの速さを活かし、相手ディフェンスの陣形が整う前に素早くインサイドへ侵入。有利な体勢からの強力なポストプレーで確実に得点を狙う。</p>
+                            <button type="button" class="btn-ai-edit-text" data-ai-text-trigger="profile_strength_2">✨
+                                AIで強み02を編集</button>
                         </div>
                         <div class="profile-strength-card">
                             <span class="profile-strength-tag">03 / REBOUND CONTROL</span>
                             <h4 class="profile-strength-title" id="vmap-txt-profile_strength_3_title">ゴール下を制するリバウンド</h4>
-                            <p class="profile-strength-desc" id="vmap-txt-profile_strength_3_desc">オフェンス・ディフェンス問わず、粘り強いポジショニングとスクリーンアウトでボールを確保。セカンドチャンスを生み出すインサイドの柱。</p>
-                            <button type="button" class="btn-ai-edit-text" data-ai-text-trigger="profile_strength_3">✨ AIで強み03を編集</button>
+                            <p class="profile-strength-desc" id="vmap-txt-profile_strength_3_desc">
+                                オフェンス・ディフェンス問わず、粘り強いポジショニングとスクリーンアウトでボールを確保。セカンドチャンスを生み出すインサイドの柱。</p>
+                            <button type="button" class="btn-ai-edit-text" data-ai-text-trigger="profile_strength_3">✨
+                                AIで強み03を編集</button>
                         </div>
                     </div>
                 </div>
@@ -560,7 +600,8 @@
                                 <span>✨ ゴールド枠で特別強調する（一番アピールしたい実績向け）</span>
                             </label>
                             <div class="profile-ach-form-btns">
-                                <button type="button" id="btn-prof-ach-cancel" class="admin-btn-outline" style="display: none;">キャンセル</button>
+                                <button type="button" id="btn-prof-ach-cancel" class="admin-btn-outline"
+                                    style="display: none;">キャンセル</button>
                                 <button type="submit" id="btn-prof-ach-submit" class="admin-btn-primary">
                                     <span id="prof-ach-submit-text">＋ この大会実績を追加する</span>
                                 </button>
@@ -587,7 +628,8 @@
                     <!-- 左カード: 地方遠征 & チーム訪問活動 -->
                     <div class="vmap-vision-card">
                         <div class="vmap-vision-img-wrap">
-                            <img src="https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093950/hictt18ticspdyty6nlb.jpg" id="vmap-img-vision_1" alt="">
+                            <img src="https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093950/hictt18ticspdyty6nlb.jpg"
+                                id="vmap-img-vision_1" alt="">
                             <span class="vmap-vision-badge">左側のカード // TRAVEL &amp; TRIP</span>
                         </div>
                         <div class="vmap-vision-body">
@@ -599,9 +641,12 @@
                             <div class="vmap-dual-btn-stack" style="margin-top: auto;">
                                 <div class="photo-pos-bar" data-slot-pos-bar="vision_1" aria-label="写真の上下位置調整">
                                     <span class="photo-pos-label">位置：</span>
-                                    <button type="button" class="photo-pos-btn" data-slot-pos-slot="vision_1" data-pos="top">🔼 上寄り</button>
-                                    <button type="button" class="photo-pos-btn is-active" data-slot-pos-slot="vision_1" data-pos="center">⏺ 中央</button>
-                                    <button type="button" class="photo-pos-btn" data-slot-pos-slot="vision_1" data-pos="bottom">🔽 下寄り</button>
+                                    <button type="button" class="photo-pos-btn" data-slot-pos-slot="vision_1"
+                                        data-pos="top">🔼 上寄り</button>
+                                    <button type="button" class="photo-pos-btn is-active" data-slot-pos-slot="vision_1"
+                                        data-pos="center">⏺ 中央</button>
+                                    <button type="button" class="photo-pos-btn" data-slot-pos-slot="vision_1"
+                                        data-pos="bottom">🔽 下寄り</button>
                                 </div>
                                 <button type="button" class="btn-change-here" data-slot-trigger="vision_1">
                                     📸 【左：地方遠征カード】の写真を変更する
@@ -616,7 +661,8 @@
                     <!-- 右カード: チーム関係者の皆様へ & 今後の夢 -->
                     <div class="vmap-vision-card">
                         <div class="vmap-vision-img-wrap">
-                            <img src="https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093987/wfkeoywnaxmdi9fmw2bu.jpg" id="vmap-img-vision_2" alt="">
+                            <img src="https://res.cloudinary.com/gsdhsesj/image/upload/f_auto,q_auto,w_1280/v1795093987/wfkeoywnaxmdi9fmw2bu.jpg"
+                                id="vmap-img-vision_2" alt="">
                             <span class="vmap-vision-badge">右側のカード // ONE TEAM</span>
                         </div>
                         <div class="vmap-vision-body">
@@ -628,9 +674,12 @@
                             <div class="vmap-dual-btn-stack" style="margin-top: auto;">
                                 <div class="photo-pos-bar" data-slot-pos-bar="vision_2" aria-label="写真の上下位置調整">
                                     <span class="photo-pos-label">位置：</span>
-                                    <button type="button" class="photo-pos-btn" data-slot-pos-slot="vision_2" data-pos="top">🔼 上寄り</button>
-                                    <button type="button" class="photo-pos-btn is-active" data-slot-pos-slot="vision_2" data-pos="center">⏺ 中央</button>
-                                    <button type="button" class="photo-pos-btn" data-slot-pos-slot="vision_2" data-pos="bottom">🔽 下寄り</button>
+                                    <button type="button" class="photo-pos-btn" data-slot-pos-slot="vision_2"
+                                        data-pos="top">🔼 上寄り</button>
+                                    <button type="button" class="photo-pos-btn is-active" data-slot-pos-slot="vision_2"
+                                        data-pos="center">⏺ 中央</button>
+                                    <button type="button" class="photo-pos-btn" data-slot-pos-slot="vision_2"
+                                        data-pos="bottom">🔽 下寄り</button>
                                 </div>
                                 <button type="button" class="btn-change-here" data-slot-trigger="vision_2">
                                     📸 【右：チーム募集カード】の写真を変更する
@@ -847,6 +896,72 @@
                 <!-- 実際のWORKSページと全く同じ見た目で並ぶ実績カード一覧 -->
                 <div class="works-grid" id="vmap-works-cards-grid">
                     <!-- JSで描画 -->
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 📥 お問い合わせデータベース管理（Cloud Firestore 無料連携・CRM＆CSV出力）
+                 ========================================================= -->
+            <section class="vmap-section" id="vsec-inquiries">
+                <div class="vmap-section-header">
+                    <span class="vmap-step-badge vmap-step-badge-crm">📥 お問い合わせデータベース（Cloud Firestore // ¥0）</span>
+                    <h2 class="vmap-section-title">受信お問い合わせ管理（一覧・対応ステータス・メモ・CSV出力）</h2>
+                    <div class="inquiries-header-actions">
+                        <button type="button" class="admin-btn-outline" id="btn-refresh-inquiries">
+                            <span>🔄 最新を読み込む</span>
+                        </button>
+                        <button type="button" class="admin-btn-primary" id="btn-export-inquiries-csv">
+                            <span>📊 CSVダウンロード（Excel対応）</span>
+                        </button>
+                    </div>
+                </div>
+                <p class="vmap-section-sub">
+                    <strong>WORKSページ</strong>から送信されたお問い合わせが、Amazon SESメール通知と同時に無料データベース（Cloud Firestore）へ自動保存されます。未対応の確認・返信メモの記録・マーケティング分析用のCSV出力までこの画面で完結します。
+                </p>
+
+                <!-- マーケティング集計KPIサマリー -->
+                <div class="inquiries-kpi-grid" id="inquiries-kpi-grid">
+                    <div class="inquiries-kpi-card">
+                        <span class="inquiries-kpi-label">総お問い合わせ件数</span>
+                        <strong class="inquiries-kpi-value" id="inq-kpi-total">-</strong>
+                        <span class="inquiries-kpi-sub">Cloud Firestore 保存済み</span>
+                    </div>
+                    <div class="inquiries-kpi-card inquiries-kpi-card-alert" id="inq-kpi-new-card">
+                        <span class="inquiries-kpi-label">🔴 未対応（要確認）</span>
+                        <strong class="inquiries-kpi-value" id="inq-kpi-new">-</strong>
+                        <span class="inquiries-kpi-sub">返信待ちのお問い合わせ</span>
+                    </div>
+                    <div class="inquiries-kpi-card">
+                        <span class="inquiries-kpi-label">🟢 返信済み・完了</span>
+                        <strong class="inquiries-kpi-value" id="inq-kpi-handled">-</strong>
+                        <span class="inquiries-kpi-sub">フォロー済み件数</span>
+                    </div>
+                    <div class="inquiries-kpi-card">
+                        <span class="inquiries-kpi-label">📈 最多相談カテゴリ</span>
+                        <strong class="inquiries-kpi-value inquiries-kpi-value-sm" id="inq-kpi-top-cat">-</strong>
+                        <span class="inquiries-kpi-sub" id="inq-kpi-top-cat-sub">ニーズ傾向の把握に活用</span>
+                    </div>
+                </div>
+
+                <!-- 絞り込みタブ ＆ 検索バー -->
+                <div class="library-filter-toolbar inquiries-filter-toolbar">
+                    <div class="library-album-tabs" id="inquiries-status-tabs">
+                        <button type="button" class="album-tab is-active" data-inq-filter="all">すべて</button>
+                        <button type="button" class="album-tab" data-inq-filter="new">🔴 未対応</button>
+                        <button type="button" class="album-tab" data-inq-filter="replied">🟡 返信済み</button>
+                        <button type="button" class="album-tab" data-inq-filter="done">🟢 完了</button>
+                    </div>
+                    <div class="library-search-box">
+                        <input type="search" id="inquiries-search-input" class="form-input"
+                            placeholder="🔍 名前・会社名・メール・相談内容で検索...">
+                    </div>
+                </div>
+
+                <!-- お問い合わせカード一覧 -->
+                <div class="inquiries-list" id="inquiries-list">
+                    <div class="inquiries-empty-state">
+                        読み込み中...
+                    </div>
                 </div>
             </section>
 
@@ -1138,8 +1253,10 @@
 
             <div class="sns-modal-body">
                 <div class="sns-tabs" role="tablist" aria-label="SNSプラットフォーム選択">
-                    <button type="button" class="sns-tab-btn is-active" data-modal-sns-platform="instagram" role="tab" aria-selected="true">📸 Instagram用（ハッシュタグ付き）</button>
-                    <button type="button" class="sns-tab-btn" data-modal-sns-platform="x" role="tab" aria-selected="false">𝕏 X（旧Twitter）用（140字）</button>
+                    <button type="button" class="sns-tab-btn is-active" data-modal-sns-platform="instagram" role="tab"
+                        aria-selected="true">📸 Instagram用（ハッシュタグ付き）</button>
+                    <button type="button" class="sns-tab-btn" data-modal-sns-platform="x" role="tab"
+                        aria-selected="false">𝕏 X（旧Twitter）用（140字）</button>
                 </div>
 
                 <div class="sns-tone-bar">
@@ -1147,7 +1264,8 @@
                     <button type="button" class="sns-tone-chip is-active" data-modal-sns-tone="standard">✨ 標準</button>
                     <button type="button" class="sns-tone-chip" data-modal-sns-tone="casual">😊 カジュアル</button>
                     <button type="button" class="sns-tone-chip" data-modal-sns-tone="passionate">🔥 熱量高め</button>
-                    <button type="button" class="sns-refresh-btn" id="btn-modal-sns-refresh" style="margin-left: auto;">🔄 自動文章に戻す</button>
+                    <button type="button" class="sns-refresh-btn" id="btn-modal-sns-refresh"
+                        style="margin-left: auto;">🔄 自動文章に戻す</button>
                 </div>
 
                 <textarea id="sns-modal-textarea" class="sns-textarea" rows="9" aria-label="SNS投稿文（モーダル）"></textarea>
@@ -1160,7 +1278,8 @@
                 <div class="sns-action-row">
                     <button type="button" class="sns-btn-copy" id="btn-modal-sns-copy">📋 投稿文をコピー</button>
                     <button type="button" class="sns-btn-ig" id="btn-modal-sns-ig">📸 コピーしてInstagramを開く ↗</button>
-                    <button type="button" class="sns-btn-x" id="btn-modal-sns-x" style="display: none;">𝕏 この内容でX投稿画面を開く ↗</button>
+                    <button type="button" class="sns-btn-x" id="btn-modal-sns-x" style="display: none;">𝕏 この内容でX投稿画面を開く
+                        ↗</button>
                 </div>
             </div>
         </div>

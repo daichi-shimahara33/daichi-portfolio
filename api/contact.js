@@ -5,6 +5,7 @@
  */
 
 const crypto = require('crypto');
+const { isFirestoreConfigured, addInquiry } = require('../lib/firestore');
 
 // =========================================================================
 // Security Settings (Anti-Relay, Honeypot, Timing Check, Rate Limiting)
@@ -367,10 +368,39 @@ module.exports = async function handler(req, res) {
       htmlBody
     });
 
+    let inquiryId = null;
+    let dbSaved = false;
+    let dbError = null;
+
+    if (isFirestoreConfigured()) {
+      try {
+        const savedDoc = await addInquiry({
+          name,
+          email,
+          org,
+          sns,
+          category,
+          itemsText,
+          message,
+          sentAtJst,
+          sesMessageId: sesResult.MessageId || '',
+          source: 'works-form'
+        });
+        inquiryId = savedDoc && savedDoc.id ? savedDoc.id : null;
+        dbSaved = Boolean(inquiryId);
+      } catch (fsErr) {
+        console.error('Firestore save error (SES email still succeeded):', fsErr);
+        dbError = fsErr && fsErr.message ? fsErr.message : 'Firestore write error';
+      }
+    }
+
     res.status(200).json({
       ok: true,
       provider: 'aws-ses',
-      messageId: sesResult.MessageId || null
+      messageId: sesResult.MessageId || null,
+      dbSaved,
+      inquiryId,
+      ...(dbError ? { dbWarning: dbError } : {})
     });
   } catch (err) {
     console.error('AWS SES send error:', err);
