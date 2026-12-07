@@ -22,6 +22,8 @@
   const LS_TEXTS_KEY = 'ds_portfolio_texts_data';
   const LS_WORKS_KEY = 'ds_portfolio_works_data';
   const LS_MEDIA_CATALOG_KEY = 'ds_portfolio_media_catalog';
+  const LS_CLOUD_DIRTY_KEY = 'ds_admin_cloud_dirty_v1';
+  const LS_CLOUD_PUBLISHED_AT_KEY = 'ds_admin_cloud_published_at_v1';
   const LS_CLOUDINARY_KEY = 'ds_cloudinary_config';
   const DEFAULT_CLOUDINARY_CONFIG = {
     cloudName: 'gsdhsesj',
@@ -280,6 +282,7 @@
   let availableImages = [];
   let imagesMetaList = [];
   let isServerOnline = false;
+  let isCloudPublishEnabled = false;
   let editingItemId = null;
   let activePickerCallback = null;
   let activeAiTargetKey = null;
@@ -388,6 +391,7 @@
     await checkServerAndLoadData();
     updateLivePreview();
     if (sessionStorage.getItem(SESSION_AUTH_KEY) === 'true') {
+      checkCloudPublishCapability();
       loadInquiriesFromCloud(true);
     }
   });
@@ -409,6 +413,7 @@
           authError.style.display = 'none';
           authInput.value = '';
           showToast('ロックを解除しました！', 'success');
+          checkCloudPublishCapability();
           loadInquiriesFromCloud(true);
         } else {
           authError.style.display = 'block';
@@ -618,6 +623,73 @@
           body: JSON.stringify(dataObj)
         });
       } catch (e) {}
+    } else {
+      localStorage.setItem(LS_CLOUD_DIRTY_KEY, '1');
+    }
+  }
+
+  function readLocalStorageJson(lsKey) {
+    try {
+      const raw = localStorage.getItem(lsKey);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function collectPhotoUrls(photosObj) {
+    const urls = new Set();
+    if (!photosObj || typeof photosObj !== 'object') return urls;
+    if (photosObj.slots && typeof photosObj.slots === 'object') {
+      Object.values(photosObj.slots).forEach((s) => {
+        if (s && s.src) urls.add(s.src);
+      });
+    }
+    if (Array.isArray(photosObj.gallery)) {
+      photosObj.gallery.forEach((g) => {
+        if (g && g.src) urls.add(g.src);
+      });
+    }
+    return urls;
+  }
+
+  function hasUnsyncedBrowserPhotos(localPhotos, staticPhotos, localCat, staticCat) {
+    const staticCatUrls = new Set(
+      (Array.isArray(staticCat) ? staticCat : []).map((c) => c && c.url).filter(Boolean)
+    );
+    if (Array.isArray(localCat) && localCat.some((c) => c && c.url && !staticCatUrls.has(c.url))) {
+      return true;
+    }
+    const staticPhotoUrls = collectPhotoUrls(staticPhotos);
+    const localPhotoUrls = collectPhotoUrls(localPhotos);
+    for (const url of localPhotoUrls) {
+      if (!staticPhotoUrls.has(url)) return true;
+    }
+    return false;
+  }
+
+  async function checkCloudPublishCapability() {
+    if (isServerOnline) return;
+    try {
+      const res = await fetch(API_PUBLISH_URL, {
+        method: 'GET',
+        cache: 'no-store',
+        headers: { 'X-Admin-Passcode': getActiveAdminPasscode() }
+      });
+      const ct = res.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) return;
+      const data = await res.json();
+      if (res.ok && data && data.ok && data.mode === 'cloud') {
+        if (data.configured) {
+          isCloudPublishEnabled = true;
+          setServerStatus(true, '☁️ クラウド本番直結中（PC・スマホからそのまま本番公開OK）');
+        } else {
+          isCloudPublishEnabled = false;
+          setServerStatus(false, '☁️ クラウド公開準備中（VercelへGITHUB_TOKEN登録で有効化）');
+        }
+      }
+    } catch (_) {
+      // keep existing status
     }
   }
 
@@ -625,9 +697,11 @@
    * サーバー＆ローカルデータの読み込み
    */
   async function checkServerAndLoadData() {
+    let staticPhotos = null;
     try {
       const res = await fetch(API_PHOTOS_URL, { cache: 'no-store' });
-      if (res.ok) {
+      const ct = res.headers.get('content-type') || '';
+      if (res.ok && ct.includes('application/json')) {
         const loadedPhotos = await res.json();
         if (loadedPhotos && loadedPhotos.slots && Array.isArray(loadedPhotos.gallery)) {
           photosData = loadedPhotos;
@@ -640,9 +714,9 @@
     } catch (e) {
       isServerOnline = false;
       setServerStatus(false, 'ブラウザAI＆保存モード');
-      const fallbackPhotos = await loadResourceWithFallback(API_PHOTOS_URL, 'data/photos.json', LS_PHOTOS_KEY);
-      if (fallbackPhotos && fallbackPhotos.slots && Array.isArray(fallbackPhotos.gallery)) {
-        photosData = fallbackPhotos;
+      staticPhotos = await loadResourceWithFallback(API_PHOTOS_URL, 'data/photos.json', LS_PHOTOS_KEY);
+      if (staticPhotos && staticPhotos.slots && Array.isArray(staticPhotos.gallery)) {
+        photosData = staticPhotos;
       }
     }
 
@@ -660,6 +734,37 @@
     const loadedCat = await loadResourceWithFallback(API_MEDIA_CATALOG_URL, 'data/media_catalog.json', LS_MEDIA_CATALOG_KEY);
     if (Array.isArray(loadedCat)) mediaCatalog = loadedCat;
 
+    // クラウドモード時：未公開のブラウザ下書き（またはさっきアップした未同期写真）があれば自動復元！
+    let restoredCloudDraft = false;
+    if (!isServerOnline) {
+      const localPhotos = readLocalStorageJson(LS_PHOTOS_KEY);
+      const localTexts = readLocalStorageJson(LS_TEXTS_KEY);
+      const localNews = readLocalStorageJson(LS_NEWS_KEY);
+      const localWorks = readLocalStorageJson(LS_WORKS_KEY);
+      const localCat = readLocalStorageJson(LS_MEDIA_CATALOG_KEY);
+
+      const isDirty = localStorage.getItem(LS_CLOUD_DIRTY_KEY) === '1';
+      const publishedAt = Number(localStorage.getItem(LS_CLOUD_PUBLISHED_AT_KEY) || 0);
+      const recentlyPublished = publishedAt > 0 && Date.now() - publishedAt < 90 * 1000;
+      const hasNewLocalPhotos = hasUnsyncedBrowserPhotos(localPhotos, staticPhotos, localCat, loadedCat);
+
+      if (isDirty || recentlyPublished || hasNewLocalPhotos) {
+        if (localPhotos && localPhotos.slots && Array.isArray(localPhotos.gallery)) {
+          photosData = localPhotos;
+        }
+        if (localTexts && typeof localTexts === 'object') {
+          textsData = { ...DEFAULT_TEXTS_DATA, ...localTexts };
+        }
+        if (Array.isArray(localNews)) newsList = localNews;
+        if (Array.isArray(localWorks)) worksList = localWorks;
+        if (Array.isArray(localCat)) mediaCatalog = localCat;
+        if (isDirty || hasNewLocalPhotos) {
+          restoredCloudDraft = true;
+          localStorage.setItem(LS_CLOUD_DIRTY_KEY, '1');
+        }
+      }
+    }
+
     await loadImagesList();
     renderVisualSlots();
     renderVisualTexts();
@@ -668,6 +773,12 @@
     renderGalleryAdmin();
     renderLibraryAdmin();
     initUndoBaseline();
+
+    if (restoredCloudDraft) {
+      hasUnpublishedChanges = true;
+      updateUndoAndPublishUI();
+      showToast('📦 ブラウザに残っていた未公開の写真・変更を復元しました！「🚀 保存して本番公開」で反映できます', 'info');
+    }
   }
 
   async function loadImagesList() {
@@ -2067,29 +2178,75 @@
     await persistResource(API_TEXTS_URL, LS_TEXTS_KEY, textsData);
     await persistResource(API_NEWS_URL, LS_NEWS_KEY, newsList);
     await persistResource(API_WORKS_URL, LS_WORKS_KEY, worksList);
+    await persistResource(API_MEDIA_CATALOG_URL, LS_MEDIA_CATALOG_KEY, mediaCatalog);
 
-    if (!isServerOnline) {
-      hasUnpublishedChanges = false;
-      updateUndoAndPublishUI();
-      showToast('すべての変更を保存しました！（※本番サーバーへの自動反映はローカル起動時に実行されます）', 'info');
+    // 1. ローカル管理サーバー（server.py）接続中
+    if (isServerOnline) {
+      btnPublishLive.disabled = true;
+      if (btnPublishLiveText) btnPublishLiveText.textContent = '⏳ 保存＆本番へ公開中...';
+
+      try {
+        const res = await fetch(API_PUBLISH_URL, { method: 'POST' });
+        const data = await res.json();
+        hasUnpublishedChanges = false;
+        updateUndoAndPublishUI();
+        if (btnPublishLiveText) btnPublishLiveText.textContent = '✅ 公開完了！';
+        showToast(data.message || 'すべての変更を保存して本番サイトへ公開しました！', 'success');
+        setTimeout(() => {
+          if (btnPublishLiveText) btnPublishLiveText.textContent = '🚀 保存して本番公開';
+        }, 2200);
+      } catch (e) {
+        showToast('ローカル保存は完了しました（公開時にエラーが発生しました）', 'error');
+        if (btnPublishLiveText) btnPublishLiveText.textContent = '🚀 保存して本番公開';
+      } finally {
+        btnPublishLive.disabled = false;
+      }
       return;
     }
 
+    // 2. 本番URL（Vercel クラウド公開API）経由でのワンタップ公開
     btnPublishLive.disabled = true;
-    if (btnPublishLiveText) btnPublishLiveText.textContent = '⏳ 保存＆本番へ公開中...';
+    if (btnPublishLiveText) btnPublishLiveText.textContent = '☁️ クラウドから本番へ公開中...';
 
     try {
-      const res = await fetch(API_PUBLISH_URL, { method: 'POST' });
-      const data = await res.json();
+      const res = await fetch(API_PUBLISH_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Admin-Passcode': getActiveAdminPasscode()
+        },
+        body: JSON.stringify({
+          photos: photosData,
+          texts: textsData,
+          news: newsList,
+          works: worksList,
+          mediaCatalog: mediaCatalog
+        })
+      });
+
+      const ct = res.headers.get('content-type') || '';
+      const data = ct.includes('application/json') ? await res.json() : null;
+
+      if (!res.ok || !data || !data.ok) {
+        const errMsg = (data && (data.error || data.detail)) || `HTTP ${res.status}`;
+        throw new Error(errMsg);
+      }
+
+      localStorage.removeItem(LS_CLOUD_DIRTY_KEY);
+      localStorage.setItem(LS_CLOUD_PUBLISHED_AT_KEY, String(Date.now()));
+      isCloudPublishEnabled = true;
+      setServerStatus(true, '☁️ クラウド本番直結中（PC・スマホからそのまま本番公開OK）');
       hasUnpublishedChanges = false;
       updateUndoAndPublishUI();
-      if (btnPublishLiveText) btnPublishLiveText.textContent = '✅ 公開完了！';
-      showToast(data.message || 'すべての変更を保存して本番サイトへ公開しました！', 'success');
+
+      if (btnPublishLiveText) btnPublishLiveText.textContent = '✅ 本番へ公開完了！';
+      showToast(data.message || '🚀 本番サイトへ公開しました！約20秒後に全端末へ反映されます✨', 'success');
       setTimeout(() => {
         if (btnPublishLiveText) btnPublishLiveText.textContent = '🚀 保存して本番公開';
-      }, 2200);
-    } catch (e) {
-      showToast('ローカル保存は完了しました（公開時にエラーが発生しました）', 'error');
+      }, 2600);
+    } catch (err) {
+      const msg = err && err.message ? err.message : 'クラウド公開に失敗しました';
+      showToast(`公開エラー：${msg}`, 'error');
       if (btnPublishLiveText) btnPublishLiveText.textContent = '🚀 保存して本番公開';
     } finally {
       btnPublishLive.disabled = false;
