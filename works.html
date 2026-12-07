@@ -962,6 +962,11 @@
                     </div>
 
                     <form id="standaloneContactForm" class="standalone-form" novalidate>
+                        <!-- スパムボット対策用ハニーポット（人間には表示されません） -->
+                        <div class="hp-trap-field" aria-hidden="true">
+                            <label for="hpWebsite">Website</label>
+                            <input type="text" id="hpWebsite" name="company_website_url" tabindex="-1" autocomplete="off">
+                        </div>
                         <div class="form-inputs-grid">
                             <div class="form-field required">
                                 <label for="senderName">お名前 <span class="req-badge">必須</span></label>

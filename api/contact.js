@@ -6,6 +6,79 @@
 
 const crypto = require('crypto');
 
+// =========================================================================
+// Security Settings (Anti-Relay, Honeypot, Timing Check, Rate Limiting)
+// =========================================================================
+const ALLOWED_HOSTS = new Set([
+  'daichi-portfolio-lmgl.vercel.app',
+  'daichi-portfolio-seven.vercel.app',
+  'localhost',
+  '127.0.0.1'
+]);
+
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10分間に最大3回まで
+const RATE_LIMIT_MAX_REQUESTS = 3;
+const MIN_INTERVAL_BETWEEN_SENDS_MS = 20 * 1000; // 連打防止：最低20秒間隔
+const MIN_HUMAN_ELAPSED_MS = 1500; // 1.5秒未満の超高速ボット送信を遮断
+const MAX_URLS_IN_MESSAGE = 5;
+const MAX_PAYLOAD_BYTES = 20 * 1024; // 20KB上限
+
+const rateLimitStore = new Map();
+
+function getClientIp(req) {
+  const xff = req.headers['x-forwarded-for'];
+  if (typeof xff === 'string' && xff.trim()) {
+    return xff.split(',')[0].trim();
+  }
+  const realIp = req.headers['x-real-ip'];
+  if (typeof realIp === 'string' && realIp.trim()) {
+    return realIp.trim();
+  }
+  return (req.socket && req.socket.remoteAddress) || 'unknown';
+}
+
+function isAllowedOrigin(req) {
+  const customHost = (process.env.ALLOWED_ORIGIN_HOST || '').trim().toLowerCase();
+  const origin = req.headers.origin || '';
+  const referer = req.headers.referer || '';
+  const source = origin || referer;
+  if (!source) return false;
+
+  try {
+    const parsed = new URL(source);
+    const hostname = parsed.hostname.toLowerCase();
+    if (ALLOWED_HOSTS.has(hostname)) return true;
+    if (customHost && (hostname === customHost || hostname === `www.${customHost}`)) return true;
+    return false;
+  } catch (_) {
+    return false;
+  }
+}
+
+function checkRateLimit(ip) {
+  const now = Date.now();
+  // 古い記録を定期的に掃除してメモリ肥大を防ぐ
+  if (rateLimitStore.size > 500) {
+    for (const [key, times] of rateLimitStore.entries()) {
+      const valid = times.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+      if (valid.length === 0) rateLimitStore.delete(key);
+      else rateLimitStore.set(key, valid);
+    }
+  }
+
+  const prev = (rateLimitStore.get(ip) || []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+  if (prev.length > 0 && now - prev[prev.length - 1] < MIN_INTERVAL_BETWEEN_SENDS_MS) {
+    return { allowed: false, reason: '連続送信を検知しました。20秒ほどおいてから再度お試しください。' };
+  }
+  if (prev.length >= RATE_LIMIT_MAX_REQUESTS) {
+    return { allowed: false, reason: '短時間に複数回の送信が検知されました。10分ほど時間をおいてから再度お試しください。' };
+  }
+
+  prev.push(now);
+  rateLimitStore.set(ip, prev);
+  return { allowed: true };
+}
+
 function sha256Hex(data) {
   return crypto.createHash('sha256').update(data, 'utf8').digest('hex');
 }
@@ -150,6 +223,23 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  // Layer 1: Origin / Referer チェック（外部サイト・直叩きによる踏み台攻撃を遮断）
+  if (!isAllowedOrigin(req)) {
+    res.status(403).json({
+      ok: false,
+      error: '正規のポートフォリオ画面以外からの送信はブロックされました。'
+    });
+    return;
+  }
+
+  // Layer 4: IP単位の連打・大量送信制限（レートリミット）
+  const clientIp = getClientIp(req);
+  const rateCheck = checkRateLimit(clientIp);
+  if (!rateCheck.allowed) {
+    res.status(429).json({ ok: false, error: rateCheck.reason });
+    return;
+  }
+
   const accessKeyId = (process.env.AWS_ACCESS_KEY_ID || '').trim();
   const secretAccessKey = (process.env.AWS_SECRET_ACCESS_KEY || '').trim();
   const region = (process.env.AWS_REGION || 'ap-southeast-2').trim();
@@ -161,6 +251,14 @@ module.exports = async function handler(req, res) {
   }
 
   let body = req.body;
+  const rawSize = typeof body === 'string'
+    ? Buffer.byteLength(body, 'utf8')
+    : Buffer.byteLength(JSON.stringify(body || {}), 'utf8');
+  if (rawSize > MAX_PAYLOAD_BYTES) {
+    res.status(413).json({ ok: false, error: '送信データが大きすぎます。文字数を少し短くしてください。' });
+    return;
+  }
+
   if (typeof body === 'string') {
     try {
       body = JSON.parse(body);
@@ -174,6 +272,18 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  // Layer 2: ハニーポット（人間には見えない罠欄に入力があればボットとみなし送信せず終了）
+  if (typeof body.hpWebsite === 'string' && body.hpWebsite.trim() !== '') {
+    res.status(200).json({ ok: true, provider: 'aws-ses', filtered: true });
+    return;
+  }
+
+  // Layer 3: 超高速ボット対策（画面表示から1.5秒未満の自動送信をブロック）
+  if (typeof body.elapsedMs === 'number' && body.elapsedMs >= 0 && body.elapsedMs < MIN_HUMAN_ELAPSED_MS) {
+    res.status(429).json({ ok: false, error: '送信が早すぎます。内容をご確認のうえもう一度お試しください。' });
+    return;
+  }
+
   const name = sanitizeLine(body.name, 100);
   const email = sanitizeLine(body.email, 200);
   const org = sanitizeLine(body.org, 150) || '個人（未記入）';
@@ -184,6 +294,16 @@ module.exports = async function handler(req, res) {
 
   if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     res.status(400).json({ ok: false, error: 'お名前と有効なメールアドレスを入力してください。' });
+    return;
+  }
+
+  // Layer 5: スパム特有の大量URL貼り付けを遮断
+  const urlMatches = message.match(/https?:\/\/\S+/gi) || [];
+  if (urlMatches.length > MAX_URLS_IN_MESSAGE) {
+    res.status(400).json({
+      ok: false,
+      error: `スパム対策のため、本文内のURLは${MAX_URLS_IN_MESSAGE}件以内にしてください。`
+    });
     return;
   }
 

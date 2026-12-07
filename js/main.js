@@ -1288,6 +1288,7 @@ ${msg}
   // Fallback (local dev only when /api/contact is unavailable): FormSubmit encrypted endpoint
   const SES_CONTACT_API = '/api/contact';
   const FORMSUBMIT_FALLBACK_ENDPOINT = 'https://formsubmit.co/ajax/81ab606e2bddeb1c409be07675266889';
+  const formLoadedAt = Date.now();
 
   let pendingPayload = null;
   let lastSendSucceeded = false;
@@ -1436,6 +1437,10 @@ ${msg}
 
       let sendSucceeded = false;
       let deliveryProvider = 'aws-ses';
+      let serverErrorMessage = '';
+      const hpWebsite = document.getElementById('hpWebsite')?.value || '';
+      const elapsedMs = Date.now() - formLoadedAt;
+
       try {
         const res = await fetch(SES_CONTACT_API, {
           method: 'POST',
@@ -1450,7 +1455,9 @@ ${msg}
             email,
             sns,
             itemsText: spec.itemsText,
-            message: msg
+            message: msg,
+            hpWebsite,
+            elapsedMs
           })
         });
         if (res.ok) {
@@ -1482,6 +1489,11 @@ ${msg}
             })
           });
           if (fbRes.ok) sendSucceeded = true;
+        } else {
+          const errData = await res.json().catch(() => ({}));
+          if (errData && errData.error) {
+            serverErrorMessage = errData.error;
+          }
         }
       } catch (err) {
         console.warn('Contact delivery error:', err);
@@ -1501,7 +1513,9 @@ ${msg}
           ? (deliveryProvider === 'aws-ses'
             ? '✓ 島原大智本人宛にメール送信が完了しました<br>（Amazon SES経由・24時間以内にご返信いたします）'
             : '✓ 島原大智本人宛にメール送信が完了しました<br>（24時間以内にご返信いたします）')
-          : '※ 通信環境により自動送信が完了できませんでした。<br>下のInstagram DMボタン（仕様書自動コピー済）よりそのままご連絡ください。';
+          : (serverErrorMessage
+            ? `※ ${escapeHtml(serverErrorMessage)}<br>お急ぎの場合は下のInstagram DMボタンよりご連絡ください。`
+            : '※ 通信環境により自動送信が完了できませんでした。<br>下のInstagram DMボタン（仕様書自動コピー済）よりそのままご連絡ください。');
 
         modalSummary.innerHTML = `
           <div style="margin-bottom:6px;"><strong>ご相談種別:</strong> ${escapeHtml(spec.category)}</div>
