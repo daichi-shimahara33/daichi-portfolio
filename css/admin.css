@@ -638,13 +638,17 @@
   font-size: 0.8rem;
   padding: 4px 12px;
   border-radius: 999px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .vmap-section-title {
-  font-size: 1.25rem;
+  font-size: 1.22rem;
   font-weight: 900;
+  line-height: 1.4;
   margin: 0;
-  flex: 1;
+  flex: 1 1 360px;
+  min-width: min(100%, 300px);
   color: #fff;
 }
 
