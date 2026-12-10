@@ -4,7 +4,7 @@
  * Zero external dependencies.
  */
 
-const crypto = require('crypto');
+const { setJsonHeaders, requireAdminAuth, parseJsonBody } = require('../lib/api-utils');
 const {
   isFirestoreConfigured,
   listInquiries,
@@ -12,74 +12,15 @@ const {
   deleteInquiry
 } = require('../lib/firestore');
 
-const ALLOWED_HOSTS = new Set([
-  'daichi-portfolio-lmgl.vercel.app',
-  'daichi-portfolio-seven.vercel.app',
-  'localhost',
-  '127.0.0.1'
-]);
-
-function isAllowedOrigin(req) {
-  const customHost = (process.env.ALLOWED_ORIGIN_HOST || '').trim().toLowerCase();
-  const origin = req.headers.origin || '';
-  const referer = req.headers.referer || '';
-  const source = origin || referer;
-  if (!source) return false;
-
-  try {
-    const parsed = new URL(source);
-    const hostname = parsed.hostname.toLowerCase();
-    if (ALLOWED_HOSTS.has(hostname)) return true;
-    if (customHost && (hostname === customHost || hostname === `www.${customHost}`)) return true;
-    return false;
-  } catch (_) {
-    return false;
-  }
-}
-
-function isValidPasscode(provided) {
-  const expected = (process.env.ADMIN_PASSCODE || '3333').trim();
-  const candidate = String(provided || '').trim();
-  if (!expected || !candidate) return false;
-
-  const a = Buffer.from(candidate, 'utf8');
-  const b = Buffer.from(expected, 'utf8');
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
-}
-
-function parseJsonBody(req) {
-  if (!req.body) return {};
-  if (typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string') {
-    try {
-      return JSON.parse(req.body);
-    } catch (_) {
-      return null;
-    }
-  }
-  return null;
-}
-
 module.exports = async function handler(req, res) {
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store');
+  setJsonHeaders(res, { noStore: true });
 
   if (req.method === 'OPTIONS') {
     res.status(204).end();
     return;
   }
 
-  if (!isAllowedOrigin(req)) {
-    res.status(403).json({ ok: false, error: '正規の管理画面以外からのアクセスはブロックされました。' });
-    return;
-  }
-
-  const passcode = req.headers['x-admin-passcode'];
-  if (!isValidPasscode(passcode)) {
-    res.status(401).json({ ok: false, error: '管理者パスコード認証に失敗しました。' });
-    return;
-  }
+  if (!requireAdminAuth(req, res)) return;
 
   if (!isFirestoreConfigured()) {
     if (req.method === 'GET') {
@@ -102,11 +43,7 @@ module.exports = async function handler(req, res) {
     if (req.method === 'GET') {
       const limit = Number(req.query && req.query.limit) || 100;
       const inquiries = await listInquiries(limit);
-      res.status(200).json({
-        ok: true,
-        configured: true,
-        inquiries
-      });
+      res.status(200).json({ ok: true, configured: true, inquiries });
       return;
     }
 

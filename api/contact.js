@@ -5,18 +5,21 @@
  */
 
 const crypto = require('crypto');
+const {
+  setJsonHeaders,
+  getClientIp,
+  isAllowedOrigin,
+  getPayloadByteSize,
+  parseJsonBody,
+  escapeHtml,
+  sanitizeLine,
+  sanitizeMultiline
+} = require('../lib/api-utils');
 const { isFirestoreConfigured, addInquiry } = require('../lib/firestore');
 
 // =========================================================================
-// Security Settings (Anti-Relay, Honeypot, Timing Check, Rate Limiting)
+// Security Settings (Honeypot, Timing Check, Rate Limiting, Payload Caps)
 // =========================================================================
-const ALLOWED_HOSTS = new Set([
-  'daichi-portfolio-lmgl.vercel.app',
-  'daichi-portfolio-seven.vercel.app',
-  'localhost',
-  '127.0.0.1'
-]);
-
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10分間に最大3回まで
 const RATE_LIMIT_MAX_REQUESTS = 3;
 const MIN_INTERVAL_BETWEEN_SENDS_MS = 20 * 1000; // 連打防止：最低20秒間隔
@@ -25,36 +28,6 @@ const MAX_URLS_IN_MESSAGE = 5;
 const MAX_PAYLOAD_BYTES = 20 * 1024; // 20KB上限
 
 const rateLimitStore = new Map();
-
-function getClientIp(req) {
-  const xff = req.headers['x-forwarded-for'];
-  if (typeof xff === 'string' && xff.trim()) {
-    return xff.split(',')[0].trim();
-  }
-  const realIp = req.headers['x-real-ip'];
-  if (typeof realIp === 'string' && realIp.trim()) {
-    return realIp.trim();
-  }
-  return (req.socket && req.socket.remoteAddress) || 'unknown';
-}
-
-function isAllowedOrigin(req) {
-  const customHost = (process.env.ALLOWED_ORIGIN_HOST || '').trim().toLowerCase();
-  const origin = req.headers.origin || '';
-  const referer = req.headers.referer || '';
-  const source = origin || referer;
-  if (!source) return false;
-
-  try {
-    const parsed = new URL(source);
-    const hostname = parsed.hostname.toLowerCase();
-    if (ALLOWED_HOSTS.has(hostname)) return true;
-    if (customHost && (hostname === customHost || hostname === `www.${customHost}`)) return true;
-    return false;
-  } catch (_) {
-    return false;
-  }
-}
 
 function checkRateLimit(ip) {
   const now = Date.now();
@@ -90,24 +63,6 @@ function hmac(key, data) {
 
 function hmacHex(key, data) {
   return crypto.createHmac('sha256', key).update(data, 'utf8').digest('hex');
-}
-
-function escapeHtml(str) {
-  if (!str) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function sanitizeLine(str, maxLen = 300) {
-  return String(str || '').replace(/[\r\n]+/g, ' ').trim().slice(0, maxLen);
-}
-
-function sanitizeMultiline(str, maxLen = 5000) {
-  return String(str || '').trim().slice(0, maxLen);
 }
 
 async function sendViaAwsSes({
@@ -212,7 +167,7 @@ async function sendViaAwsSes({
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  setJsonHeaders(res);
 
   if (req.method === 'OPTIONS') {
     res.status(204).end();
@@ -251,25 +206,14 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  let body = req.body;
-  const rawSize = typeof body === 'string'
-    ? Buffer.byteLength(body, 'utf8')
-    : Buffer.byteLength(JSON.stringify(body || {}), 'utf8');
-  if (rawSize > MAX_PAYLOAD_BYTES) {
+  if (getPayloadByteSize(req.body) > MAX_PAYLOAD_BYTES) {
     res.status(413).json({ ok: false, error: '送信データが大きすぎます。文字数を少し短くしてください。' });
     return;
   }
 
-  if (typeof body === 'string') {
-    try {
-      body = JSON.parse(body);
-    } catch (_) {
-      res.status(400).json({ ok: false, error: 'Invalid JSON payload' });
-      return;
-    }
-  }
+  const body = parseJsonBody(req);
   if (!body || typeof body !== 'object') {
-    res.status(400).json({ ok: false, error: 'Missing request body' });
+    res.status(400).json({ ok: false, error: 'Invalid or missing JSON payload' });
     return;
   }
 

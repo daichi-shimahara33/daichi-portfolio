@@ -6,60 +6,16 @@
  * Zero external dependencies — uses built-in Node.js crypto & fetch.
  */
 
-const crypto = require('crypto');
-
-const ALLOWED_HOSTS = new Set([
-  'daichi-portfolio-lmgl.vercel.app',
-  'daichi-portfolio-seven.vercel.app',
-  'localhost',
-  '127.0.0.1'
-]);
+const {
+  setJsonHeaders,
+  requireAdminAuth,
+  getPayloadByteSize,
+  parseJsonBody
+} = require('../lib/api-utils');
 
 const DEFAULT_GITHUB_REPO = 'daichi-shimahara33/daichi-portfolio';
 const DEFAULT_GITHUB_BRANCH = 'main';
 const MAX_PAYLOAD_BYTES = 2 * 1024 * 1024; // 2MB
-
-function isAllowedOrigin(req) {
-  const customHost = (process.env.ALLOWED_ORIGIN_HOST || '').trim().toLowerCase();
-  const origin = req.headers.origin || '';
-  const referer = req.headers.referer || '';
-  const source = origin || referer;
-  if (!source) return false;
-
-  try {
-    const parsed = new URL(source);
-    const hostname = parsed.hostname.toLowerCase();
-    if (ALLOWED_HOSTS.has(hostname)) return true;
-    if (customHost && (hostname === customHost || hostname === `www.${customHost}`)) return true;
-    return false;
-  } catch (_) {
-    return false;
-  }
-}
-
-function isValidPasscode(provided) {
-  const expected = (process.env.ADMIN_PASSCODE || '3333').trim();
-  const candidate = String(provided || '').trim();
-  if (!expected || !candidate) return false;
-
-  const a = Buffer.from(candidate, 'utf8');
-  const b = Buffer.from(expected, 'utf8');
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
-}
-
-function parseJsonBody(req) {
-  if (!req.body) return null;
-  if (typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string') {
-    try {
-      return JSON.parse(req.body);
-    } catch (_) {
-      return null;
-    }
-  }
-  return null;
-}
 
 async function githubRequest(path, token, options = {}) {
   const url = `https://api.github.com${path}`;
@@ -196,24 +152,14 @@ async function commitFilesToGitHub({ token, repo, branch, files, message }) {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store');
+  setJsonHeaders(res, { noStore: true });
 
   if (req.method === 'OPTIONS') {
     res.status(204).end();
     return;
   }
 
-  if (!isAllowedOrigin(req)) {
-    res.status(403).json({ ok: false, error: '正規の管理画面以外からのアクセスはブロックされました。' });
-    return;
-  }
-
-  const passcode = req.headers['x-admin-passcode'];
-  if (!isValidPasscode(passcode)) {
-    res.status(401).json({ ok: false, error: '管理者パスコード認証に失敗しました。' });
-    return;
-  }
+  if (!requireAdminAuth(req, res)) return;
 
   const githubToken = (process.env.GITHUB_TOKEN || '').trim();
   const repo = (process.env.GITHUB_REPO || DEFAULT_GITHUB_REPO).trim();
@@ -243,10 +189,7 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  const rawSize = typeof req.body === 'string'
-    ? Buffer.byteLength(req.body, 'utf8')
-    : Buffer.byteLength(JSON.stringify(req.body || {}), 'utf8');
-  if (rawSize > MAX_PAYLOAD_BYTES) {
+  if (getPayloadByteSize(req.body) > MAX_PAYLOAD_BYTES) {
     res.status(413).json({ ok: false, error: 'データサイズが大きすぎます。' });
     return;
   }

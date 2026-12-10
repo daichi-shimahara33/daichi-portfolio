@@ -126,14 +126,23 @@ function initActiveNavObserver() {
   }
 }
 
+function isLocalPreviewHost() {
+  const host = (window.location && window.location.hostname) || '';
+  return host === 'localhost' || host === '127.0.0.1';
+}
+
 /**
- * Shared Data Loader Helper (API -> Static JSON -> LocalStorage fallback)
+ * Shared Data Loader Helper (Local API on localhost -> Static JSON -> LocalStorage fallback)
+ * Skips local /api/* probes in production to avoid wasted 404 round-trips.
  */
 async function fetchDataWithFallback(apiPath, jsonPath, storageKey) {
-  try {
-    const res = await fetch(apiPath, { cache: 'no-store' });
-    if (res.ok) return await res.json();
-  } catch (e) {}
+  if (isLocalPreviewHost()) {
+    try {
+      const res = await fetch(apiPath, { cache: 'no-store' });
+      const ct = res.headers.get('content-type') || '';
+      if (res.ok && ct.includes('application/json')) return await res.json();
+    } catch (e) {}
+  }
 
   try {
     const jsonRes = await fetch(jsonPath, { cache: 'no-store' });
@@ -1059,93 +1068,93 @@ function initEstimateCalculator() {
     }
   });
 
+  const SPEC_CATEGORY_CONFIG = {
+    web: {
+      planInput: 'web_plan',
+      planDefaultSpec: '基本構成',
+      planBadge: '基本プラン',
+      optionInput: 'web_options',
+      optionBadge: '追加機能',
+      scheduleLabel: '希望進行スケジュール'
+    },
+    movie: {
+      planInput: 'movie_plan',
+      planDefaultSpec: '動画制作',
+      planBadge: '基本スタイル',
+      optionInput: 'movie_options',
+      optionBadge: '撮影・演出',
+      scheduleLabel: '希望納品スケジュール'
+    },
+    team: {
+      planInput: 'team_plan',
+      planDefaultSpec: '連携希望',
+      planBadge: '活動スタイル',
+      optionInput: 'team_options',
+      optionBadge: '参加・連携',
+      scheduleLabel: null
+    }
+  };
+
+  function buildCategorySpecItems(category) {
+    const cfg = SPEC_CATEGORY_CONFIG[category];
+    if (!cfg) return [];
+    const items = [];
+
+    const checkedPlan = form.querySelector(`input[name="${cfg.planInput}"]:checked`);
+    if (checkedPlan) {
+      items.push({
+        name: checkedPlan.getAttribute('data-title'),
+        status: checkedPlan.getAttribute('data-spec') || cfg.planDefaultSpec,
+        badge: cfg.planBadge
+      });
+    }
+
+    form.querySelectorAll(`input[name="${cfg.optionInput}"]:checked`).forEach((opt) => {
+      const isWebStandard = category === 'web' && opt.value === 'responsive';
+      const defaultStatus = category === 'web'
+        ? (isWebStandard ? '標準対応' : '希望する')
+        : (opt.getAttribute('data-spec') || '希望する');
+      items.push({
+        name: opt.getAttribute('data-title'),
+        status: defaultStatus,
+        badge: isWebStandard ? '標準仕様' : cfg.optionBadge
+      });
+    });
+
+    if (cfg.scheduleLabel) {
+      const speedSelect = document.getElementById('deliverySpeed');
+      if (speedSelect) {
+        const selectedOpt = speedSelect.options[speedSelect.selectedIndex];
+        items.push({
+          name: cfg.scheduleLabel,
+          status: selectedOpt.getAttribute('data-spec') || selectedOpt.text,
+          badge: '納期・時期'
+        });
+      }
+    }
+
+    if (category === 'team') {
+      const teamName = document.getElementById('teamName')?.value.trim();
+      const teamLocation = document.getElementById('teamLocation')?.value.trim();
+      if (teamName || teamLocation) {
+        items.push({
+          name: 'チーム名・活動拠点',
+          status: [teamName, teamLocation].filter(Boolean).join(' / '),
+          badge: 'チーム情報'
+        });
+      }
+    }
+
+    return items;
+  }
+
   // Spec Sheet Calculation & Dynamic Update (No Price Figures)
   function updateQuotation() {
     const itemsTbody = document.getElementById('quotationItems');
     if (!itemsTbody) return;
 
     itemsTbody.innerHTML = '';
-    const itemsList = [];
-
-    if (currentCategory === 'web') {
-      // Plan
-      const checkedPlan = form.querySelector('input[name="web_plan"]:checked');
-      if (checkedPlan) {
-        const title = checkedPlan.getAttribute('data-title');
-        const spec = checkedPlan.getAttribute('data-spec') || '基本構成';
-        itemsList.push({ name: title, status: spec, badge: '基本プラン' });
-      }
-
-      // Options
-      const checkedOpts = form.querySelectorAll('input[name="web_options"]:checked');
-      checkedOpts.forEach(opt => {
-        const title = opt.getAttribute('data-title');
-        const spec = opt.getAttribute('data-spec') || '標準装備';
-        const isStandard = opt.value === 'responsive';
-        itemsList.push({ 
-          name: title, 
-          status: isStandard ? '標準対応' : '希望する', 
-          badge: isStandard ? '標準仕様' : '追加機能' 
-        });
-      });
-
-      // Speed
-      const speedSelect = document.getElementById('deliverySpeed');
-      if (speedSelect) {
-        const selectedOpt = speedSelect.options[speedSelect.selectedIndex];
-        const spec = selectedOpt.getAttribute('data-spec') || selectedOpt.text;
-        itemsList.push({ name: '希望進行スケジュール', status: spec, badge: '納期・時期' });
-      }
-
-    } else if (currentCategory === 'movie') {
-      // Plan
-      const checkedPlan = form.querySelector('input[name="movie_plan"]:checked');
-      if (checkedPlan) {
-        const title = checkedPlan.getAttribute('data-title');
-        const spec = checkedPlan.getAttribute('data-spec') || '動画制作';
-        itemsList.push({ name: title, status: spec, badge: '基本スタイル' });
-      }
-
-      // Options
-      const checkedOpts = form.querySelectorAll('input[name="movie_options"]:checked');
-      checkedOpts.forEach(opt => {
-        const title = opt.getAttribute('data-title');
-        const spec = opt.getAttribute('data-spec') || '希望する';
-        itemsList.push({ name: title, status: spec, badge: '撮影・演出' });
-      });
-
-      // Speed
-      const speedSelect = document.getElementById('deliverySpeed');
-      if (speedSelect) {
-        const selectedOpt = speedSelect.options[speedSelect.selectedIndex];
-        const spec = selectedOpt.getAttribute('data-spec') || selectedOpt.text;
-        itemsList.push({ name: '希望納品スケジュール', status: spec, badge: '納期・時期' });
-      }
-
-    } else if (currentCategory === 'team') {
-      // Team Plan
-      const checkedPlan = form.querySelector('input[name="team_plan"]:checked');
-      if (checkedPlan) {
-        const title = checkedPlan.getAttribute('data-title');
-        const spec = checkedPlan.getAttribute('data-spec') || '連携希望';
-        itemsList.push({ name: title, status: spec, badge: '活動スタイル' });
-      }
-
-      // Team Options (複数選択可)
-      const checkedOpts = form.querySelectorAll('input[name="team_options"]:checked');
-      checkedOpts.forEach(opt => {
-        const title = opt.getAttribute('data-title');
-        const spec = opt.getAttribute('data-spec') || '希望する';
-        itemsList.push({ name: title, status: spec, badge: '参加・連携' });
-      });
-
-      const teamName = document.getElementById('teamName')?.value.trim();
-      const teamLocation = document.getElementById('teamLocation')?.value.trim();
-      if (teamName || teamLocation) {
-        const desc = [teamName, teamLocation].filter(Boolean).join(' / ');
-        itemsList.push({ name: 'チーム名・活動拠点', status: desc, badge: 'チーム情報' });
-      }
-    }
+    const itemsList = buildCategorySpecItems(currentCategory);
 
     // Render Table Rows (with XSS escaping)
     itemsList.forEach(item => {
@@ -1421,7 +1430,69 @@ ${msg}
     });
   }
 
-  // STEP 2 -> STEP 3: Officially submit via FormSubmit AJAX
+  // Helper: Deliver inquiry via Amazon SES + Cloud Firestore (with local dev fallback)
+  async function deliverContactRequest({ name, email, org, sns, msg, spec }) {
+    const jsonHeaders = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+    const hpWebsite = document.getElementById('hpWebsite')?.value || '';
+    const elapsedMs = Date.now() - formLoadedAt;
+
+    try {
+      const res = await fetch(SES_CONTACT_API, {
+        method: 'POST',
+        headers: jsonHeaders,
+        body: JSON.stringify({
+          category: spec.category,
+          name,
+          org,
+          email,
+          sns,
+          itemsText: spec.itemsText,
+          message: msg,
+          hpWebsite,
+          elapsedMs
+        })
+      });
+
+      if (res.ok) {
+        const data = await res.json().catch(() => ({}));
+        return { sendSucceeded: Boolean(data && data.ok), deliveryProvider: 'aws-ses', serverErrorMessage: '' };
+      }
+
+      if (res.status === 404) {
+        // Local static server preview fallback
+        const fbRes = await fetch(FORMSUBMIT_FALLBACK_ENDPOINT, {
+          method: 'POST',
+          headers: jsonHeaders,
+          body: JSON.stringify({
+            _subject: `【ポートフォリオ問い合わせ】${name}様（${spec.category}）`,
+            _template: 'table',
+            _captcha: 'false',
+            _replyto: email,
+            ご相談種別: spec.category,
+            お名前: `${name} 様`,
+            貴社名_チーム名: org,
+            メールアドレス: email,
+            Instagram_電話番号: sns,
+            ご希望要件_構成仕様書: spec.itemsText,
+            ご相談内容_詳細: msg
+          })
+        });
+        return { sendSucceeded: fbRes.ok, deliveryProvider: 'formsubmit', serverErrorMessage: '' };
+      }
+
+      const errData = await res.json().catch(() => ({}));
+      return {
+        sendSucceeded: false,
+        deliveryProvider: 'aws-ses',
+        serverErrorMessage: (errData && errData.error) || ''
+      };
+    } catch (err) {
+      console.warn('Contact delivery error:', err);
+      return { sendSucceeded: false, deliveryProvider: 'aws-ses', serverErrorMessage: '' };
+    }
+  }
+
+  // STEP 2 -> STEP 3: Officially submit via Amazon SES + Cloud Firestore API
   if (confirmSendBtn) {
     confirmSendBtn.addEventListener('click', async () => {
       if (!pendingPayload) {
@@ -1429,79 +1500,22 @@ ${msg}
         return;
       }
 
-      const { name, email, org, sns, msg, spec } = pendingPayload;
+      const { name, email, org, spec } = pendingPayload;
       const originalBtnHtml = confirmSendBtn.innerHTML;
       confirmSendBtn.disabled = true;
       if (backToEditBtn) backToEditBtn.disabled = true;
       confirmSendBtn.innerHTML = '<span>送信中... しばらくお待ちください</span>';
 
-      let sendSucceeded = false;
-      let deliveryProvider = 'aws-ses';
-      let serverErrorMessage = '';
-      const hpWebsite = document.getElementById('hpWebsite')?.value || '';
-      const elapsedMs = Date.now() - formLoadedAt;
-
+      let result = { sendSucceeded: false, deliveryProvider: 'aws-ses', serverErrorMessage: '' };
       try {
-        const res = await fetch(SES_CONTACT_API, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify({
-            category: spec.category,
-            name,
-            org,
-            email,
-            sns,
-            itemsText: spec.itemsText,
-            message: msg,
-            hpWebsite,
-            elapsedMs
-          })
-        });
-        if (res.ok) {
-          const data = await res.json().catch(() => ({}));
-          if (data && data.ok) {
-            sendSucceeded = true;
-          }
-        } else if (res.status === 404) {
-          // Local static server preview fallback
-          deliveryProvider = 'formsubmit';
-          const fbRes = await fetch(FORMSUBMIT_FALLBACK_ENDPOINT, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json'
-            },
-            body: JSON.stringify({
-              _subject: `【ポートフォリオ問い合わせ】${name}様（${spec.category}）`,
-              _template: 'table',
-              _captcha: 'false',
-              _replyto: email,
-              ご相談種別: spec.category,
-              お名前: `${name} 様`,
-              貴社名_チーム名: org,
-              メールアドレス: email,
-              Instagram_電話番号: sns,
-              ご希望要件_構成仕様書: spec.itemsText,
-              ご相談内容_詳細: msg
-            })
-          });
-          if (fbRes.ok) sendSucceeded = true;
-        } else {
-          const errData = await res.json().catch(() => ({}));
-          if (errData && errData.error) {
-            serverErrorMessage = errData.error;
-          }
-        }
-      } catch (err) {
-        console.warn('Contact delivery error:', err);
+        result = await deliverContactRequest(pendingPayload);
       } finally {
         confirmSendBtn.disabled = false;
         if (backToEditBtn) backToEditBtn.disabled = false;
         confirmSendBtn.innerHTML = originalBtnHtml;
       }
+
+      const { sendSucceeded, deliveryProvider, serverErrorMessage } = result;
 
       lastSendSucceeded = sendSucceeded;
       closeConfirmModal(false);

@@ -282,7 +282,6 @@
   let availableImages = [];
   let imagesMetaList = [];
   let isServerOnline = false;
-  let isCloudPublishEnabled = false;
   let editingItemId = null;
   let activePickerCallback = null;
   let activeAiTargetKey = null;
@@ -668,25 +667,41 @@
     return false;
   }
 
+  function isLocalPreviewHost() {
+    const host = (window.location && window.location.hostname) || '';
+    return host === 'localhost' || host === '127.0.0.1';
+  }
+
+  /**
+   * 管理者用クラウドAPI共通フェッチヘルパー（パスコード認証・JSON検証・統一エラー処理）
+   */
+  async function adminApiFetch(url, { method = 'GET', body } = {}) {
+    const headers = { 'X-Admin-Passcode': getActiveAdminPasscode() };
+    const init = { method, cache: 'no-store', headers };
+    if (body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(body);
+    }
+
+    const res = await fetch(url, init);
+    const ct = res.headers.get('content-type') || '';
+    if (!ct.includes('application/json')) {
+      return { res, isJson: false, data: null };
+    }
+
+    const data = await res.json();
+    return { res, isJson: true, data };
+  }
+
   async function checkCloudPublishCapability() {
     if (isServerOnline) return;
     try {
-      const res = await fetch(API_PUBLISH_URL, {
-        method: 'GET',
-        cache: 'no-store',
-        headers: { 'X-Admin-Passcode': getActiveAdminPasscode() }
-      });
-      const ct = res.headers.get('content-type') || '';
-      if (!ct.includes('application/json')) return;
-      const data = await res.json();
-      if (res.ok && data && data.ok && data.mode === 'cloud') {
-        if (data.configured) {
-          isCloudPublishEnabled = true;
-          setServerStatus(true, '☁️ クラウド本番直結中（PC・スマホからそのまま本番公開OK）');
-        } else {
-          isCloudPublishEnabled = false;
-          setServerStatus(false, '☁️ クラウド公開準備中（VercelへGITHUB_TOKEN登録で有効化）');
-        }
+      const { res, isJson, data } = await adminApiFetch(API_PUBLISH_URL);
+      if (!isJson || !res.ok || !data || !data.ok || data.mode !== 'cloud') return;
+      if (data.configured) {
+        setServerStatus(true, '☁️ クラウド本番直結中（PC・スマホからそのまま本番公開OK）');
+      } else {
+        setServerStatus(false, '☁️ クラウド公開準備中（VercelへGITHUB_TOKEN登録で有効化）');
       }
     } catch (_) {
       // keep existing status
@@ -698,21 +713,24 @@
    */
   async function checkServerAndLoadData() {
     let staticPhotos = null;
-    try {
-      const res = await fetch(API_PHOTOS_URL, { cache: 'no-store' });
-      const ct = res.headers.get('content-type') || '';
-      if (res.ok && ct.includes('application/json')) {
-        const loadedPhotos = await res.json();
-        if (loadedPhotos && loadedPhotos.slots && Array.isArray(loadedPhotos.gallery)) {
-          photosData = loadedPhotos;
+    if (isLocalPreviewHost()) {
+      try {
+        const res = await fetch(API_PHOTOS_URL, { cache: 'no-store' });
+        const ct = res.headers.get('content-type') || '';
+        if (res.ok && ct.includes('application/json')) {
+          const loadedPhotos = await res.json();
+          if (loadedPhotos && loadedPhotos.slots && Array.isArray(loadedPhotos.gallery)) {
+            photosData = loadedPhotos;
+          }
+          isServerOnline = true;
+          setServerStatus(true, 'AIエンジン＆サーバー接続中（変更すると即サイトに反映）');
         }
-        isServerOnline = true;
-        setServerStatus(true, 'AIエンジン＆サーバー接続中（変更すると即サイトに反映）');
-      } else {
-        throw new Error('API offline');
+      } catch (_) {
+        isServerOnline = false;
       }
-    } catch (e) {
-      isServerOnline = false;
+    }
+
+    if (!isServerOnline) {
       setServerStatus(false, 'ブラウザAI＆保存モード');
       staticPhotos = await loadResourceWithFallback(API_PHOTOS_URL, 'data/photos.json', LS_PHOTOS_KEY);
       if (staticPhotos && staticPhotos.slots && Array.isArray(staticPhotos.gallery)) {
@@ -2209,32 +2227,24 @@
     if (btnPublishLiveText) btnPublishLiveText.textContent = '☁️ クラウドから本番へ公開中...';
 
     try {
-      const res = await fetch(API_PUBLISH_URL, {
+      const { res, isJson, data } = await adminApiFetch(API_PUBLISH_URL, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Admin-Passcode': getActiveAdminPasscode()
-        },
-        body: JSON.stringify({
+        body: {
           photos: photosData,
           texts: textsData,
           news: newsList,
           works: worksList,
           mediaCatalog: mediaCatalog
-        })
+        }
       });
 
-      const ct = res.headers.get('content-type') || '';
-      const data = ct.includes('application/json') ? await res.json() : null;
-
-      if (!res.ok || !data || !data.ok) {
+      if (!isJson || !res.ok || !data || !data.ok) {
         const errMsg = (data && (data.error || data.detail)) || `HTTP ${res.status}`;
         throw new Error(errMsg);
       }
 
       localStorage.removeItem(LS_CLOUD_DIRTY_KEY);
       localStorage.setItem(LS_CLOUD_PUBLISHED_AT_KEY, String(Date.now()));
-      isCloudPublishEnabled = true;
       setServerStatus(true, '☁️ クラウド本番直結中（PC・スマホからそのまま本番公開OK）');
       hasUnpublishedChanges = false;
       updateUndoAndPublishUI();
@@ -3464,16 +3474,9 @@
     renderInquiriesList();
 
     try {
-      const res = await fetch(API_INQUIRIES_URL, {
-        method: 'GET',
-        cache: 'no-store',
-        headers: {
-          'X-Admin-Passcode': getActiveAdminPasscode()
-        }
-      });
+      const { res, isJson, data } = await adminApiFetch(API_INQUIRIES_URL);
 
-      const contentType = res.headers.get('content-type') || '';
-      if (!contentType.includes('application/json')) {
+      if (!isJson) {
         inquiriesConfigured = false;
         inquiriesList = [];
         isLoadingInquiries = false;
@@ -3481,7 +3484,6 @@
         return;
       }
 
-      const data = await res.json();
       if (!res.ok || !data.ok) {
         throw new Error((data && (data.error || data.detail)) || `HTTP ${res.status}`);
       }
@@ -3506,16 +3508,11 @@
 
   async function updateInquiryOnCloud(id, patch) {
     try {
-      const res = await fetch(API_INQUIRIES_URL, {
+      const { res, isJson, data } = await adminApiFetch(API_INQUIRIES_URL, {
         method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Admin-Passcode': getActiveAdminPasscode()
-        },
-        body: JSON.stringify({ id, ...patch })
+        body: { id, ...patch }
       });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
+      if (!isJson || !res.ok || !data || !data.ok) {
         throw new Error((data && data.error) || `HTTP ${res.status}`);
       }
       const idx = inquiriesList.findIndex((item) => item.id === id);
@@ -3537,14 +3534,11 @@
 
   async function deleteInquiryOnCloud(id) {
     try {
-      const res = await fetch(`${API_INQUIRIES_URL}?id=${encodeURIComponent(id)}`, {
-        method: 'DELETE',
-        headers: {
-          'X-Admin-Passcode': getActiveAdminPasscode()
-        }
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
+      const { res, isJson, data } = await adminApiFetch(
+        `${API_INQUIRIES_URL}?id=${encodeURIComponent(id)}`,
+        { method: 'DELETE' }
+      );
+      if (!isJson || !res.ok || !data || !data.ok) {
         throw new Error((data && data.error) || `HTTP ${res.status}`);
       }
       inquiriesList = inquiriesList.filter((item) => item.id !== id);
