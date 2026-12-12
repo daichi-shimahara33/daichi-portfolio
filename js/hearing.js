@@ -22,8 +22,21 @@
   const layoutEl = document.getElementById('hearingLayout');
   const toastEl = document.getElementById('hearingToast');
   const errorBoxEl = document.getElementById('hearingErrorBox');
+  const secBasicEl = document.getElementById('sec-basic');
+  const secCoreEl = document.getElementById('sec-core');
   const secWebEl = document.getElementById('sec-web');
   const secVideoEl = document.getElementById('sec-video');
+  const secTermsEl = document.getElementById('sec-terms');
+
+  // Client Wizard DOM
+  const wizardStepLabelEl = document.getElementById('wizardStepLabel');
+  const wizardEtaLabelEl = document.getElementById('wizardEtaLabel');
+  const wizardFillEl = document.getElementById('wizardProgressFill');
+  const btnWizardPrev = document.getElementById('btnWizardPrev');
+  const btnWizardNext = document.getElementById('btnWizardNext');
+  const btnClientSubmit = document.getElementById('btnClientSubmit');
+  const clientSubmitNoteEl = document.getElementById('clientSubmitNote');
+  let clientWizardStep = 1;
 
   // Mode header DOM
   const modeBadgeEl = document.getElementById('hearingModeBadge');
@@ -181,6 +194,78 @@
     }
     if (secVideoEl) {
       secVideoEl.classList.toggle('is-hidden', type === 'web');
+    }
+  }
+
+  /* =========================================================================
+   * Client-Only 4-Step Wizard (Staff Mode keeps all sections open)
+   * ========================================================================= */
+  const WIZARD_STEP_META = {
+    1: { title: 'STEP 1 / 4：基本情報・業種', eta: '⏱ 目安：あと約3分', pct: 25, nextLabel: '次へ進む（目的・強みへ） →' },
+    2: { title: 'STEP 2 / 4：目的・お悩み・強み', eta: '⏱ 目安：あと約2分', pct: 50, nextLabel: '次へ進む（制作の詳細へ） →' },
+    3: { title: 'STEP 3 / 4：サイト・動画の詳細', eta: '⏱ 目安：あと約1分', pct: 75, nextLabel: '最後のステップへ（日程・予算） →' },
+    4: { title: 'STEP 4 / 4：日程・ご予算・送信', eta: '🎉 あと30秒で完了！', pct: 100, nextLabel: '' }
+  };
+
+  function validateClientStep1() {
+    clearError();
+    const name = getVal('hClientName');
+    const email = getVal('hClientEmail');
+    if (!name) {
+      showError('⚠️ 「ご担当者様のお名前」を入力してください。');
+      document.getElementById('hClientName')?.focus();
+      return false;
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showError('⚠️ 有効な「メールアドレス」を入力してください（例: info@example.com）。');
+      document.getElementById('hClientEmail')?.focus();
+      return false;
+    }
+    return true;
+  }
+
+  function renderClientWizard(scrollToTop = false) {
+    if (!isClientMode) return;
+    const step = Math.min(Math.max(clientWizardStep, 1), 4);
+    clientWizardStep = step;
+    const meta = WIZARD_STEP_META[step];
+
+    if (secBasicEl) secBasicEl.classList.toggle('is-wizard-hidden', step !== 1);
+    if (secCoreEl) secCoreEl.classList.toggle('is-wizard-hidden', step !== 2);
+    if (secWebEl) secWebEl.classList.toggle('is-wizard-hidden', step !== 3);
+    if (secVideoEl) secVideoEl.classList.toggle('is-wizard-hidden', step !== 3);
+    if (secTermsEl) secTermsEl.classList.toggle('is-wizard-hidden', step !== 4);
+
+    if (wizardStepLabelEl) wizardStepLabelEl.textContent = meta.title;
+    if (wizardEtaLabelEl) wizardEtaLabelEl.textContent = meta.eta;
+    if (wizardFillEl) wizardFillEl.style.width = `${meta.pct}%`;
+
+    document.querySelectorAll('[data-wizard-jump]').forEach((pill) => {
+      const pNum = Number(pill.getAttribute('data-wizard-jump'));
+      pill.classList.toggle('is-active', pNum === step);
+      pill.classList.toggle('is-done', pNum < step);
+    });
+
+    if (btnWizardPrev) btnWizardPrev.style.display = step > 1 ? 'inline-flex' : 'none';
+    if (btnWizardNext) {
+      btnWizardNext.style.display = step < 4 ? 'inline-flex' : 'none';
+      const span = btnWizardNext.querySelector('span');
+      if (span && meta.nextLabel) span.textContent = meta.nextLabel;
+    }
+    if (btnClientSubmit) btnClientSubmit.style.display = step === 4 ? 'inline-flex' : 'none';
+    if (clientSubmitNoteEl) {
+      clientSubmitNoteEl.textContent = step === 4
+        ? '※ 送信後、24時間以内に島原大智よりご連絡いたします。未定の項目があってもそのまま送信OKです！'
+        : '※ わからない項目は「未定・おまかせ」のまま次へ進んで大丈夫です✨';
+    }
+
+    if (scrollToTop) {
+      const bar = document.getElementById('clientWizardBar');
+      if (bar) {
+        bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
   }
 
@@ -968,6 +1053,35 @@
       });
     }
 
+    // Client 4-Step Wizard Navigation
+    if (isClientMode) {
+      if (btnWizardNext) {
+        btnWizardNext.addEventListener('click', () => {
+          if (clientWizardStep === 1 && !validateClientStep1()) return;
+          clearError();
+          clientWizardStep = Math.min(4, clientWizardStep + 1);
+          renderClientWizard(true);
+        });
+      }
+      if (btnWizardPrev) {
+        btnWizardPrev.addEventListener('click', () => {
+          clearError();
+          clientWizardStep = Math.max(1, clientWizardStep - 1);
+          renderClientWizard(true);
+        });
+      }
+      document.querySelectorAll('[data-wizard-jump]').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const target = Number(pill.getAttribute('data-wizard-jump'));
+          if (!target || target === clientWizardStep) return;
+          if (target > 1 && clientWizardStep === 1 && !validateClientStep1()) return;
+          clearError();
+          clientWizardStep = target;
+          renderClientWizard(true);
+        });
+      });
+    }
+
     // Modal close handlers
     ['hearingModalClose', 'hearingModalOk', 'hearingModalBackdrop'].forEach((id) => {
       const el = document.getElementById(id);
@@ -980,5 +1094,6 @@
     restoreStaffDraft();
     initEvents();
     refreshAll();
+    renderClientWizard(false);
   });
 })();

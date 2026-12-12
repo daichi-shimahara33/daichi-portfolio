@@ -75,6 +75,23 @@
           </div>
         </section>
 
+        <!-- Client-Only 4-Step Progress Wizard Bar -->
+        <div class="h-wizard-bar client-only" id="clientWizardBar" aria-label="入力ステップ">
+          <div class="h-wizard-top">
+            <span class="h-wizard-step-label" id="wizardStepLabel">STEP 1 / 4：基本情報</span>
+            <span class="h-wizard-eta" id="wizardEtaLabel">⏱ 目安：あと約3分</span>
+          </div>
+          <div class="h-wizard-track" aria-hidden="true">
+            <div class="h-wizard-fill" id="wizardProgressFill" style="width: 25%;"></div>
+          </div>
+          <div class="h-wizard-pills" id="wizardStepPills">
+            <button type="button" class="h-wizard-pill is-active" data-wizard-jump="1">1. 基本情報</button>
+            <button type="button" class="h-wizard-pill" data-wizard-jump="2">2. 目的・強み</button>
+            <button type="button" class="h-wizard-pill" data-wizard-jump="3">3. 制作詳細</button>
+            <button type="button" class="h-wizard-pill" data-wizard-jump="4">4. 日程・送信</button>
+          </div>
+        </div>
+
         <form id="hearingForm" novalidate>
           <!-- Honeypot for anti-spam -->
           <div class="contact-hp-field" aria-hidden="true">
@@ -882,13 +899,19 @@
               </button>
             </div>
 
-            <!-- Client Mode Submit Button -->
-            <div class="h-action-cluster client-only">
-              <button type="submit" class="h-btn h-btn-gold h-btn-lg h-btn-full" id="btnClientSubmit">
+            <!-- Client Mode Step Navigation & Submit -->
+            <div class="h-action-cluster h-client-wizard-nav client-only" id="clientWizardNav">
+              <button type="button" class="h-btn h-btn-outline h-btn-lg" id="btnWizardPrev" style="display: none;">
+                <span>← 前のステップに戻る</span>
+              </button>
+              <button type="button" class="h-btn h-btn-gold h-btn-lg h-wizard-next-btn" id="btnWizardNext">
+                <span>次へ進む →</span>
+              </button>
+              <button type="submit" class="h-btn h-btn-gold h-btn-lg h-wizard-next-btn" id="btnClientSubmit" style="display: none;">
                 <span>✉️ この内容でヒアリングシートを送信する</span>
               </button>
-              <p class="h-client-submit-note">
-                ※ 送信後、内容を確認のうえ24時間以内に島原大智よりご連絡いたします。まだ未定の項目があってもそのまま送信して大丈夫です！
+              <p class="h-client-submit-note" id="clientSubmitNote">
+                ※ 途中でも「未定・おまかせ」のまま次へ進めます。スマホから約3分で入力完了します✨
               </p>
             </div>
           </div>

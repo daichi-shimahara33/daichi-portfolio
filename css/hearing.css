@@ -251,6 +251,105 @@
   text-decoration: underline;
 }
 
+/* Client-Only 4-Step Progress Wizard Bar */
+.h-wizard-bar {
+  position: sticky;
+  top: 66px;
+  z-index: 150;
+  background: rgba(14, 20, 29, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(224, 169, 109, 0.32);
+  border-radius: 14px;
+  padding: 13px 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+}
+
+.h-wizard-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.h-wizard-step-label {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.h-wizard-eta {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #E0A96D;
+}
+
+.h-wizard-track {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.h-wizard-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #C68B49 0%, #E0A96D 100%);
+  border-radius: 999px;
+  transition: width 0.28s ease;
+}
+
+.h-wizard-pills {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.h-wizard-pill {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #8E9EB3;
+  border-radius: 8px;
+  padding: 6px 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.16s ease;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.h-wizard-pill.is-done {
+  border-color: rgba(82, 196, 26, 0.35);
+  color: #95DE64;
+  background: rgba(82, 196, 26, 0.08);
+}
+
+.h-wizard-pill.is-active {
+  border-color: #E0A96D;
+  color: #0B0E14;
+  background: #E0A96D;
+  font-weight: 900;
+}
+
+.h-client-wizard-nav {
+  justify-content: space-between;
+}
+
+.h-wizard-next-btn {
+  flex: 1;
+  min-width: 210px;
+}
+
+.hearing-body[data-hearing-mode="client"] .h-section.is-wizard-hidden {
+  display: none !important;
+}
+
 /* Form Sections */
 .h-section {
   background: rgba(18, 24, 32, 0.86);
