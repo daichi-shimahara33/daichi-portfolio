@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>制作ヒアリングシート // DAICHI SHIMAHARA #33</title>
+  <link rel="icon" type="image/svg+xml" href="images/icon-33.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Teko:wght@600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/hearing.css">
+</head>
+
+<body class="hearing-body" data-hearing-mode="staff">
+
+  <!-- Toast Notification -->
+  <div id="hearingToast" class="hearing-toast" role="alert" aria-live="polite"></div>
+
+  <!-- Top Utility Header -->
+  <header class="hearing-header">
+    <div class="hearing-header-inner">
+      <div class="hearing-brand">
+        <span class="hearing-brand-badge" id="hearingModeBadge">🎤 大智さん商談モード</span>
+        <h1 class="hearing-brand-title">PRODUCTION HEARING <span>#33</span></h1>
+      </div>
+
+      <!-- Staff-only Quick Toolbar (auto-hidden in ?mode=client) -->
+      <div class="hearing-staff-toolbar staff-only" id="staffToolbar">
+        <button type="button" class="h-btn h-btn-outline" id="btnToggleCockpit" title="Zoom画面共有時に営業ガイドを隠します">
+          <span>👁 営業ガイドを隠す</span>
+        </button>
+        <button type="button" class="h-btn h-btn-outline" id="btnCopyClientUrl" title="お客様に入力してもらう専用URLをコピー">
+          <span>📩 お客様用URLをコピー</span>
+        </button>
+        <button type="button" class="h-btn h-btn-outline" id="btnResetHearing" title="入力内容をリセット">
+          <span>↺ リセット</span>
+        </button>
+        <button type="button" class="h-btn h-btn-gold" id="btnCopyAiBriefTop">
+          <span>🤖 AI自動HP生成用にコピー</span>
+        </button>
+      </div>
+
+      <!-- Client-only Simple Back Link -->
+      <div class="hearing-client-toolbar client-only">
+        <a href="works.html" class="h-btn h-btn-outline">← WORKSページへ戻る</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="hearing-main">
+    <div class="hearing-layout" id="hearingLayout">
+
+      <!-- ===============================================================
+           LEFT COLUMN: Interactive Hearing Form
+           =============================================================== -->
+      <div class="hearing-form-col">
+
+        <!-- Intro Banner -->
+        <section class="hearing-hero-card">
+          <div class="hearing-hero-eyebrow" id="heroEyebrow">DAICHI SHIMAHARA #33 // INTERACTIVE BRIEF BUILDER</div>
+          <h2 class="hearing-hero-title" id="heroTitle">制作ヒアリングシート（対面・Zoom商談 ＆ AI自動生成対応）</h2>
+          <p class="hearing-hero-desc" id="heroDesc">
+            MTGしながらチェック＆選択するだけで、<strong>作業量・無償／有償ライン・推奨価格帯</strong>を裏で自動算出。終了後は1クリックで <strong>Antigravity 自動HP生成用データ</strong> を出力できます。
+          </p>
+          <div class="hearing-autosave-note staff-only">
+            <span>💾 入力内容はブラウザに自動一時保存されます</span>
+            <a href="admin.html" class="hearing-admin-link">📥 管理画面（受信一覧）を開く ↗</a>
+          </div>
+        </section>
+
+        <form id="hearingForm" novalidate>
+          <!-- Honeypot for anti-spam -->
+          <div class="contact-hp-field" aria-hidden="true">
+            <label for="hHpWebsite">Website</label>
+            <input type="text" id="hHpWebsite" name="website" tabindex="-1" autocomplete="off">
+          </div>
+
+          <!-- =========================================================
+               BLOCK 1: 案件タイプ & 基本情報
+               ========================================================= -->
+          <section class="h-section" id="sec-basic">
+            <div class="h-section-head">
+              <span class="h-step-num">01</span>
+              <div>
+                <h3 class="h-section-title">ご依頼ジャンル ＆ 基本情報</h3>
+                <p class="h-section-sub">まずは制作したい内容と、ご連絡先を教えてください。</p>
+              </div>
+            </div>
+
+            <div class="h-field-group">
+              <label class="h-label">制作ジャンル <span class="h-req">必須</span></label>
+              <div class="h-radio-cards h-cols-3" id="projectTypeGroup">
+                <label class="h-choice-card is-selected">
+                  <input type="radio" name="projectType" value="web" checked>
+                  <span class="h-choice-icon">💻</span>
+                  <strong>Webサイト・LP制作</strong>
+                  <small>企業HP / 店舗LP / チーム・個人サイト</small>
+                </label>
+                <label class="h-choice-card">
+                  <input type="radio" name="projectType" value="video">
+                  <span class="h-choice-icon">🎬</span>
+                  <strong>動画・記念ムービー制作</strong>
+                  <small>PR動画 / チームPV / 卒団ムービー</small>
+                </label>
+                <label class="h-choice-card">
+                  <input type="radio" name="projectType" value="both">
+                  <span class="h-choice-icon">🔥</span>
+                  <strong>Web ＋ 動画セット</strong>
+                  <small>サイト公開とPR映像をまとめて制作</small>
+                </label>
+              </div>
+            </div>
+
+            <div class="h-grid-2">
+              <div class="h-field-group">
+                <label class="h-label" for="hClientOrg">貴社名 / 店舗名 / チーム名</label>
+                <input type="text" id="hClientOrg" class="h-input" placeholder="例: 株式会社〇〇 / 〇〇バスケットボールクラブ / 個人">
+              </div>
+              <div class="h-field-group">
+                <label class="h-label" for="hClientName">ご担当者様のお名前 <span class="h-req">必須</span></label>
+                <input type="text" id="hClientName" class="h-input" placeholder="例: 山田 太郎" required>
+              </div>
+            </div>
+
+            <div class="h-grid-2">
+              <div class="h-field-group">
+                <label class="h-label" for="hClientEmail">メールアドレス <span class="h-req client-only">必須</span></label>
+                <input type="email" id="hClientEmail" class="h-input" placeholder="例: info@example.com">
+              </div>
+              <div class="h-field-group">
+                <label class="h-label" for="hClientSns">Instagram ID / LINE / お電話番号</label>
+                <input type="text" id="hClientSns" class="h-input" placeholder="例: @account_id / 090-xxxx-xxxx">
+              </div>
+            </div>
+
+            <div class="h-grid-2">
+              <div class="h-field-group">
+                <label class="h-label" for="hIndustry">業種・活動カテゴリ（似た実績の参照に使用）</label>
+                <select id="hIndustry" class="h-select">
+                  <option value="企業・法人（BtoB / コーポレート）">企業・法人（BtoB / コーポレート）</option>
+                  <option value="店舗・飲食・美容・サロン">店舗・飲食・美容・サロン</option>
+                  <option value="パーソナルジム・フィットネス・スクール">パーソナルジム・フィットネス・スクール</option>
+                  <option value="スポーツチーム・社会人クラブ・部活動">スポーツチーム・社会人クラブ・部活動</option>
+                  <option value="個人ブランド・フリーランス・クリエイター">個人ブランド・フリーランス・クリエイター</option>
+                  <option value="イベント・卒団・記念プロジェクト">イベント・卒団・記念プロジェクト</option>
+                  <option value="その他">その他</option>
+                </select>
+              </div>
+              <div class="h-field-group">
+                <label class="h-label" for="hCurrentUrl">現在のHP・SNSのURL（あれば）</label>
+                <input type="text" id="hCurrentUrl" class="h-input" placeholder="例: https://... または @instagram">
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               BLOCK 2: ビジネスの核（目的・課題・ターゲット・強み・CTA）
+               ========================================================= -->
+          <section class="h-section" id="sec-core">
+            <div class="h-section-head">
+              <span class="h-step-num">02</span>
+              <div>
+                <h3 class="h-section-title">目的・お悩み・ターゲット・強み（設計の軸）</h3>
+                <p class="h-section-sub">ここを押さえることで「見た目が良いだけ」ではなく、成果が出る構成と文章を作れます。</p>
+              </div>
+            </div>
+
+            <div class="h-field-group">
+              <label class="h-label">今回の一番のゴール（複数選択OK）</label>
+              <div class="h-chip-grid">
+                <label class="h-chip"><input type="checkbox" name="goals" value="問い合わせ・予約を増やしたい"><span>📈 問い合わせ・予約を増やしたい</span></label>
+                <label class="h-chip"><input type="checkbox" name="goals" value="信頼感・ブランド力を高めたい"><span>👑 信頼感・ブランド力を高めたい</span></label>
+                <label class="h-chip"><input type="checkbox" name="goals" value="採用・チームメンバー募集を強化したい"><span>🤝 採用・メンバー募集を強化したい</span></label>
+                <label class="h-chip"><input type="checkbox" name="goals" value="SNSからの受け皿・名刺代わりにしたい"><span>📱 SNSの受け皿・名刺代わりにしたい</span></label>
+                <label class="h-chip"><input type="checkbox" name="goals" value="サービスや強みをわかりやすく伝えたい"><span>💡 サービスや強みをわかりやすく伝えたい</span></label>
+                <label class="h-chip"><input type="checkbox" name="goals" value="思い出・感動を形に残したい（卒団・記念）"><span>🏆 思い出・感動を形に残したい</span></label>
+              </div>
+            </div>
+
+            <div class="h-field-group">
+              <label class="h-label">いま感じているお悩み・課題（複数選択OK）</label>
+              <div class="h-chip-grid">
+                <label class="h-chip"><input type="checkbox" name="pains" value="そもそも公式HP・動画がない"><span>公式HP・動画がまだない</span></label>
+                <label class="h-chip"><input type="checkbox" name="pains" value="今のサイトが古い・スマホで見づらい"><span>今のサイトが古い・スマホで見づらい</span></label>
+                <label class="h-chip"><input type="checkbox" name="pains" value="SNSだけだと情報が流れて探せない"><span>SNSだけだと情報が流れてしまう</span></label>
+                <label class="h-chip"><input type="checkbox" name="pains" value="他社・他チームとの違いが伝わっていない"><span>強みや違いがうまく伝わっていない</span></label>
+                <label class="h-chip"><input type="checkbox" name="pains" value="更新や問い合わせ管理が手間"><span>更新や問い合わせ管理が大変</span></label>
+                <label class="h-chip"><input type="checkbox" name="pains" value="制作会社は高額・維持費が高い"><span>制作会社は高額・維持費を抑えたい</span></label>
+              </div>
+            </div>
+
+            <div class="h-grid-2">
+              <div class="h-field-group">
+                <label class="h-label" for="hTarget">一番届けたい相手（ターゲット層）</label>
+                <input type="text" id="hTarget" class="h-input" placeholder="例: 30〜50代の法人決裁者 / 20代バスケ経験者 / 保護者">
+              </div>
+              <div class="h-field-group">
+                <label class="h-label" for="hPrimaryCta">見た人に一番取ってほしい行動（主CTA）</label>
+                <select id="hPrimaryCta" class="h-select">
+                  <option value="お問い合わせフォーム送信">✉️ お問い合わせフォーム送信</option>
+                  <option value="公式LINEへの友だち追加・相談">💬 公式LINEへの追加・相談</option>
+                  <option value="Instagram DM からの連絡">📸 Instagram DM からの連絡</option>
+                  <option value="電話・予約ページへの誘導">📞 電話・予約サイトへの誘導</option>
+                  <option value="動画視聴・SNSフォロー・拡散">🎬 動画視聴・SNSフォロー・拡散</option>
+                  <option value="その他（相談して決めたい）">その他（相談して決めたい）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="h-field-group">
+              <label class="h-label">他社・他チームに負けない「強み・こだわり」（最大3つ・メモ書きでOK！）</label>
+              <div class="h-strength-stack">
+                <input type="text" id="hStrength1" class="h-input" placeholder="強み① 例: 地域密着20年の実績とスピード対応">
+                <input type="text" id="hStrength2" class="h-input" placeholder="強み② 例: 経験者から初心者まで本気で楽しめる雰囲気">
+                <input type="text" id="hStrength3" class="h-input" placeholder="強み③ 例: 完全オーダーメイドでアフターフォローまで一貫対応">
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               BLOCK 3: 💻 Webサイト・LP 専用ヒアリング
+               ========================================================= -->
+          <section class="h-section" id="sec-web">
+            <div class="h-section-head">
+              <span class="h-step-num">03</span>
+              <div>
+                <h3 class="h-section-title">💻 Webサイト・LP制作 詳細ヒアリング</h3>
+                <p class="h-section-sub">構成・デザインテイスト・必要な機能を選ぶだけで、最適な設計図が自動でまとまります。</p>
+              </div>
+            </div>
+
+            <div class="h-field-group">
+              <label class="h-label">サイトの種類・規模</label>
+              <div class="h-radio-cards h-cols-2">
+                <label class="h-choice-card is-selected">
+                  <input type="radio" name="webType" value="lp" data-label="LP（1ページ完結・集客特化）" data-hours="14" data-tier="light" checked>
+                  <strong>LP（1ページ完結・集客特化）</strong>
+                  <small>サービス紹介・イベント・採用など1枚で完結</small>
+                </label>
+                <label class="h-choice-card">
+                  <input type="radio" name="webType" value="corporate" data-label="コーポレート・店舗サイト（3〜6ページ）" data-hours="28" data-tier="standard">
+                  <strong>コーポレート・店舗サイト（3〜6P）</strong>
+                  <small>会社案内・サービス・実績・問い合わせを網羅</small>
+                </label>
+                <label class="h-choice-card">
+                  <input type="radio" name="webType" value="team" data-label="スポーツチーム・個人ポートフォリオ" data-hours="22" data-tier="standard">
+                  <strong>チームHP・個人ポートフォリオ</strong>
+                  <small>活動実績・メンバー紹介・ギャラリー・SNS連動</small>
+                </label>
+                <label class="h-choice-card">
+                  <input type="radio" name="webType" value="renewal" data-label="既存サイトの全面リニューアル" data-hours="30" data-tier="standard">
+                  <strong>既存サイトの全面リニューアル</strong>
+                  <small>今のサイトをスマホ対応＆現代デザインへ刷新</small>
+                </label>
+              </div>
+            </div>
+
+            <div class="h-field-group">
+              <label class="h-label">入れたいセクション・ページ（複数選択OK）</label>
+              <div class="h-chip-grid">
+                <label class="h-chip"><input type="checkbox" name="webSections" value="トップ（ファーストビュー）" checked><span>トップ画面</span></label>
+                <label class="h-chip"><input type="checkbox" name="webSections" value="想い・3つの強み" checked><span>想い・3つの強み</span></label>
+                <label class="h-chip"><input type="checkbox" name="webSections" value="サービス・料金案内" checked><span>サービス・料金</span></label>
+                <label class="h-chip"><input type="checkbox" name="webSections" value="実績・事例紹介" checked><span>実績・事例紹介</span></label>
+                <label class="h-chip"><input type="checkbox" name="webSections" value="制作の流れ（ステップ）"><span>ご利用・制作の流れ</span></label>
+                <label class="h-chip"><input type="checkbox" name="webSections" value="お客様の声・口コミ"><span>お客様の声</span></label>
+                <label class="h-chip"><input type="checkbox" name="webSections" value="よくある質問（FAQ）" checked><span>よくある質問（FAQ）</span></label>
+                <label class="h-chip"><input type="checkbox" name="webSections" value="お知らせ・活動報告（NEWS）"><span>お知らせ（NEWS）</span></label>
+                <label class="h-chip"><input type="checkbox" name="webSections" value="会社概要・プロフィール" checked><span>会社概要・プロフィール</span></label>
+                <label class="h-chip"><input type="checkbox" name="webSections" value="写真ギャラリー"><span>写真ギャラリー</span></label>
+                <label class="h-chip"><input type="checkbox" name="webSections" value="アクセス・地図"><span>アクセス・地図</span></label>
+                <label class="h-chip"><input type="checkbox" name="webSections" value="お問い合わせフォーム" checked><span>お問い合わせフォーム</span></label>
+              </div>
+            </div>
+
+            <div class="h-field-group">
+              <label class="h-label">デザインの雰囲気・カラー方向性（1つ選択）</label>
+              <div class="h-theme-grid">
+                <label class="h-theme-card is-selected">
+                  <input type="radio" name="webTheme" value="luxury-navy" data-label="高級感・エグゼクティブ（ディープネイビー×ゴールド）" checked>
+                  <div class="h-swatches"><span style="background:#0B121C"></span><span style="background:#E0A96D"></span><span style="background:#F4F6F9"></span></div>
+                  <strong>高級感・エグゼクティブ</strong>
+                  <small>信頼・重厚感・大人クール</small>
+                </label>
+                <label class="h-theme-card">
+                  <input type="radio" name="webTheme" value="clean-corp" data-label="誠実・クリーン法人（ホワイト×ロイヤルブルー）">
+                  <div class="h-swatches"><span style="background:#FFFFFF;border:1px solid #cbd5e1"></span><span style="background:#1D4ED8"></span><span style="background:#0F172A"></span></div>
+                  <strong>誠実・クリーン法人</strong>
+                  <small>安心感・清潔・BtoB王道</small>
+                </label>
+                <label class="h-theme-card">
+                  <input type="radio" name="webTheme" value="warm-shop" data-label="温かみ・親しみ店舗（アイボリー×アースカラー）">
+                  <div class="h-swatches"><span style="background:#FBF7F0"></span><span style="background:#8C5E3C"></span><span style="background:#2E3A2F"></span></div>
+                  <strong>温かみ・親しみ店舗</strong>
+                  <small>飲食・サロン・柔らかい印象</small>
+                </label>
+                <label class="h-theme-card">
+                  <input type="radio" name="webTheme" value="sport-energy" data-label="熱量・スポーツ＆挑戦（ダークチャコール×ビビッドレッド）">
+                  <div class="h-swatches"><span style="background:#111317"></span><span style="background:#E63946"></span><span style="background:#FFB703"></span></div>
+                  <strong>熱量・スポーツ＆挑戦</strong>
+                  <small>勢い・情熱・ジム・チーム</small>
+                </label>
+                <label class="h-theme-card">
+                  <input type="radio" name="webTheme" value="minimal-modern" data-label="ミニマル・モダン洗練（モノトーン×アクセント1色）">
+                  <div class="h-swatches"><span style="background:#FAFAFA;border:1px solid #d4d4d8"></span><span style="background:#18181B"></span><span style="background:#10B981"></span></div>
+                  <strong>ミニマル・モダン洗練</strong>
+                  <small>おしゃれ・IT・クリエイター</small>
+                </label>
+                <label class="h-theme-card">
+                  <input type="radio" name="webTheme" value="auto-propose" data-label="おまかせ（業種・ターゲットに最適な配色を提案）">
+                  <div class="h-swatches"><span style="background:linear-gradient(135deg,#0F5257,#E0A96D)"></span><span style="background:#1E293B"></span><span style="background:#E2E8F0"></span></div>
+                  <strong>プロにおまかせ</strong>
+                  <small>業種に最適な配色を提案</small>
+                </label>
+              </div>
+            </div>
+
+            <div class="h-grid-2">
+              <div class="h-field-group">
+                <label class="h-label" for="hBrandColor">希望カラー・ロゴデータの有無</label>
+                <input type="text" id="hBrandColor" class="h-input" placeholder="例: チームカラーの緑を使いたい / ロゴPNGあり">
+              </div>
+              <div class="h-field-group">
+                <label class="h-label" for="hRefUrls">「いいな」と思う参考サイトURL（1〜3個・同業以外もOK）</label>
+                <input type="text" id="hRefUrls" class="h-input" placeholder="例: https://...（洗練された雰囲気・見やすさが好み）">
+              </div>
+            </div>
+
+            <!-- 裏側（バックエンド）＆ 運用機能：無償/有償の線引き付き -->
+            <div class="h-field-group">
+              <label class="h-label">必要な機能・裏側の仕組み（複数選択OK）</label>
+              <div class="h-feature-list">
+                <label class="h-feature-item is-included">
+                  <input type="checkbox" name="webFeatures" value="スマホ完全対応・基本SEO・高速表示（標準込み）" data-scope="free" data-hours="0" checked disabled>
+                  <div class="h-feature-meta">
+                    <strong>スマホ完全対応・基本SEO・SSL暗号化・高速公開</strong>
+                    <small>どのプランでも最初から入っている基本品質です</small>
+                  </div>
+                  <span class="h-scope-badge badge-free">標準込み</span>
+                </label>
+
+                <label class="h-feature-item">
+                  <input type="checkbox" name="webFeatures" value="独自ドメイン取得・接続サポート" data-scope="standard" data-hours="2" checked>
+                  <div class="h-feature-meta">
+                    <strong>独自ドメイン接続（例: ○○.com）</strong>
+                    <small>URLを自社専用に。ドメイン実費（年約1,500円〜）のみで運用可能</small>
+                  </div>
+                  <span class="h-scope-badge badge-std">人気</span>
+                </label>
+
+                <label class="h-feature-item">
+                  <input type="checkbox" name="webFeatures" value="お問い合わせメール自動通知（AWS SES＋スパム対策）" data-scope="standard" data-hours="4" checked>
+                  <div class="h-feature-meta">
+                    <strong>高到達メール通知フォーム（AWS SES ＋ スパム防御）</strong>
+                    <small>問い合わせ確認画面付き・スパム遮断・直接返信対応</small>
+                  </div>
+                  <span class="h-scope-badge badge-std">人気</span>
+                </label>
+
+                <label class="h-feature-item">
+                  <input type="checkbox" name="webFeatures" value="アクセス解析導入（GA4・Search Console・Clarity）" data-scope="standard" data-hours="2">
+                  <div class="h-feature-meta">
+                    <strong>アクセス解析セット（GA4・検索順位・ヒートマップ）</strong>
+                    <small>訪問者数や見られている場所をデータで可視化</small>
+                  </div>
+                  <span class="h-scope-badge badge-std">標準〜</span>
+                </label>
+
+                <label class="h-feature-item">
+                  <input type="checkbox" name="webFeatures" value="顧客データベース自動保存＆CSV管理（Firestore CRM）" data-scope="pro" data-hours="8">
+                  <div class="h-feature-meta">
+                    <strong>顧客データベース自動保存 ＆ 一覧・CSV出力（Firestore）</strong>
+                    <small>問い合わせ履歴の自動蓄積・未対応管理・Excel出力まで完結</small>
+                  </div>
+                  <span class="h-scope-badge badge-pro">有償オプション</span>
+                </label>
+
+                <label class="h-feature-item">
+                  <input type="checkbox" name="webFeatures" value="自社更新用の管理画面（スマホから写真・お知らせ更新）" data-scope="pro" data-hours="10">
+                  <div class="h-feature-meta">
+                    <strong>スマホ・PCから自分で更新できる管理画面（AI文章作成付き）</strong>
+                    <small>専門知識不要で写真差し替え・NEWS投稿・1タップ本番公開</small>
+                  </div>
+                  <span class="h-scope-badge badge-pro">有償オプション</span>
+                </label>
+
+                <label class="h-feature-item">
+                  <input type="checkbox" name="webFeatures" value="デジタル名刺QRコード ＆ SNSシェア最適化" data-scope="standard" data-hours="2">
+                  <div class="h-feature-meta">
+                    <strong>デジタル名刺QRコード ＆ SNSシェア最適化</strong>
+                    <small>対面営業やオフライン交流ですぐサイトを共有できるQR機能</small>
+                  </div>
+                  <span class="h-scope-badge badge-std">おすすめ</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="h-grid-2">
+              <div class="h-field-group">
+                <label class="h-label" for="hPhotoPrep">写真素材のご用意</label>
+                <select id="hPhotoPrep" class="h-select">
+                  <option value="お客様側で支給予定">お客様側でご用意・支給予定</option>
+                  <option value="一部あり＋不足分はフリー素材/AIで補完希望">一部あり＋不足分はフリー素材・AIで補完</option>
+                  <option value="素材なし（フリー素材・AI生成でおまかせ）">素材なし（フリー素材・AIでおまかせ）</option>
+                  <option value="現地撮影もあわせて相談したい">現地撮影もあわせて相談したい（別途お見積）</option>
+                </select>
+              </div>
+              <div class="h-field-group">
+                <label class="h-label" for="hCopyPrep">文章（コピー）のご用意</label>
+                <select id="hCopyPrep" class="h-select">
+                  <option value="ヒアリングをもとに制作側で作成・提案してほしい">ヒアリングをもとに制作側で作成してほしい</option>
+                  <option value="簡単なメモを渡し、プロ向けに整えてほしい">メモを渡してプロ向けに整えてほしい</option>
+                  <option value="お客様側で完成原稿を支給予定">お客様側で原稿を支給予定</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               BLOCK 4: 🎬 動画・記念ムービー 専用ヒアリング
+               ========================================================= -->
+          <section class="h-section is-hidden" id="sec-video">
+            <div class="h-section-head">
+              <span class="h-step-num">04</span>
+              <div>
+                <h3 class="h-section-title">🎬 動画・卒団記念ムービー制作 詳細ヒアリング</h3>
+                <p class="h-section-sub">流す場所・画面の向き・尺・著作権ルールを最初に揃えることで、手戻りなく仕上げます。</p>
+              </div>
+            </div>
+
+            <div class="h-grid-2">
+              <div class="h-field-group">
+                <label class="h-label" for="hVideoType">動画の種類</label>
+                <select id="hVideoType" class="h-select">
+                  <option value="企業・店舗プロモーション動画（PR）" data-hours="16">企業・店舗プロモーション動画（PR）</option>
+                  <option value="スポーツチームPV・メンバー募集動画" data-hours="16">スポーツチームPV・メンバー募集動画</option>
+                  <option value="卒団・卒業記念ムービー" data-hours="20">卒団・卒業記念ムービー</option>
+                  <option value="SNS縦型ショート動画（リール / TikTok / Shorts）" data-hours="8">SNS縦型ショート動画（リール / TikTok）</option>
+                  <option value="試合ハイライト・イベントダイジェスト" data-hours="12">試合ハイライト・イベントダイジェスト</option>
+                </select>
+              </div>
+              <div class="h-field-group">
+                <label class="h-label" for="hVideoAspect">画面の向き・使う場所</label>
+                <select id="hVideoAspect" class="h-select">
+                  <option value="横長 16:9（YouTube・HP・会場スクリーン上映）" data-hours="0">横長 16:9（YouTube・HP・会場上映）</option>
+                  <option value="縦長 9:16（Instagramリール・TikTok・Shorts）" data-hours="0">縦長 9:16（Instagramリール・TikTok）</option>
+                  <option value="横長＋縦長の両方を作成" data-hours="6">横長＋縦長の両方を作成（＋編集工数）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="h-grid-2">
+              <div class="h-field-group">
+                <label class="h-label" for="hVideoDuration">ご希望の長さ（尺）</label>
+                <select id="hVideoDuration" class="h-select">
+                  <option value="30秒〜1分（SNS・テンポ重視）">30秒〜1分（SNS・テンポ重視）</option>
+                  <option value="1〜3分（PR・チームPV標準）" selected>1〜3分（PR・チームPV標準）</option>
+                  <option value="3〜5分（卒団ムービー・ストーリー重視）">3〜5分（卒団ムービー・ストーリー重視）</option>
+                  <option value="5分以上（長編・要相談）">5分以上（長編・要相談）</option>
+                </select>
+              </div>
+              <div class="h-field-group">
+                <label class="h-label" for="hVideoTone">動画の雰囲気・テイスト</label>
+                <select id="hVideoTone" class="h-select">
+                  <option value="感動・エモーショナル（涙・感謝・絆）">感動・エモーショナル</option>
+                  <option value="疾走感・カッコいい（ビート合わせ・熱量）">疾走感・カッコいい</option>
+                  <option value="高級感・シネマティック（洗練・ブランド）">高級感・シネマティック</option>
+                  <option value="明るく親しみやすい（ポップ・紹介向け）">明るく親しみやすい</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="h-grid-2">
+              <div class="h-field-group">
+                <label class="h-label" for="hVideoShoot">撮影・素材の有無</label>
+                <select id="hVideoShoot" class="h-select">
+                  <option value="支給素材（スマホ・ビデオ・写真）のみで編集" data-hours="0">支給素材のみで編集（Googleドライブ等）</option>
+                  <option value="現地撮影も依頼したい（別途交通費・撮影費）" data-hours="10">現地撮影も依頼したい（別途ご相談）</option>
+                </select>
+              </div>
+              <div class="h-field-group">
+                <label class="h-label" for="hVideoBgm">公開先 ＆ BGM著作権</label>
+                <select id="hVideoBgm" class="h-select">
+                  <option value="YouTube・Instagram等ネット公開（著作権フリー音源使用）">ネット公開あり（著作権フリー音源で制作）</option>
+                  <option value="会場上映・身内配布のみ（ネット非公開）">会場上映・身内配布のみ（ネット非公開）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="h-field-group">
+              <label class="h-label" for="hVideoMust">必ず入れたい内容（名前・背番号・メッセージ・ロゴ・希望曲など）</label>
+              <textarea id="hVideoMust" rows="3" class="h-textarea" placeholder="例: 卒団生12名の名前と背番号、保護者からの一言メッセージ、最後にチームロゴを表示したい"></textarea>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               BLOCK 5: 納期・ご予算・決裁体制・着工前3つの約束
+               ========================================================= -->
+          <section class="h-section" id="sec-terms">
+            <div class="h-section-head">
+              <span class="h-step-num">05</span>
+              <div>
+                <h3 class="h-section-title">スケジュール・ご予算・確認体制</h3>
+                <p class="h-section-sub">ご予算と日程に合わせて、一番コスパの高い進め方をご提案します。</p>
+              </div>
+            </div>
+
+            <div class="h-grid-3">
+              <div class="h-field-group">
+                <label class="h-label" for="hBudget">ご予算の目安</label>
+                <select id="hBudget" class="h-select">
+                  <option value="提案を見て相談したい">提案を見て相談したい</option>
+                  <option value="〜10万円（ライト・ミニマム）">〜10万円（ライト・LP等）</option>
+                  <option value="10〜25万円（スタンダード）">10〜25万円（スタンダード）</option>
+                  <option value="25〜45万円（フルカスタム・管理画面/DB付）">25〜45万円（フルカスタム）</option>
+                  <option value="45万円〜（大規模・Web＋動画等）">45万円〜（大規模・セット等）</option>
+                </select>
+              </div>
+              <div class="h-field-group">
+                <label class="h-label" for="hTimeline">ご希望の納期・公開時期</label>
+                <select id="hTimeline" class="h-select">
+                  <option value="通常進行（約1〜1.5ヶ月）">通常進行（約1〜1.5ヶ月）</option>
+                  <option value="お急ぎ（2〜3週間以内・要相談）">お急ぎ（2〜3週間以内）</option>
+                  <option value="じっくり（2ヶ月以上）">じっくり（2ヶ月以上）</option>
+                  <option value="未定・相談して決めたい">未定・相談して決めたい</option>
+                </select>
+              </div>
+              <div class="h-field-group">
+                <label class="h-label" for="hApprover">最終確認・決裁体制</label>
+                <select id="hApprover" class="h-select">
+                  <option value="ご担当者様ご本人のみ">ご担当者様ご本人のみ</option>
+                  <option value="代表者様・上長様の最終確認あり">代表・上長様の確認あり</option>
+                  <option value="チーム・保護者など複数名で確認">複数名（チーム等）で確認</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="h-grid-2">
+              <div class="h-field-group">
+                <label class="h-label" for="hFixedDate">絶対に動かせない日付（オープン日・卒団式など・任意）</label>
+                <input type="text" id="hFixedDate" class="h-input" placeholder="例: 2027年3月20日 卒団式 / 特になし">
+              </div>
+              <div class="h-field-group">
+                <label class="h-label" for="hFreeNotes">その他ご要望・気になること</label>
+                <input type="text" id="hFreeNotes" class="h-input" placeholder="例: まずはデモ画面を見てから進めたい、など">
+              </div>
+            </div>
+
+            <!-- トラブル防止3原則 -->
+            <div class="h-promises-card">
+              <div class="h-promises-title">🛡️ 安心して進めるための事前確認（標準ルール）</div>
+              <div class="h-promises-checks">
+                <label class="h-promise-check">
+                  <input type="checkbox" name="promises" value="微調整は2回まで無償対応（大幅変更・追加ページは別途相談）" checked>
+                  <span><strong>修正範囲：</strong>デザイン・文言の微調整は2回まで無償（大幅な方向転換・追加ページは別途ご相談）</span>
+                </label>
+                <label class="h-promise-check">
+                  <input type="checkbox" name="promises" value="素材提出の期日に応じて納期調整" checked>
+                  <span><strong>素材提出：</strong>写真・原稿のご提出時期に合わせて公開スケジュールを調整します</span>
+                </label>
+                <label class="h-promise-check">
+                  <input type="checkbox" name="promises" value="お支払い条件（着手時・納品時）の事前合意" checked>
+                  <span><strong>お支払い：</strong>お見積もり合意後に制作開始（着手金／納品時のお振込み条件を事前明示）</span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               BLOCK 6 (Staff Only): 大智さん専用 非公開営業メモ
+               ========================================================= -->
+          <section class="h-section h-section-private staff-only" id="sec-staff-memo">
+            <div class="h-section-head">
+              <span class="h-step-num h-step-private">🔒</span>
+              <div>
+                <h3 class="h-section-title">大智さん専用・非公開商談メモ（AI提案理由の精度アップ用）</h3>
+                <p class="h-section-sub">お客様画面では一切表示されません。温度感・競合・刺さった言葉・価格調整メモを残せます。</p>
+              </div>
+            </div>
+            <div class="h-field-group">
+              <textarea id="hStaffPrivateMemo" rows="3" class="h-textarea"
+                placeholder="例: 社長は『スマホの見やすさ』と『問い合わせ漏れ防止』に強く共感。予算は20万円前後なら即決できそう。まずは明日デモLPを見せて提案する！"></textarea>
+            </div>
+          </section>
+
+          <!-- Validation Error Box -->
+          <div id="hearingErrorBox" class="h-error-box" style="display: none;"></div>
+
+          <!-- Bottom Submit / Action Bar -->
+          <div class="h-bottom-actions">
+            <!-- Staff Mode Actions -->
+            <div class="h-action-cluster staff-only">
+              <button type="button" class="h-btn h-btn-gold h-btn-lg" id="btnCopyAiBriefBottom">
+                <span>🤖 Antigravity自動HP生成用にコピー</span>
+              </button>
+              <button type="button" class="h-btn h-btn-outline h-btn-lg" id="btnDownloadJson">
+                <span>💾 JSON仕様書を保存</span>
+              </button>
+              <button type="button" class="h-btn h-btn-outline h-btn-lg" id="btnSaveToCloudDb">
+                <span>☁️ 商談記録をDB＆メールへ控え保存</span>
+              </button>
+              <button type="button" class="h-btn h-btn-outline" id="btnPrintHearing">
+                <span>🖨️ 印刷 / PDF</span>
+              </button>
+            </div>
+
+            <!-- Client Mode Submit Button -->
+            <div class="h-action-cluster client-only">
+              <button type="submit" class="h-btn h-btn-gold h-btn-lg h-btn-full" id="btnClientSubmit">
+                <span>✉️ この内容でヒアリングシートを送信する</span>
+              </button>
+              <p class="h-client-submit-note">
+                ※ 送信後、内容を確認のうえ24時間以内に島原大智よりご連絡いたします。まだ未定の項目があってもそのまま送信して大丈夫です！
+              </p>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- ===============================================================
+           RIGHT COLUMN (Staff Only): Live Deal Cockpit
+           =============================================================== -->
+      <aside class="hearing-cockpit-col staff-only" id="staffCockpit">
+        <div class="cockpit-card">
+          <div class="cockpit-header">
+            <span class="cockpit-badge">🔒 STAFF COCKPIT</span>
+            <h3 class="cockpit-title">商談リアルタイム試算＆線引き</h3>
+            <p class="cockpit-sub">選んだ項目から作業量・推奨価格帯・無償／有償ラインを自動判定します</p>
+          </div>
+
+          <div class="cockpit-metrics">
+            <div class="cockpit-metric">
+              <span>推奨プラン帯</span>
+              <strong id="cockpitPlanName">ライト（LP）</strong>
+            </div>
+            <div class="cockpit-metric">
+              <span>想定作業量 / 期間</span>
+              <strong id="cockpitEffort">約 18〜24時間 / 2〜3週間</strong>
+            </div>
+            <div class="cockpit-metric cockpit-metric-gold">
+              <span>相場・参考価格帯（目安）</span>
+              <strong id="cockpitPriceRange">¥80,000 〜 ¥150,000</strong>
+              <small id="cockpitPriceHint">※実績づくり初期価格〜通常価格の目安</small>
+            </div>
+          </div>
+
+          <div class="cockpit-scope-box">
+            <h4>🟢 無償・基本範囲（含めるもの）</h4>
+            <ul id="cockpitFreeList"></ul>
+          </div>
+
+          <div class="cockpit-scope-box cockpit-scope-paid">
+            <h4>🟡 有償オプション（追加提案・単価UP）</h4>
+            <ul id="cockpitPaidList"></ul>
+          </div>
+
+          <div class="cockpit-tip">
+            <strong>💡 商談トークのヒント</strong>
+            <p id="cockpitSalesTip">まずはヒアリング内容から翌日にデモ画面＋提案理由書を提示すると成約率が跳ね上がります！</p>
+          </div>
+
+          <div class="cockpit-cta-stack">
+            <button type="button" class="h-btn h-btn-gold h-btn-full" id="btnCopyAiBriefSide">
+              <span>🤖 AI自動HP生成プロンプトをコピー</span>
+            </button>
+            <button type="button" class="h-btn h-btn-outline h-btn-full" id="btnCopyClientUrlSide">
+              <span>📩 お客様入力URL（?mode=client）をコピー</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Completion Modal (Client & Cloud Save) -->
+  <div class="h-modal" id="hearingCompleteModal" aria-hidden="true">
+    <div class="h-modal-backdrop" id="hearingModalBackdrop"></div>
+    <div class="h-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="hearingModalTitle">
+      <button type="button" class="h-modal-close" id="hearingModalClose" aria-label="閉じる">✕</button>
+      <div class="h-modal-icon">✅</div>
+      <h3 class="h-modal-title" id="hearingModalTitle">ヒアリングシートを送信しました！</h3>
+      <p class="h-modal-desc" id="hearingModalDesc">
+        ご回答ありがとうございます。島原大智宛にメール通知およびデータベースへの保存が完了しました。24時間以内に構成案・お見積もりのご連絡を差し上げます。
+      </p>
+      <div class="h-modal-actions">
+        <button type="button" class="h-btn h-btn-gold" id="hearingModalOk">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/hearing.js"></script>
+</body>
+
+</html>

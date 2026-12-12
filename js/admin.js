@@ -3419,6 +3419,7 @@
           <div class="inq-memo-row">
             <input type="text" class="form-input inq-memo-input" value="${escapeHtml(inq.memo || '')}" placeholder="📝 対応メモ（例：見積り送付済み・来週MTG予定）">
             <button type="button" class="admin-btn-outline inq-btn-save-memo">💾 メモ保存</button>
+            <button type="button" class="admin-btn-outline inq-btn-copy-ai" title="Antigravityの自動HP生成用プロンプトとしてコピー">🤖 HP自動生成用にコピー</button>
             ${inq.email ? `<a href="${mailHref}" class="admin-btn-outline inq-btn-reply">✉️ 返信</a>` : ''}
             <button type="button" class="btn-action-delete inq-btn-delete" title="このデータを削除">🗑 削除</button>
           </div>
@@ -3451,6 +3452,32 @@
             e.preventDefault();
             handleSaveMemo();
           }
+        });
+      }
+
+      // Copy for Antigravity Auto-HP Generator
+      const copyAiBtn = card.querySelector('.inq-btn-copy-ai');
+      if (copyAiBtn) {
+        copyAiBtn.addEventListener('click', async () => {
+          const brief = [
+            '以下のクライアントお問い合わせ・ヒアリング内容をもとに、',
+            '1. 似た業種パターンの整理',
+            '2. 「なぜこの構成・配色・機能にしたか」の提案理由書',
+            '3. そのままブラウザで見せられる試作HP（デモサイト）',
+            'を作成してください。',
+            '',
+            '========================================',
+            `■ 受信日時: ${formatInquiryDate(inq)}`,
+            `■ ご相談種別: ${inq.category || 'お問い合わせ'}`,
+            `■ お名前 / 貴社・チーム名: ${inq.name || ''} 様 / ${inq.org || '個人（未記入）'}`,
+            `■ ご希望要件・仕様書:\n${inq.itemsText || '未記入'}`,
+            `■ ご相談詳細:\n${inq.message || '未記入'}`,
+            inq.memo ? `■ 大智さん対応メモ:\n${inq.memo}` : ''
+          ]
+            .filter(Boolean)
+            .join('\n');
+          await copyTextToClipboard(brief);
+          showToast('🤖 Antigravity自動HP生成用にコピーしました！チャットに貼り付けてください✨', 'success');
         });
       }
 
@@ -3619,8 +3646,17 @@
   function initInquiriesAdminEvents() {
     const btnRefresh = document.getElementById('btn-refresh-inquiries');
     const btnCsv = document.getElementById('btn-export-inquiries-csv');
+    const btnCopyClientHearing = document.getElementById('btn-copy-client-hearing-url');
     const searchInput = document.getElementById('inquiries-search-input');
     const statusTabs = document.getElementById('inquiries-status-tabs');
+
+    if (btnCopyClientHearing) {
+      btnCopyClientHearing.addEventListener('click', async () => {
+        const url = 'https://daichi-portfolio-lmgl.vercel.app/hearing.html?mode=client';
+        await copyTextToClipboard(url);
+        showToast('📩 お客様入力用ヒアリングURLをコピーしました！そのままLINEやDMに貼れます✨', 'success');
+      });
+    }
 
     if (btnRefresh) {
       btnRefresh.addEventListener('click', () => loadInquiriesFromCloud(false));

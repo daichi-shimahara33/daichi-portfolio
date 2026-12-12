@@ -1,0 +1,773 @@
+/**
+ * DAICHI SHIMAHARA #33 - 2-WAY INTERACTIVE HEARING SHEET LOGIC
+ * - Staff Mode: Live deal cockpit (hours, plan tier, price band, free vs paid scope),
+ *   Zoom screen-share privacy toggle, localStorage auto-draft, 1-click AI Brief copy & JSON export.
+ * - Client Mode (?mode=client): Friendly client input form -> AWS SES + Cloud Firestore (/api/contact).
+ */
+
+(function () {
+  'use strict';
+
+  const DRAFT_STORAGE_KEY = 'ds_hearing_staff_draft_v1';
+  const CONTACT_API_URL = '/api/contact';
+  const PRODUCTION_BASE_URL = 'https://daichi-portfolio-lmgl.vercel.app';
+  const formLoadedAt = Date.now();
+
+  const params = new URLSearchParams(window.location.search);
+  const isClientMode = params.get('mode') === 'client';
+
+  // DOM References
+  const bodyEl = document.body;
+  const formEl = document.getElementById('hearingForm');
+  const layoutEl = document.getElementById('hearingLayout');
+  const toastEl = document.getElementById('hearingToast');
+  const errorBoxEl = document.getElementById('hearingErrorBox');
+  const secWebEl = document.getElementById('sec-web');
+  const secVideoEl = document.getElementById('sec-video');
+
+  // Mode header DOM
+  const modeBadgeEl = document.getElementById('hearingModeBadge');
+  const heroEyebrowEl = document.getElementById('heroEyebrow');
+  const heroTitleEl = document.getElementById('heroTitle');
+  const heroDescEl = document.getElementById('heroDesc');
+
+  // Cockpit DOM
+  const cockpitPlanEl = document.getElementById('cockpitPlanName');
+  const cockpitEffortEl = document.getElementById('cockpitEffort');
+  const cockpitPriceEl = document.getElementById('cockpitPriceRange');
+  const cockpitPriceHintEl = document.getElementById('cockpitPriceHint');
+  const cockpitFreeListEl = document.getElementById('cockpitFreeList');
+  const cockpitPaidListEl = document.getElementById('cockpitPaidList');
+  const cockpitSalesTipEl = document.getElementById('cockpitSalesTip');
+
+  // Modal DOM
+  const completeModalEl = document.getElementById('hearingCompleteModal');
+  const modalTitleEl = document.getElementById('hearingModalTitle');
+  const modalDescEl = document.getElementById('hearingModalDesc');
+
+  function showToast(message, isError = false) {
+    if (!toastEl) return;
+    toastEl.textContent = message;
+    toastEl.className = `hearing-toast is-show${isError ? ' is-error' : ''}`;
+    clearTimeout(toastEl._timer);
+    toastEl._timer = setTimeout(() => {
+      toastEl.classList.remove('is-show');
+    }, 3200);
+  }
+
+  async function copyToClipboard(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function applyModeUI() {
+    if (isClientMode) {
+      bodyEl.setAttribute('data-hearing-mode', 'client');
+      document.title = '制作ヒアリングシート // 島原大智 #33';
+      if (modeBadgeEl) modeBadgeEl.textContent = '📋 お客様ヒアリングフォーム';
+      if (heroEyebrowEl) heroEyebrowEl.textContent = 'DAICHI SHIMAHARA #33 // CLIENT HEARING FORM';
+      if (heroTitleEl) heroTitleEl.textContent = '制作ヒアリングシート（ご要望入力フォーム）';
+      if (heroDescEl) {
+        heroDescEl.innerHTML =
+          'わかる範囲でチェック＆ご入力いただくだけで大丈夫です！（<strong>「未定・おまかせ」のままでも送信OK</strong>です✨）いただいた内容をもとに、最適な構成案とお見積もりをご提案いたします。';
+      }
+    } else {
+      bodyEl.setAttribute('data-hearing-mode', 'staff');
+    }
+  }
+
+  function getCheckedValues(name) {
+    return Array.from(formEl.querySelectorAll(`input[name="${name}"]:checked`)).map((el) => el.value);
+  }
+
+  function getCheckedRadio(name) {
+    return formEl.querySelector(`input[name="${name}"]:checked`);
+  }
+
+  function getVal(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  }
+
+  function syncCardSelectionStyles() {
+    formEl.querySelectorAll('.h-choice-card, .h-theme-card').forEach((card) => {
+      const input = card.querySelector('input[type="radio"]');
+      if (input) {
+        card.classList.toggle('is-selected', input.checked);
+      }
+    });
+  }
+
+  function syncProjectTypeSections() {
+    const typeRadio = getCheckedRadio('projectType');
+    const type = typeRadio ? typeRadio.value : 'web';
+    if (secWebEl) {
+      secWebEl.classList.toggle('is-hidden', type === 'video');
+    }
+    if (secVideoEl) {
+      secVideoEl.classList.toggle('is-hidden', type === 'web');
+    }
+  }
+
+  /**
+   * Collects all structured hearing data into a clean object ready for AI auto-generation & CRM
+   */
+  function collectHearingData() {
+    const projectTypeRadio = getCheckedRadio('projectType');
+    const projectType = projectTypeRadio ? projectTypeRadio.value : 'web';
+    const projectTypeLabels = {
+      web: 'Webサイト・LP制作',
+      video: '動画・記念ムービー制作',
+      both: 'Webサイト ＋ 動画制作セット'
+    };
+
+    const webTypeRadio = getCheckedRadio('webType');
+    const webThemeRadio = getCheckedRadio('webTheme');
+
+    const selectedFeatures = Array.from(
+      formEl.querySelectorAll('input[name="webFeatures"]:checked')
+    ).map((el) => ({
+      name: el.value,
+      scope: el.getAttribute('data-scope') || 'standard',
+      hours: Number(el.getAttribute('data-hours') || 0)
+    }));
+
+    const strengths = [getVal('hStrength1'), getVal('hStrength2'), getVal('hStrength3')].filter(Boolean);
+
+    const data = {
+      schemaVersion: '1.0',
+      createdAtJst: new Date().toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' }),
+      mode: isClientMode ? 'client' : 'staff',
+      projectType,
+      projectTypeLabel: projectTypeLabels[projectType] || projectType,
+      client: {
+        org: getVal('hClientOrg') || '個人（未記入）',
+        name: getVal('hClientName'),
+        email: getVal('hClientEmail'),
+        sns: getVal('hClientSns') || '未記入',
+        industry: getVal('hIndustry'),
+        currentUrl: getVal('hCurrentUrl') || 'なし'
+      },
+      core: {
+        goals: getCheckedValues('goals'),
+        pains: getCheckedValues('pains'),
+        target: getVal('hTarget') || '未定（要提案）',
+        primaryCta: getVal('hPrimaryCta'),
+        strengths
+      },
+      web: projectType === 'video' ? null : {
+        siteType: webTypeRadio ? webTypeRadio.value : 'lp',
+        siteTypeLabel: webTypeRadio ? (webTypeRadio.getAttribute('data-label') || webTypeRadio.value) : '',
+        baseHours: webTypeRadio ? Number(webTypeRadio.getAttribute('data-hours') || 14) : 14,
+        sections: getCheckedValues('webSections'),
+        theme: webThemeRadio ? webThemeRadio.value : 'luxury-navy',
+        themeLabel: webThemeRadio ? (webThemeRadio.getAttribute('data-label') || webThemeRadio.value) : '',
+        brandColorAndLogo: getVal('hBrandColor') || '未指定',
+        referenceUrls: getVal('hRefUrls') || 'なし（プロ提案希望）',
+        features: selectedFeatures,
+        photoPrep: getVal('hPhotoPrep'),
+        copyPrep: getVal('hCopyPrep')
+      },
+      video: projectType === 'web' ? null : {
+        videoType: getVal('hVideoType'),
+        aspect: getVal('hVideoAspect'),
+        duration: getVal('hVideoDuration'),
+        tone: getVal('hVideoTone'),
+        shoot: getVal('hVideoShoot'),
+        bgm: getVal('hVideoBgm'),
+        mustInclude: getVal('hVideoMust') || '特になし（要相談）'
+      },
+      terms: {
+        budget: getVal('hBudget'),
+        timeline: getVal('hTimeline'),
+        approver: getVal('hApprover'),
+        fixedDate: getVal('hFixedDate') || '特になし',
+        freeNotes: getVal('hFreeNotes') || '特になし',
+        promises: getCheckedValues('promises')
+      },
+      staffPrivateMemo: isClientMode ? '' : getVal('hStaffPrivateMemo')
+    };
+
+    data.estimate = computeStaffEstimate(data);
+    return data;
+  }
+
+  /**
+   * Computes live deal effort, tier, reference price band, and free vs paid boundary
+   */
+  function computeStaffEstimate(data) {
+    let totalHours = 0;
+    const freeItems = [];
+    const paidItems = [];
+
+    if (data.web) {
+      totalHours += data.web.baseHours || 14;
+      const extraSections = Math.max(0, data.web.sections.length - 6);
+      totalHours += extraSections * 2;
+
+      freeItems.push('スマホ完全対応・基本SEO・SSL暗号化・高速公開（Vercel）');
+      freeItems.push('デザイン・文言の微調整（2回まで無償）');
+
+      data.web.features.forEach((f) => {
+        totalHours += f.hours;
+        if (f.scope === 'pro') {
+          paidItems.push(`${f.name}`);
+        } else if (f.scope === 'standard') {
+          paidItems.push(`${f.name}（※スタンダード以上またはオプション）`);
+        }
+      });
+
+      if (data.web.photoPrep.includes('現地撮影')) {
+        totalHours += 8;
+        paidItems.push('現地写真撮影（交通費・撮影費別途）');
+      }
+      if (data.web.copyPrep.includes('制作側で作成')) {
+        totalHours += 4;
+      }
+    }
+
+    if (data.video) {
+      const vtSel = document.getElementById('hVideoType');
+      const vaSel = document.getElementById('hVideoAspect');
+      const vsSel = document.getElementById('hVideoShoot');
+      const vtHours = vtSel && vtSel.selectedOptions[0] ? Number(vtSel.selectedOptions[0].getAttribute('data-hours') || 14) : 14;
+      const vaHours = vaSel && vaSel.selectedOptions[0] ? Number(vaSel.selectedOptions[0].getAttribute('data-hours') || 0) : 0;
+      const vsHours = vsSel && vsSel.selectedOptions[0] ? Number(vsSel.selectedOptions[0].getAttribute('data-hours') || 0) : 0;
+      totalHours += vtHours + vaHours + vsHours;
+
+      if (!data.web) {
+        freeItems.push('構成提案・著作権フリーBGM選定・微調整2回まで');
+      }
+      if (vaHours > 0) paidItems.push('横長＋縦長の2フォーマット書き出し');
+      if (vsHours > 0) paidItems.push('現地動画撮影（撮影費・交通費別途）');
+    }
+
+    if (data.terms.timeline.includes('お急ぎ')) {
+      paidItems.push('特急スケジュール対応（＋20〜30%目安）');
+    }
+
+    const hasProFeature = Boolean(data.web && data.web.features.some((f) => f.scope === 'pro'));
+    let planName = 'ライト（LP / ミニマム）';
+    let priceMin = 8;
+    let priceMax = 15;
+    let weeksText = '2〜3週間';
+
+    if (data.projectType === 'both') {
+      planName = hasProFeature ? 'フルカスタム（Web＋CRM/管理＋動画）' : 'Web＋動画 トータル制作セット';
+      priceMin = hasProFeature ? 35 : 22;
+      priceMax = hasProFeature ? 60 : 40;
+      weeksText = '1.5〜2ヶ月';
+    } else if (data.projectType === 'video') {
+      planName = totalHours >= 24 ? '本格PV・撮影付きムービー' : 'スタンダード動画・記念ムービー';
+      priceMin = totalHours >= 24 ? 10 : 5;
+      priceMax = totalHours >= 24 ? 25 : 15;
+      weeksText = totalHours >= 24 ? '3〜4週間' : '2〜3週間';
+    } else if (hasProFeature || totalHours >= 36) {
+      planName = 'フルカスタム（管理画面・DB/CRM付き）';
+      priceMin = 28;
+      priceMax = 50;
+      weeksText = '1〜1.5ヶ月';
+    } else if (data.web && (data.web.siteType !== 'lp' || totalHours >= 22)) {
+      planName = 'スタンダード（複数ページ・SES/解析）';
+      priceMin = 15;
+      priceMax = 30;
+      weeksText = '3〜5週間';
+    }
+
+    if (paidItems.length === 0) {
+      paidItems.push('追加ページ作成・大幅な構成変更・3回目以降の修正');
+    }
+
+    let salesTip = 'ヒアリング後24時間以内に「デモ画面＋提案理由書」を見せると成約率が跳ね上がります！';
+    if (hasProFeature) {
+      salesTip = '「制作会社だと保守費が月2〜3万円かかるDB・更新機能を、Vercel＋Firebase無料枠で維持費ほぼ¥0で組めます」と伝えると強い武器になります！';
+    } else if (data.projectType === 'video') {
+      salesTip = 'ネット公開予定なら「市販曲は著作権で消音されるため、雰囲気に合うフリー音源で安全に仕上げます」と先に伝えるとプロ信頼度UP！';
+    } else if (data.terms.approver.includes('代表') || data.terms.approver.includes('複数')) {
+      salesTip = '決裁者が複数いる案件なので、デモ画面と一緒に「なぜこの構成・色にしたかの提案理由書」を渡すと社内稟議が一発で通りやすくなります！';
+    }
+
+    return {
+      planName,
+      estimatedHoursMin: totalHours,
+      estimatedHoursMax: Math.round(totalHours * 1.3),
+      weeksText,
+      priceRangeText: `¥${priceMin}万 〜 ¥${priceMax}万`,
+      freeItems,
+      paidItems,
+      salesTip
+    };
+  }
+
+  function renderCockpit(data) {
+    if (isClientMode) return;
+    const est = data.estimate;
+    if (cockpitPlanEl) cockpitPlanEl.textContent = est.planName;
+    if (cockpitEffortEl) {
+      cockpitEffortEl.textContent = `約 ${est.estimatedHoursMin}〜${est.estimatedHoursMax}時間 / ${est.weeksText}`;
+    }
+    if (cockpitPriceEl) cockpitPriceEl.textContent = est.priceRangeText;
+    if (cockpitPriceHintEl) {
+      cockpitPriceHintEl.textContent = '※実績づくり初期価格〜通常価格・インフレ調整の基準目安';
+    }
+    if (cockpitFreeListEl) {
+      cockpitFreeListEl.innerHTML = est.freeItems.map((i) => `<li>${escapeHtml(i)}</li>`).join('');
+    }
+    if (cockpitPaidListEl) {
+      cockpitPaidListEl.innerHTML = est.paidItems.map((i) => `<li>${escapeHtml(i)}</li>`).join('');
+    }
+    if (cockpitSalesTipEl) cockpitSalesTipEl.textContent = est.salesTip;
+  }
+
+  /**
+   * Builds a clean, Antigravity-ready Markdown + JSON prompt for automatic HP generation (Step ②)
+   */
+  function buildAiBriefMarkdown(data) {
+    const lines = [
+      '以下のクライアントヒアリングシートをもとに、以下3点をまとめて作成してください：',
+      '1. 業種・目的に合った「似た案件パターンの整理」',
+      '2. 「なぜこの構成・配色・機能・導線にしたか」のクライアント向け提案理由書（営業トーク付き）',
+      '3. そのままブラウザで見せられる高品質な試作HP（デモサイト）',
+      '',
+      '========================================',
+      `# クライアント制作ヒアリング仕様書（${data.projectTypeLabel}）`,
+      `- 作成日時: ${data.createdAtJst}`,
+      `- クライアント: ${data.client.org} / ${data.client.name || '未記入'} 様`,
+      `- 業種カテゴリ: ${data.client.industry}`,
+      `- 現在のHP/SNS: ${data.client.currentUrl}`,
+      '',
+      '## ビジネスの核（設計根拠）',
+      `- ゴール: ${data.core.goals.length ? data.core.goals.join(' / ') : '未選択'}`,
+      `- 現在の課題: ${data.core.pains.length ? data.core.pains.join(' / ') : '未選択'}`,
+      `- ターゲット: ${data.core.target}`,
+      `- 一番取ってほしい行動（主CTA）: ${data.core.primaryCta}`,
+      `- 3つの強み: ${data.core.strengths.length ? data.core.strengths.join(' ｜ ') : 'ヒアリングから言語化提案'}`,
+      ''
+    ];
+
+    if (data.web) {
+      lines.push(
+        '## Webサイト・LP 要件',
+        `- サイト種別: ${data.web.siteTypeLabel}`,
+        `- 必要セクション: ${data.web.sections.join(' / ')}`,
+        `- デザイン方向性: ${data.web.themeLabel}`,
+        `- 希望カラー・ロゴ: ${data.web.brandColorAndLogo}`,
+        `- 参考サイト: ${data.web.referenceUrls}`,
+        `- 必要機能（バックエンド含む）: ${data.web.features.map((f) => f.name).join(' / ')}`,
+        `- 写真素材: ${data.web.photoPrep}`,
+        `- 文章作成: ${data.web.copyPrep}`,
+        ''
+      );
+    }
+
+    if (data.video) {
+      lines.push(
+        '## 動画・記念ムービー 要件',
+        `- 動画種別: ${data.video.videoType}`,
+        `- 画面比率・用途: ${data.video.aspect}`,
+        `- 長さ（尺）: ${data.video.duration}`,
+        `- テイスト: ${data.video.tone}`,
+        `- 撮影・素材: ${data.video.shoot}`,
+        `- 公開先＆BGM: ${data.video.bgm}`,
+        `- 必須要素: ${data.video.mustInclude}`,
+        ''
+      );
+    }
+
+    lines.push(
+      '## スケジュール・ご予算・決裁体制',
+      `- ご予算帯: ${data.terms.budget}`,
+      `- 希望納期: ${data.terms.timeline}（固定日: ${data.terms.fixedDate}）`,
+      `- 最終確認・決裁者: ${data.terms.approver}`,
+      `- その他ご要望: ${data.terms.freeNotes}`
+    );
+
+    if (data.staffPrivateMemo) {
+      lines.push('', '## 大智さん商談メモ（非公開・提案の決め手）', data.staffPrivateMemo);
+    }
+
+    lines.push(
+      '',
+      '## 参考試算（自動算出）',
+      `- 推奨プラン帯: ${data.estimate.planName}（参考レンジ: ${data.estimate.priceRangeText} / 約${data.estimate.estimatedHoursMin}〜${data.estimate.estimatedHoursMax}h）`,
+      '',
+      '```json',
+      JSON.stringify(data, null, 2),
+      '```'
+    );
+
+    return lines.join('\n');
+  }
+
+  /**
+   * Builds compact payload for /api/contact (fits comfortably within 20KB & 3000/5000 char caps)
+   */
+  function buildCloudSubmitPayload(data, isStaffRecord) {
+    const itemsLines = [
+      `【制作ジャンル】${data.projectTypeLabel}`,
+      `【業種】${data.client.industry}`,
+      `【ゴール】${data.core.goals.join(' / ') || '未選択'}`,
+      `【主CTA】${data.core.primaryCta}`,
+      `【ターゲット】${data.core.target}`
+    ];
+
+    if (data.web) {
+      itemsLines.push(
+        `【Web種別】${data.web.siteTypeLabel}`,
+        `【デザイン】${data.web.themeLabel}`,
+        `【構成】${data.web.sections.join('・')}`,
+        `【機能】${data.web.features.map((f) => f.name).join(' / ')}`
+      );
+    }
+
+    if (data.video) {
+      itemsLines.push(
+        `【動画種別】${data.video.videoType}（${data.video.aspect} / ${data.video.duration}）`,
+        `【動画テイスト】${data.video.tone} / ${data.video.shoot}`
+      );
+    }
+
+    itemsLines.push(
+      `【ご予算帯】${data.terms.budget}`,
+      `【納期】${data.terms.timeline}（固定日: ${data.terms.fixedDate}）`,
+      `【決裁者】${data.terms.approver}`
+    );
+
+    const msgLines = [
+      `■ 現在の課題: ${data.core.pains.join(' / ') || '未記入'}`,
+      `■ 3つの強み: ${data.core.strengths.join(' ｜ ') || '未記入'}`,
+      `■ 現在のHP/SNS: ${data.client.currentUrl}`
+    ];
+
+    if (data.web) {
+      msgLines.push(
+        `■ カラー・ロゴ: ${data.web.brandColorAndLogo}`,
+        `■ 参考サイト: ${data.web.referenceUrls}`,
+        `■ 素材/文章: ${data.web.photoPrep} / ${data.web.copyPrep}`
+      );
+    }
+    if (data.video) {
+      msgLines.push(
+        `■ BGM/公開: ${data.video.bgm}`,
+        `■ 動画必須要素: ${data.video.mustInclude}`
+      );
+    }
+    msgLines.push(`■ その他ご要望: ${data.terms.freeNotes}`);
+    if (isStaffRecord && data.staffPrivateMemo) {
+      msgLines.push(`■ 商談メモ（非公開）: ${data.staffPrivateMemo}`);
+      msgLines.push(`■ 試算目安: ${data.estimate.planName}（${data.estimate.priceRangeText}）`);
+    }
+
+    const emailValue = data.client.email || (isStaffRecord ? 'staff-hearing-memo@example.com' : '');
+
+    return {
+      category: `ヒアリングシート // ${data.projectTypeLabel}`,
+      name: data.client.name || (isStaffRecord ? `${data.client.org}（商談メモ）` : ''),
+      org: data.client.org,
+      email: emailValue,
+      sns: data.client.sns,
+      itemsText: itemsLines.join('\n').slice(0, 2900),
+      message: msgLines.join('\n').slice(0, 4800),
+      hpWebsite: getVal('hHpWebsite'),
+      elapsedMs: Date.now() - formLoadedAt
+    };
+  }
+
+  function showError(msg) {
+    if (!errorBoxEl) {
+      showToast(msg, true);
+      return;
+    }
+    errorBoxEl.textContent = msg;
+    errorBoxEl.style.display = 'block';
+    errorBoxEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function clearError() {
+    if (errorBoxEl) {
+      errorBoxEl.textContent = '';
+      errorBoxEl.style.display = 'none';
+    }
+  }
+
+  function openCompleteModal(title, desc) {
+    if (!completeModalEl) return;
+    if (modalTitleEl) modalTitleEl.textContent = title;
+    if (modalDescEl) modalDescEl.textContent = desc;
+    completeModalEl.classList.add('is-open');
+    completeModalEl.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeCompleteModal() {
+    if (!completeModalEl) return;
+    completeModalEl.classList.remove('is-open');
+    completeModalEl.setAttribute('aria-hidden', 'true');
+  }
+
+  async function submitToCloud(isStaffRecord, triggerBtn) {
+    clearError();
+    const data = collectHearingData();
+
+    if (!isStaffRecord) {
+      if (!data.client.name) {
+        showError('⚠️ 「ご担当者様のお名前」を入力してください。');
+        document.getElementById('hClientName')?.focus();
+        return;
+      }
+      if (!data.client.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.client.email)) {
+        showError('⚠️ 有効な「メールアドレス」を入力してください（例: info@example.com）。');
+        document.getElementById('hClientEmail')?.focus();
+        return;
+      }
+    } else if (!data.client.name && data.client.org === '個人（未記入）') {
+      showError('⚠️ データベースに保存するため「貴社名/チーム名」または「ご担当者様のお名前」を入力してください。');
+      document.getElementById('hClientOrg')?.focus();
+      return;
+    }
+
+    const payload = buildCloudSubmitPayload(data, isStaffRecord);
+    const origHtml = triggerBtn ? triggerBtn.innerHTML : '';
+    if (triggerBtn) {
+      triggerBtn.disabled = true;
+      triggerBtn.innerHTML = '<span>⏳ 送信・データベース保存中...</span>';
+    }
+
+    try {
+      const res = await fetch(CONTACT_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const resData = await res.json().catch(() => ({}));
+      if (!res.ok || !resData.ok) {
+        throw new Error((resData && resData.error) || `HTTP ${res.status}`);
+      }
+
+      if (isStaffRecord) {
+        openCompleteModal(
+          '商談ヒアリング記録をDB＆メールへ保存しました！',
+          'Cloud Firestore（管理画面の「📥 お問い合わせ管理」）と Gmail への控え送信が完了しました。続けて「🤖 AI自動HP生成用にコピー」からデモページ作成も進められます！'
+        );
+      } else {
+        openCompleteModal(
+          'ヒアリングシートを送信しました！',
+          'ご回答ありがとうございます。島原大智宛にメール通知およびデータベースへの保存が完了しました。内容を確認のうえ24時間以内にご連絡いたします！'
+        );
+      }
+    } catch (err) {
+      showError(`⚠️ 送信に失敗しました：${err && err.message ? err.message : '通信エラー'}（少し時間をおいて再度お試しください）`);
+    } finally {
+      if (triggerBtn) {
+        triggerBtn.disabled = false;
+        triggerBtn.innerHTML = origHtml;
+      }
+    }
+  }
+
+  /* =========================================================================
+   * LocalStorage Auto-Draft (Staff Mode Only)
+   * ========================================================================= */
+  function saveStaffDraft() {
+    if (isClientMode) return;
+    const state = {
+      inputs: {},
+      radios: {},
+      checkboxes: {}
+    };
+    formEl.querySelectorAll('input[type="text"], input[type="email"], select, textarea').forEach((el) => {
+      if (el.id && el.id !== 'hHpWebsite') state.inputs[el.id] = el.value;
+    });
+    ['projectType', 'webType', 'webTheme'].forEach((name) => {
+      const checked = getCheckedRadio(name);
+      if (checked) state.radios[name] = checked.value;
+    });
+    ['goals', 'pains', 'webSections', 'webFeatures', 'promises'].forEach((name) => {
+      state.checkboxes[name] = getCheckedValues(name);
+    });
+    try {
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  function restoreStaffDraft() {
+    if (isClientMode) return;
+    try {
+      const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+      if (!raw) return;
+      const state = JSON.parse(raw);
+      if (state.inputs) {
+        Object.entries(state.inputs).forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (el && typeof val === 'string') el.value = val;
+        });
+      }
+      if (state.radios) {
+        Object.entries(state.radios).forEach(([name, val]) => {
+          const radio = formEl.querySelector(`input[name="${name}"][value="${CSS.escape(val)}"]`);
+          if (radio) radio.checked = true;
+        });
+      }
+      if (state.checkboxes) {
+        Object.entries(state.checkboxes).forEach(([name, vals]) => {
+          if (!Array.isArray(vals)) return;
+          formEl.querySelectorAll(`input[name="${name}"]:not(:disabled)`).forEach((cb) => {
+            cb.checked = vals.includes(cb.value);
+          });
+        });
+      }
+    } catch (_) {}
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function refreshAll() {
+    syncCardSelectionStyles();
+    syncProjectTypeSections();
+    const data = collectHearingData();
+    renderCockpit(data);
+    saveStaffDraft();
+  }
+
+  function initEvents() {
+    formEl.addEventListener('change', refreshAll);
+    formEl.addEventListener('input', refreshAll);
+
+    formEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (isClientMode) {
+        submitToCloud(false, document.getElementById('btnClientSubmit'));
+      }
+    });
+
+    // Copy AI Brief buttons (top, bottom, cockpit)
+    ['btnCopyAiBriefTop', 'btnCopyAiBriefBottom', 'btnCopyAiBriefSide'].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.addEventListener('click', async () => {
+        const data = collectHearingData();
+        const md = buildAiBriefMarkdown(data);
+        const ok = await copyToClipboard(md);
+        if (ok) {
+          showToast('🤖 Antigravity自動HP生成用データをコピーしました！チャットに貼り付けてください✨');
+        } else {
+          showToast('コピーに失敗しました', true);
+        }
+      });
+    });
+
+    // Copy Client URL (?mode=client)
+    ['btnCopyClientUrl', 'btnCopyClientUrlSide'].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.addEventListener('click', async () => {
+        const clientUrl = `${PRODUCTION_BASE_URL}/hearing.html?mode=client`;
+        const ok = await copyToClipboard(clientUrl);
+        if (ok) {
+          showToast('📩 お客様入力用URLをコピーしました！そのままLINEやDMで送れます✨');
+        } else {
+          showToast('URLのコピーに失敗しました', true);
+        }
+      });
+    });
+
+    // Download JSON spec file
+    const btnDownloadJson = document.getElementById('btnDownloadJson');
+    if (btnDownloadJson) {
+      btnDownloadJson.addEventListener('click', () => {
+        const data = collectHearingData();
+        const safeName = (data.client.org !== '個人（未記入）' ? data.client.org : data.client.name || 'client')
+          .replace(/[\\/:*?"<>|\s]+/g, '_')
+          .slice(0, 30);
+        const now = new Date();
+        const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hearing-${safeName}-${ymd}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('💾 自動HP生成用JSONファイルを保存しました！');
+      });
+    }
+
+    // Save staff record to Cloud DB + Email
+    const btnSaveToCloudDb = document.getElementById('btnSaveToCloudDb');
+    if (btnSaveToCloudDb) {
+      btnSaveToCloudDb.addEventListener('click', () => {
+        submitToCloud(true, btnSaveToCloudDb);
+      });
+    }
+
+    // Print / PDF
+    const btnPrint = document.getElementById('btnPrintHearing');
+    if (btnPrint) {
+      btnPrint.addEventListener('click', () => window.print());
+    }
+
+    // Toggle Cockpit (Zoom Screen Share Privacy Mode)
+    const btnToggleCockpit = document.getElementById('btnToggleCockpit');
+    if (btnToggleCockpit && layoutEl) {
+      btnToggleCockpit.addEventListener('click', () => {
+        const hidden = layoutEl.classList.toggle('is-cockpit-hidden');
+        const span = btnToggleCockpit.querySelector('span');
+        if (span) {
+          span.textContent = hidden ? '👁 営業ガイドを表示' : '👁 営業ガイドを隠す';
+        }
+        showToast(hidden ? '営業ガイドを非表示にしました（Zoom画面共有OK👌）' : '営業ガイドを再表示しました');
+      });
+    }
+
+    // Reset form
+    const btnReset = document.getElementById('btnResetHearing');
+    if (btnReset) {
+      btnReset.addEventListener('click', () => {
+        if (!window.confirm('入力中のヒアリング内容をすべてリセットしますか？')) return;
+        localStorage.removeItem(DRAFT_STORAGE_KEY);
+        formEl.reset();
+        refreshAll();
+        showToast('入力内容をリセットしました');
+      });
+    }
+
+    // Modal close handlers
+    ['hearingModalClose', 'hearingModalOk', 'hearingModalBackdrop'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', closeCompleteModal);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    applyModeUI();
+    restoreStaffDraft();
+    initEvents();
+    refreshAll();
+  });
+})();
