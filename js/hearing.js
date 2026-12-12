@@ -107,12 +107,61 @@
   }
 
   function syncCardSelectionStyles() {
-    formEl.querySelectorAll('.h-choice-card, .h-theme-card').forEach((card) => {
+    formEl.querySelectorAll('.h-choice-card, .h-theme-card, .h-persona-card').forEach((card) => {
       const input = card.querySelector('input[type="radio"]');
       if (input) {
         card.classList.toggle('is-selected', input.checked);
       }
     });
+  }
+
+  function syncPersonaPanels() {
+    const personaRadio = getCheckedRadio('personaType');
+    const activePersona = personaRadio ? personaRadio.value : 'corp';
+    formEl.querySelectorAll('[data-persona-panel]').forEach((panel) => {
+      const match = panel.getAttribute('data-persona-panel') === activePersona;
+      panel.classList.toggle('is-hidden', !match);
+    });
+  }
+
+  function collectPersonaDetails(personaKey) {
+    const map = {
+      corp: [
+        { label: '一番見てほしい相手', value: getVal('pCorpAudience') },
+        { label: '顔出し・ロゴ方針', value: getVal('pCorpPhotoPolicy') },
+        { label: '信頼の証拠（数字・実績）', value: getVal('pCorpProof') },
+        { label: '採用・求人掲載', value: getVal('pCorpRecruit') }
+      ],
+      shop: [
+        { label: '場所・最寄り駅・営業時間', value: getVal('pShopAccess') },
+        { label: '普段の予約・連絡方法', value: getVal('pShopBooking') },
+        { label: '推しメニュー・初回体験', value: getVal('pShopMenu') }
+      ],
+      school: [
+        { label: '対象年齢・レベル', value: getVal('pSchoolTarget') },
+        { label: '場所・曜日・時間・月謝目安', value: getVal('pSchoolSchedule') },
+        { label: '保護者への安心ポイント・講師経歴', value: getVal('pSchoolTrust') }
+      ],
+      sports: [
+        { label: '活動エリア・練習曜日/時間', value: getVal('pSportsArea') },
+        { label: '募集対象・今回の目的', value: getVal('pSportsRecruit') },
+        { label: '体験の流れ / 卒団対象人数・要素', value: getVal('pSportsFlow') }
+      ],
+      personal: [
+        { label: '肩書き・活動のひとこと紹介', value: getVal('pPersonalRole') },
+        { label: 'メインSNS・載せたいリンク', value: getVal('pPersonalSns') },
+        { label: '代表実績・経歴', value: getVal('pPersonalCareer') }
+      ],
+      event: [
+        { label: 'イベント名・日時・会場', value: getVal('pEventDatePlace') },
+        { label: '参加費・申込方法・定員', value: getVal('pEventEntry') },
+        { label: '見どころ・特典・ゲスト', value: getVal('pEventHighlight') }
+      ],
+      other: [
+        { label: '活動・サービス内容', value: getVal('pOtherDetail') }
+      ]
+    };
+    return (map[personaKey] || []).filter((item) => item.value);
   }
 
   function syncProjectTypeSections() {
@@ -141,10 +190,16 @@
     const webTypeRadio = getCheckedRadio('webType');
     const webThemeRadio = getCheckedRadio('webTheme');
 
+    const personaRadio = getCheckedRadio('personaType');
+    const personaType = personaRadio ? personaRadio.value : 'corp';
+    const personaLabel = personaRadio ? (personaRadio.getAttribute('data-label') || personaType) : '企業・法人';
+    const personaDetails = collectPersonaDetails(personaType);
+
     const selectedFeatures = Array.from(
       formEl.querySelectorAll('input[name="webFeatures"]:checked')
     ).map((el) => ({
       name: el.value,
+      tech: el.getAttribute('data-tech') || '',
       scope: el.getAttribute('data-scope') || 'standard',
       hours: Number(el.getAttribute('data-hours') || 0)
     }));
@@ -152,17 +207,20 @@
     const strengths = [getVal('hStrength1'), getVal('hStrength2'), getVal('hStrength3')].filter(Boolean);
 
     const data = {
-      schemaVersion: '1.0',
+      schemaVersion: '1.1',
       createdAtJst: new Date().toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' }),
       mode: isClientMode ? 'client' : 'staff',
       projectType,
       projectTypeLabel: projectTypeLabels[projectType] || projectType,
+      personaType,
+      personaLabel,
+      personaDetails,
       client: {
         org: getVal('hClientOrg') || '個人（未記入）',
         name: getVal('hClientName'),
         email: getVal('hClientEmail'),
         sns: getVal('hClientSns') || '未記入',
-        industry: getVal('hIndustry'),
+        industry: personaLabel,
         currentUrl: getVal('hCurrentUrl') || 'なし'
       },
       core: {
@@ -227,10 +285,11 @@
 
       data.web.features.forEach((f) => {
         totalHours += f.hours;
+        const techSuffix = f.tech ? ` [${f.tech}]` : '';
         if (f.scope === 'pro') {
-          paidItems.push(`${f.name}`);
+          paidItems.push(`${f.name}${techSuffix}`);
         } else if (f.scope === 'standard') {
-          paidItems.push(`${f.name}（※スタンダード以上またはオプション）`);
+          paidItems.push(`${f.name}${techSuffix}（※スタンダード〜）`);
         }
       });
 
@@ -298,6 +357,12 @@
     let salesTip = 'ヒアリング後24時間以内に「デモ画面＋提案理由書」を見せると成約率が跳ね上がります！';
     if (hasProFeature) {
       salesTip = '「制作会社だと保守費が月2〜3万円かかるDB・更新機能を、Vercel＋Firebase無料枠で維持費ほぼ¥0で組めます」と伝えると強い武器になります！';
+    } else if (data.personaType === 'school') {
+      salesTip = 'スクール案件の決裁者は保護者様！トップに「先生の安心感・場所と曜日・体験無料ボタン」を置く構成を提案すると即決されやすいです。';
+    } else if (data.personaType === 'event') {
+      salesTip = 'イベント・大会は期限が決まっているので即決率◎！来年も同じ大会があれば継続リピート提案まで見据えましょう。';
+    } else if (data.personaType === 'corp' && getVal('pCorpAudience').includes('求職者')) {
+      salesTip = '採用特化LPは求人媒体（毎月数十万円）より圧倒的にコスパが良いため、社員の雰囲気動画セットで20〜40万円帯が通りやすいです！';
     } else if (data.projectType === 'video') {
       salesTip = 'ネット公開予定なら「市販曲は著作権で消音されるため、雰囲気に合うフリー音源で安全に仕上げます」と先に伝えるとプロ信頼度UP！';
     } else if (data.terms.approver.includes('代表') || data.terms.approver.includes('複数')) {
@@ -350,9 +415,20 @@
       `# クライアント制作ヒアリング仕様書（${data.projectTypeLabel}）`,
       `- 作成日時: ${data.createdAtJst}`,
       `- クライアント: ${data.client.org} / ${data.client.name || '未記入'} 様`,
-      `- 業種カテゴリ: ${data.client.industry}`,
+      `- 業種・活動タイプ: ${data.personaLabel}`,
       `- 現在のHP/SNS: ${data.client.currentUrl}`,
-      '',
+      ''
+    ];
+
+    if (data.personaDetails && data.personaDetails.length > 0) {
+      lines.push(`## 業種専用ヒアリング詳細（${data.personaLabel}）`);
+      data.personaDetails.forEach((d) => {
+        lines.push(`- ${d.label}: ${d.value}`);
+      });
+      lines.push('');
+    }
+
+    lines.push(
       '## ビジネスの核（設計根拠）',
       `- ゴール: ${data.core.goals.length ? data.core.goals.join(' / ') : '未選択'}`,
       `- 現在の課題: ${data.core.pains.length ? data.core.pains.join(' / ') : '未選択'}`,
@@ -360,7 +436,7 @@
       `- 一番取ってほしい行動（主CTA）: ${data.core.primaryCta}`,
       `- 3つの強み: ${data.core.strengths.length ? data.core.strengths.join(' ｜ ') : 'ヒアリングから言語化提案'}`,
       ''
-    ];
+    );
 
     if (data.web) {
       lines.push(
@@ -455,6 +531,13 @@
       `■ 3つの強み: ${data.core.strengths.join(' ｜ ') || '未記入'}`,
       `■ 現在のHP/SNS: ${data.client.currentUrl}`
     ];
+
+    if (data.personaDetails && data.personaDetails.length > 0) {
+      msgLines.push(
+        `■ 業種専用詳細（${data.personaLabel}）:\n` +
+        data.personaDetails.map((d) => `  ・${d.label}: ${d.value}`).join('\n')
+      );
+    }
 
     if (data.web) {
       msgLines.push(
@@ -594,7 +677,7 @@
     formEl.querySelectorAll('input[type="text"], input[type="email"], select, textarea').forEach((el) => {
       if (el.id && el.id !== 'hHpWebsite') state.inputs[el.id] = el.value;
     });
-    ['projectType', 'webType', 'webTheme'].forEach((name) => {
+    ['projectType', 'personaType', 'webType', 'webTheme'].forEach((name) => {
       const checked = getCheckedRadio(name);
       if (checked) state.radios[name] = checked.value;
     });
@@ -647,6 +730,7 @@
 
   function refreshAll() {
     syncCardSelectionStyles();
+    syncPersonaPanels();
     syncProjectTypeSections();
     const data = collectHearingData();
     renderCockpit(data);

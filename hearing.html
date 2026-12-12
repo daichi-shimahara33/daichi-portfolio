@@ -140,23 +140,198 @@
               </div>
             </div>
 
-            <div class="h-grid-2">
-              <div class="h-field-group">
-                <label class="h-label" for="hIndustry">業種・活動カテゴリ（似た実績の参照に使用）</label>
-                <select id="hIndustry" class="h-select">
-                  <option value="企業・法人（BtoB / コーポレート）">企業・法人（BtoB / コーポレート）</option>
-                  <option value="店舗・飲食・美容・サロン">店舗・飲食・美容・サロン</option>
-                  <option value="パーソナルジム・フィットネス・スクール">パーソナルジム・フィットネス・スクール</option>
-                  <option value="スポーツチーム・社会人クラブ・部活動">スポーツチーム・社会人クラブ・部活動</option>
-                  <option value="個人ブランド・フリーランス・クリエイター">個人ブランド・フリーランス・クリエイター</option>
-                  <option value="イベント・卒団・記念プロジェクト">イベント・卒団・記念プロジェクト</option>
-                  <option value="その他">その他</option>
-                </select>
+            <div class="h-field-group">
+              <label class="h-label">お客様の業種・活動タイプ（1つ選ぶと専用の質問が出ます）</label>
+              <div class="h-persona-grid" id="personaTypeGroup">
+                <label class="h-persona-card is-selected">
+                  <input type="radio" name="personaType" value="corp" data-label="企業・法人（会社案内・採用）" checked>
+                  <span class="h-persona-icon">🏢</span>
+                  <strong>企業・法人</strong>
+                  <small>会社案内・BtoB・採用求人</small>
+                </label>
+                <label class="h-persona-card">
+                  <input type="radio" name="personaType" value="shop" data-label="店舗・飲食・サロン・ジム">
+                  <span class="h-persona-icon">🏪</span>
+                  <strong>店舗・ジム・サロン</strong>
+                  <small>飲食・美容・整体・パーソナル</small>
+                </label>
+                <label class="h-persona-card">
+                  <input type="radio" name="personaType" value="school" data-label="スクール・教室・習い事">
+                  <span class="h-persona-icon">🎓</span>
+                  <strong>スクール・教室</strong>
+                  <small>バスケ教室・塾・習い事</small>
+                </label>
+                <label class="h-persona-card">
+                  <input type="radio" name="personaType" value="sports" data-label="スポーツチーム・部活・卒団記念">
+                  <span class="h-persona-icon">🏀</span>
+                  <strong>スポーツチーム・卒団</strong>
+                  <small>クラブチーム・部活・記念動画</small>
+                </label>
+                <label class="h-persona-card">
+                  <input type="radio" name="personaType" value="personal" data-label="個人・アスリート・フリーランス">
+                  <span class="h-persona-icon">✨</span>
+                  <strong>個人・アスリート</strong>
+                  <small>選手・コーチ・個人ブランド</small>
+                </label>
+                <label class="h-persona-card">
+                  <input type="radio" name="personaType" value="event" data-label="イベント・大会・クラファン">
+                  <span class="h-persona-icon">🎉</span>
+                  <strong>イベント・大会</strong>
+                  <small>大会・フェス・新企画PR</small>
+                </label>
+                <label class="h-persona-card h-persona-card-other">
+                  <input type="radio" name="personaType" value="other" data-label="その他・相談して決めたい">
+                  <span class="h-persona-icon">🧩</span>
+                  <strong>その他</strong>
+                  <small>当てはまらない・相談したい</small>
+                </label>
               </div>
-              <div class="h-field-group">
-                <label class="h-label" for="hCurrentUrl">現在のHP・SNSのURL（あれば）</label>
-                <input type="text" id="hCurrentUrl" class="h-input" placeholder="例: https://... または @instagram">
+            </div>
+
+            <!-- 選んだ業種タイプに合わせて自動で1箱だけ表示される専用質問 -->
+            <div class="h-persona-detail-wrap" id="personaDetailWrap">
+              <!-- A. 企業・法人 -->
+              <div class="h-persona-panel" data-persona-panel="corp">
+                <div class="h-persona-panel-title">🏢 企業・法人向け 専用ヒアリング（ここを聞くと信頼感が段違いになります）</div>
+                <div class="h-grid-2">
+                  <div class="h-field-group">
+                    <label class="h-label" for="pCorpAudience">一番見てほしい相手は？</label>
+                    <select id="pCorpAudience" class="h-select">
+                      <option value="新規のお客様（問い合わせ・商談を増やしたい）">新規のお客様（問い合わせを増やしたい）</option>
+                      <option value="取引先・銀行・パートナー（会社の信頼感を高めたい）">取引先・銀行（信頼感を高めたい）</option>
+                      <option value="求職者（採用・人手不足の解消に特化したい）">求職者（採用・求人を強化したい）</option>
+                      <option value="新規客・取引先・求職者すべてにバランスよく">すべてバランスよく伝えたい</option>
+                    </select>
+                  </div>
+                  <div class="h-field-group">
+                    <label class="h-label" for="pCorpPhotoPolicy">代表やスタッフの顔出し・ロゴについて</label>
+                    <select id="pCorpPhotoPolicy" class="h-select">
+                      <option value="代表・スタッフの顔出し写真OK（信頼感◎）">顔出し写真OK（一番信頼されやすいです）</option>
+                      <option value="後ろ姿・作業風景など雰囲気写真のみにしたい">作業風景など雰囲気写真のみにしたい</option>
+                      <option value="写真・ロゴはまだないので相談したい">写真・ロゴはまだないので相談したい</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="h-grid-2">
+                  <div class="h-field-group">
+                    <label class="h-label" for="pCorpProof">信頼の証拠として載せられる数字・実績</label>
+                    <input type="text" id="pCorpProof" class="h-input" placeholder="例: 創業15年 / 導入実績200社 / 〇〇認定資格あり">
+                  </div>
+                  <div class="h-field-group">
+                    <label class="h-label" for="pCorpRecruit">採用・求人情報の掲載について</label>
+                    <input type="text" id="pCorpRecruit" class="h-input" placeholder="例: 営業・現場スタッフ募集中（社員の声も載せたい） / 不要">
+                  </div>
+                </div>
               </div>
+
+              <!-- B. 店舗・ジム・サロン -->
+              <div class="h-persona-panel is-hidden" data-persona-panel="shop">
+                <div class="h-persona-panel-title">🏪 店舗・ジム・サロン向け 専用ヒアリング</div>
+                <div class="h-grid-2">
+                  <div class="h-field-group">
+                    <label class="h-label" for="pShopAccess">お店の場所・最寄り駅・営業時間・定休日</label>
+                    <input type="text" id="pShopAccess" class="h-input" placeholder="例: 〇〇駅 徒歩3分 / 10:00〜21:00（水曜定休）">
+                  </div>
+                  <div class="h-field-group">
+                    <label class="h-label" for="pShopBooking">普段の予約・問い合わせ方法</label>
+                    <input type="text" id="pShopBooking" class="h-input" placeholder="例: 公式LINE / 電話 / インスタDM / ホットペッパー等">
+                  </div>
+                </div>
+                <div class="h-field-group">
+                  <label class="h-label" for="pShopMenu">一番おすすめしたいメニュー・初回体験コース・料金目安</label>
+                  <input type="text" id="pShopMenu" class="h-input" placeholder="例: 初回60分体験 ¥3,300 / 人気No.1ランチコースなど">
+                </div>
+              </div>
+
+              <!-- C. スクール・教室・習い事 -->
+              <div class="h-persona-panel is-hidden" data-persona-panel="school">
+                <div class="h-persona-panel-title">🎓 スクール・教室向け 専用ヒアリング（保護者の方が安心して申し込める情報）</div>
+                <div class="h-grid-2">
+                  <div class="h-field-group">
+                    <label class="h-label" for="pSchoolTarget">対象年齢・レベル</label>
+                    <input type="text" id="pSchoolTarget" class="h-input" placeholder="例: 小学1〜6年生（初心者大歓迎）/ 中学生レベルアップクラス">
+                  </div>
+                  <div class="h-field-group">
+                    <label class="h-label" for="pSchoolSchedule">開催場所・曜日・時間帯・月謝の目安</label>
+                    <input type="text" id="pSchoolSchedule" class="h-input" placeholder="例: 毎週火・木 18:00〜 / 〇〇体育館 / 月謝¥6,000・体験無料">
+                  </div>
+                </div>
+                <div class="h-field-group">
+                  <label class="h-label" for="pSchoolTrust">保護者の方に一番伝えたい安心ポイント・先生の経歴</label>
+                  <input type="text" id="pSchoolTrust" class="h-input" placeholder="例: 元全国大会出場コーチが少人数で丁寧に指導 / 挨拶や礼儀も大切に">
+                </div>
+              </div>
+
+              <!-- D. スポーツチーム・部活・卒団 -->
+              <div class="h-persona-panel is-hidden" data-persona-panel="sports">
+                <div class="h-persona-panel-title">🏀 スポーツチーム・部活・卒団記念向け 専用ヒアリング</div>
+                <div class="h-grid-2">
+                  <div class="h-field-group">
+                    <label class="h-label" for="pSportsArea">活動エリア・練習曜日・時間帯</label>
+                    <input type="text" id="pSportsArea" class="h-input" placeholder="例: 東京都江東区・毎週日曜 18:00〜21:00">
+                  </div>
+                  <div class="h-field-group">
+                    <label class="h-label" for="pSportsRecruit">募集している対象・今回の目的</label>
+                    <input type="text" id="pSportsRecruit" class="h-input" placeholder="例: 社会人経験者（ガード・センター急募）/ 合同練習 / 卒団ムービー">
+                  </div>
+                </div>
+                <div class="h-field-group">
+                  <label class="h-label" for="pSportsFlow">体験参加の流れ ／ 卒団の場合は対象人数・入れたい要素</label>
+                  <input type="text" id="pSportsFlow" class="h-input" placeholder="例: インスタDMで連絡→体験無料（シューズ持参） / 卒団生10名の名前と背番号">
+                </div>
+              </div>
+
+              <!-- E. 個人・アスリート・フリーランス -->
+              <div class="h-persona-panel is-hidden" data-persona-panel="personal">
+                <div class="h-persona-panel-title">✨ 個人・アスリート・フリーランス向け 専用ヒアリング</div>
+                <div class="h-grid-2">
+                  <div class="h-field-group">
+                    <label class="h-label" for="pPersonalRole">ひとことで言うと何のプロ・どんな活動をしていますか？</label>
+                    <input type="text" id="pPersonalRole" class="h-input" placeholder="例: 現役バスケ選手×Web・映像クリエイター / パーソナルトレーナー">
+                  </div>
+                  <div class="h-field-group">
+                    <label class="h-label" for="pPersonalSns">メインで発信しているSNS・載せたいリンク</label>
+                    <input type="text" id="pPersonalSns" class="h-input" placeholder="例: Instagram / X / YouTube / note など">
+                  </div>
+                </div>
+                <div class="h-field-group">
+                  <label class="h-label" for="pPersonalCareer">一番見てほしい経歴・受賞歴・代表実績</label>
+                  <input type="text" id="pPersonalCareer" class="h-input" placeholder="例: 全国大会出場 / 指導歴5年 / 制作実績〇〇件など">
+                </div>
+              </div>
+
+              <!-- F. イベント・大会・クラファン -->
+              <div class="h-persona-panel is-hidden" data-persona-panel="event">
+                <div class="h-persona-panel-title">🎉 イベント・大会・クラファン向け 専用ヒアリング</div>
+                <div class="h-grid-2">
+                  <div class="h-field-group">
+                    <label class="h-label" for="pEventDatePlace">イベント名・開催日時・会場</label>
+                    <input type="text" id="pEventDatePlace" class="h-input" placeholder="例: 第3回〇〇カップ / 2027年5月10日 / 〇〇アリーナ">
+                  </div>
+                  <div class="h-field-group">
+                    <label class="h-label" for="pEventEntry">参加費・申込方法・定員</label>
+                    <input type="text" id="pEventEntry" class="h-input" placeholder="例: 1チーム¥10,000 / フォーム申込 / 先着16チーム">
+                  </div>
+                </div>
+                <div class="h-field-group">
+                  <label class="h-label" for="pEventHighlight">参加者に一番ワクワクしてほしい見どころ・特典・ゲスト</label>
+                  <input type="text" id="pEventHighlight" class="h-input" placeholder="例: 優勝賞品あり・プロ選手のゲスト参加・カメラマン撮影つき">
+                </div>
+              </div>
+
+              <!-- G. その他 -->
+              <div class="h-persona-panel is-hidden" data-persona-panel="other">
+                <div class="h-persona-panel-title">🧩 活動内容・サービスについて</div>
+                <div class="h-field-group">
+                  <label class="h-label" for="pOtherDetail">どんなお仕事・活動・企画か、自由にお書きください</label>
+                  <input type="text" id="pOtherDetail" class="h-input" placeholder="例: 新しく立ち上げるアパレルブランドの紹介サイトを作りたい">
+                </div>
+              </div>
+            </div>
+
+            <div class="h-field-group" style="margin-top: 14px;">
+              <label class="h-label" for="hCurrentUrl">現在のホームページ・SNSのURL（あれば）</label>
+              <input type="text" id="hCurrentUrl" class="h-input" placeholder="例: https://... または @instagram">
             </div>
           </section>
 
@@ -202,14 +377,14 @@
                 <input type="text" id="hTarget" class="h-input" placeholder="例: 30〜50代の法人決裁者 / 20代バスケ経験者 / 保護者">
               </div>
               <div class="h-field-group">
-                <label class="h-label" for="hPrimaryCta">見た人に一番取ってほしい行動（主CTA）</label>
+                <label class="h-label" for="hPrimaryCta">見た人に、一番やってほしい行動は？</label>
                 <select id="hPrimaryCta" class="h-select">
-                  <option value="お問い合わせフォーム送信">✉️ お問い合わせフォーム送信</option>
-                  <option value="公式LINEへの友だち追加・相談">💬 公式LINEへの追加・相談</option>
-                  <option value="Instagram DM からの連絡">📸 Instagram DM からの連絡</option>
-                  <option value="電話・予約ページへの誘導">📞 電話・予約サイトへの誘導</option>
-                  <option value="動画視聴・SNSフォロー・拡散">🎬 動画視聴・SNSフォロー・拡散</option>
-                  <option value="その他（相談して決めたい）">その他（相談して決めたい）</option>
+                  <option value="お問い合わせフォームから連絡してほしい">✉️ お問い合わせフォームから連絡してほしい</option>
+                  <option value="公式LINEを友だち追加・相談してほしい">💬 公式LINEを友だち追加・相談してほしい</option>
+                  <option value="InstagramのDMで気軽に連絡してほしい">📸 InstagramのDMで連絡してほしい</option>
+                  <option value="電話・予約ページから申し込んでほしい">📞 電話・予約ページから申し込んでほしい</option>
+                  <option value="動画を見てファン・フォロワーになってほしい">🎬 動画を見てSNSフォロー・拡散してほしい</option>
+                  <option value="まだ未定（相談して決めたい）">まだ未定（相談して決めたい）</option>
                 </select>
               </div>
             </div>
@@ -240,24 +415,24 @@
               <label class="h-label">サイトの種類・規模</label>
               <div class="h-radio-cards h-cols-2">
                 <label class="h-choice-card is-selected">
-                  <input type="radio" name="webType" value="lp" data-label="LP（1ページ完結・集客特化）" data-hours="14" data-tier="light" checked>
-                  <strong>LP（1ページ完結・集客特化）</strong>
-                  <small>サービス紹介・イベント・採用など1枚で完結</small>
+                  <input type="radio" name="webType" value="lp" data-label="1ページ完結サイト（LP・集客特化）" data-hours="14" data-tier="light" checked>
+                  <strong>1ページ完結サイト（縦長・集客向け）</strong>
+                  <small>サービス紹介・イベント・採用など1枚でスッキリ伝える</small>
                 </label>
                 <label class="h-choice-card">
-                  <input type="radio" name="webType" value="corporate" data-label="コーポレート・店舗サイト（3〜6ページ）" data-hours="28" data-tier="standard">
-                  <strong>コーポレート・店舗サイト（3〜6P）</strong>
-                  <small>会社案内・サービス・実績・問い合わせを網羅</small>
+                  <input type="radio" name="webType" value="corporate" data-label="複数ページの公式ホームページ（3〜6ページ）" data-hours="28" data-tier="standard">
+                  <strong>しっかり複数ページ構成（3〜6ページ）</strong>
+                  <small>会社案内・サービス・実績・問い合わせを丁寧に網羅</small>
                 </label>
                 <label class="h-choice-card">
-                  <input type="radio" name="webType" value="team" data-label="スポーツチーム・個人ポートフォリオ" data-hours="22" data-tier="standard">
-                  <strong>チームHP・個人ポートフォリオ</strong>
-                  <small>活動実績・メンバー紹介・ギャラリー・SNS連動</small>
+                  <input type="radio" name="webType" value="team" data-label="スポーツチーム・個人公式サイト" data-hours="22" data-tier="standard">
+                  <strong>チーム公式HP・個人プロフィールサイト</strong>
+                  <small>活動実績・メンバー紹介・写真ギャラリー・SNS連動</small>
                 </label>
                 <label class="h-choice-card">
-                  <input type="radio" name="webType" value="renewal" data-label="既存サイトの全面リニューアル" data-hours="30" data-tier="standard">
-                  <strong>既存サイトの全面リニューアル</strong>
-                  <small>今のサイトをスマホ対応＆現代デザインへ刷新</small>
+                  <input type="radio" name="webType" value="renewal" data-label="今のホームページの作り直し（リニューアル）" data-hours="30" data-tier="standard">
+                  <strong>今のホームページの全面リニューアル</strong>
+                  <small>古いサイトをスマホで見やすく現代的に一新する</small>
                 </label>
               </div>
             </div>
@@ -333,69 +508,69 @@
               </div>
             </div>
 
-            <!-- 裏側（バックエンド）＆ 運用機能：無償/有償の線引き付き -->
+            <!-- 裏側の便利機能（専門用語ゼロ・やさしい日本語） -->
             <div class="h-field-group">
-              <label class="h-label">必要な機能・裏側の仕組み（複数選択OK）</label>
+              <label class="h-label">入れたい便利な仕組み・機能（複数選択OK・わからなければそのままで大丈夫です）</label>
               <div class="h-feature-list">
                 <label class="h-feature-item is-included">
-                  <input type="checkbox" name="webFeatures" value="スマホ完全対応・基本SEO・高速表示（標準込み）" data-scope="free" data-hours="0" checked disabled>
+                  <input type="checkbox" name="webFeatures" value="スマホ完全対応・検索対策・通信セキュリティ保護（標準込み）" data-tech="Responsive / SEO / HTTPS / Vercel" data-scope="free" data-hours="0" checked disabled>
                   <div class="h-feature-meta">
-                    <strong>スマホ完全対応・基本SEO・SSL暗号化・高速公開</strong>
-                    <small>どのプランでも最初から入っている基本品質です</small>
+                    <strong>スマホで見やすい設計・Google検索の基本対策・安全通信（https）</strong>
+                    <small>どのプランでも最初から標準で入っている基本品質です</small>
                   </div>
                   <span class="h-scope-badge badge-free">標準込み</span>
                 </label>
 
                 <label class="h-feature-item">
-                  <input type="checkbox" name="webFeatures" value="独自ドメイン取得・接続サポート" data-scope="standard" data-hours="2" checked>
+                  <input type="checkbox" name="webFeatures" value="自社・自分専用のURL設定（独自ドメイン）" data-tech="Custom Domain" data-scope="standard" data-hours="2" checked>
                   <div class="h-feature-meta">
-                    <strong>独自ドメイン接続（例: ○○.com）</strong>
-                    <small>URLを自社専用に。ドメイン実費（年約1,500円〜）のみで運用可能</small>
+                    <strong>自社・自分だけの専用URL（例: ○○.com）の設定</strong>
+                    <small>名刺に載せて信頼感アップ。維持費はドメイン代（年約1,500円〜）のみ</small>
                   </div>
                   <span class="h-scope-badge badge-std">人気</span>
                 </label>
 
                 <label class="h-feature-item">
-                  <input type="checkbox" name="webFeatures" value="お問い合わせメール自動通知（AWS SES＋スパム対策）" data-scope="standard" data-hours="4" checked>
+                  <input type="checkbox" name="webFeatures" value="お問い合わせメール自動通知（迷惑メール＆スパム対策つき）" data-tech="AWS SES + 5-Layer Shield" data-scope="standard" data-hours="4" checked>
                   <div class="h-feature-meta">
-                    <strong>高到達メール通知フォーム（AWS SES ＋ スパム防御）</strong>
-                    <small>問い合わせ確認画面付き・スパム遮断・直接返信対応</small>
+                    <strong>お問い合わせメール自動通知（確認画面＆スパム対策つき）</strong>
+                    <small>お客様からの連絡がすぐメールに届き、そのまま返信できます</small>
                   </div>
                   <span class="h-scope-badge badge-std">人気</span>
                 </label>
 
                 <label class="h-feature-item">
-                  <input type="checkbox" name="webFeatures" value="アクセス解析導入（GA4・Search Console・Clarity）" data-scope="standard" data-hours="2">
+                  <input type="checkbox" name="webFeatures" value="アクセス見える化（訪問者数・検索キーワード・読まれた場所）" data-tech="GA4 / Search Console / Clarity" data-scope="standard" data-hours="2">
                   <div class="h-feature-meta">
-                    <strong>アクセス解析セット（GA4・検索順位・ヒートマップ）</strong>
-                    <small>訪問者数や見られている場所をデータで可視化</small>
+                    <strong>アクセス見える化（何人見に来たか・どこが押されたか分析）</strong>
+                    <small>公開後に「どのページが人気か」をデータで確認できます</small>
                   </div>
                   <span class="h-scope-badge badge-std">標準〜</span>
                 </label>
 
                 <label class="h-feature-item">
-                  <input type="checkbox" name="webFeatures" value="顧客データベース自動保存＆CSV管理（Firestore CRM）" data-scope="pro" data-hours="8">
+                  <input type="checkbox" name="webFeatures" value="お問い合わせ履歴の一覧管理 ＆ Excel出力（顧客台帳）" data-tech="Cloud Firestore CRM + CSV" data-scope="pro" data-hours="8">
                   <div class="h-feature-meta">
-                    <strong>顧客データベース自動保存 ＆ 一覧・CSV出力（Firestore）</strong>
-                    <small>問い合わせ履歴の自動蓄積・未対応管理・Excel出力まで完結</small>
+                    <strong>お問い合わせ履歴の自動保存・未対応管理 ＆ Excel出力</strong>
+                    <small>届いた連絡を一覧で管理し、返信漏れ防止や分析に活かせます</small>
                   </div>
                   <span class="h-scope-badge badge-pro">有償オプション</span>
                 </label>
 
                 <label class="h-feature-item">
-                  <input type="checkbox" name="webFeatures" value="自社更新用の管理画面（スマホから写真・お知らせ更新）" data-scope="pro" data-hours="10">
+                  <input type="checkbox" name="webFeatures" value="スマホ・PCから自分で写真やお知らせを更新できる管理画面（AI文章付）" data-tech="Cloud CMS + AI Copywriter" data-scope="pro" data-hours="10">
                   <div class="h-feature-meta">
-                    <strong>スマホ・PCから自分で更新できる管理画面（AI文章作成付き）</strong>
-                    <small>専門知識不要で写真差し替え・NEWS投稿・1タップ本番公開</small>
+                    <strong>スマホ・PCから自分で写真やお知らせを更新できる管理画面</strong>
+                    <small>業者に頼まず自分で即更新！AIが文章を考えてくれる機能つき</small>
                   </div>
                   <span class="h-scope-badge badge-pro">有償オプション</span>
                 </label>
 
                 <label class="h-feature-item">
-                  <input type="checkbox" name="webFeatures" value="デジタル名刺QRコード ＆ SNSシェア最適化" data-scope="standard" data-hours="2">
+                  <input type="checkbox" name="webFeatures" value="デジタル名刺QRコード ＆ LINE/SNSシェア時の画像最適化" data-tech="QR Card + OGP" data-scope="standard" data-hours="2">
                   <div class="h-feature-meta">
-                    <strong>デジタル名刺QRコード ＆ SNSシェア最適化</strong>
-                    <small>対面営業やオフライン交流ですぐサイトを共有できるQR機能</small>
+                    <strong>対面でパッと読み取れるデジタル名刺QR ＆ SNSシェア最適化</strong>
+                    <small>LINEやインスタでURLを送ったときにキレイな画像付きで表示されます</small>
                   </div>
                   <span class="h-scope-badge badge-std">おすすめ</span>
                 </label>

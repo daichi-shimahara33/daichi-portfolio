@@ -446,6 +446,83 @@
   line-height: 1.4;
 }
 
+/* Persona 6+1 Selector Grid & Tailored Panel */
+.h-persona-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.h-persona-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: #0D121A;
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 11px 12px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.h-persona-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.h-persona-card:hover {
+  border-color: rgba(224, 169, 109, 0.5);
+  background: rgba(224, 169, 109, 0.05);
+}
+
+.h-persona-card.is-selected {
+  border-color: #E0A96D;
+  background: rgba(224, 169, 109, 0.14);
+  box-shadow: 0 0 0 1px rgba(224, 169, 109, 0.32);
+}
+
+.h-persona-card-other {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+}
+
+.h-persona-icon {
+  font-size: 1.2rem;
+}
+
+.h-persona-card strong {
+  font-size: 0.86rem;
+  color: #fff;
+}
+
+.h-persona-card small {
+  font-size: 0.74rem;
+  color: #93A2B6;
+}
+
+.h-persona-detail-wrap {
+  margin-top: 12px;
+}
+
+.h-persona-panel {
+  background: linear-gradient(135deg, rgba(224, 169, 109, 0.08), rgba(11, 14, 20, 0.85));
+  border: 1px solid rgba(224, 169, 109, 0.38);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.h-persona-panel-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #E0A96D;
+  margin-bottom: 12px;
+}
+
 /* Multi-select Chips */
 .h-chip-grid {
   display: flex;
@@ -914,6 +991,9 @@
   .h-grid-3,
   .h-theme-grid {
     grid-template-columns: 1fr;
+  }
+  .h-persona-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .h-section {
     padding: 18px 16px;
