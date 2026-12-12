@@ -864,6 +864,12 @@
             <p class="cockpit-sub">選んだ項目から作業量・推奨価格帯・無償／有償ラインを自動判定します</p>
           </div>
 
+          <div class="cockpit-stage-bar" id="cockpitStageBar" role="group" aria-label="価格ステージ切替">
+            <button type="button" class="cockpit-stage-btn is-active" data-price-stage="monitor">🌱 モニター<small>1〜3社</small></button>
+            <button type="button" class="cockpit-stage-btn" data-price-stage="standard">💼 通常プロ<small>4〜9社</small></button>
+            <button type="button" class="cockpit-stage-btn" data-price-stage="growth">🚀 値上げ後<small>10社〜</small></button>
+          </div>
+
           <div class="cockpit-metrics">
             <div class="cockpit-metric">
               <span>推奨プラン帯</span>
@@ -874,10 +880,16 @@
               <strong id="cockpitEffort">約 18〜24時間 / 2〜3週間</strong>
             </div>
             <div class="cockpit-metric cockpit-metric-gold">
-              <span>相場・参考価格帯（目安）</span>
-              <strong id="cockpitPriceRange">¥80,000 〜 ¥150,000</strong>
-              <small id="cockpitPriceHint">※実績づくり初期価格〜通常価格の目安</small>
+              <span id="cockpitPriceLabel">🌱 先着モニター特別価格（目安）</span>
+              <div class="cockpit-anchor-price" id="cockpitAnchorPrice">通常価格目安：¥12万〜¥18万</div>
+              <strong id="cockpitPriceRange">¥7万 〜 ¥10万</strong>
+              <small id="cockpitPriceHint">※想定時給：約 ¥4,000〜¥5,500 / 実績掲載＋感想1件が条件</small>
             </div>
+          </div>
+
+          <div class="cockpit-monitor-script" id="cockpitMonitorScript">
+            <strong>🗣️ そのまま使えるモニター提案フレーズ</strong>
+            <p id="cockpitMonitorText">「本来は通常 ¥12万〜18万 の構成ですが、①制作実績として掲載OK・②公開後の感想1件を条件に、先着3社限定のモニター価格 ¥7万〜10万 でお受けできます！」</p>
           </div>
 
           <div class="cockpit-scope-box">

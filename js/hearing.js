@@ -34,11 +34,16 @@
   // Cockpit DOM
   const cockpitPlanEl = document.getElementById('cockpitPlanName');
   const cockpitEffortEl = document.getElementById('cockpitEffort');
+  const cockpitPriceLabelEl = document.getElementById('cockpitPriceLabel');
+  const cockpitAnchorEl = document.getElementById('cockpitAnchorPrice');
   const cockpitPriceEl = document.getElementById('cockpitPriceRange');
   const cockpitPriceHintEl = document.getElementById('cockpitPriceHint');
+  const cockpitMonitorBoxEl = document.getElementById('cockpitMonitorScript');
+  const cockpitMonitorTextEl = document.getElementById('cockpitMonitorText');
   const cockpitFreeListEl = document.getElementById('cockpitFreeList');
   const cockpitPaidListEl = document.getElementById('cockpitPaidList');
   const cockpitSalesTipEl = document.getElementById('cockpitSalesTip');
+  let activePriceStage = 'monitor'; // 'monitor' | 'standard' | 'growth'
 
   // Modal DOM
   const completeModalEl = document.getElementById('hearingCompleteModal');
@@ -335,32 +340,58 @@
     }
 
     const hasProFeature = Boolean(data.web && data.web.features.some((f) => f.scope === 'pro'));
-    let planName = 'ライト（LP / ミニマム）';
-    let priceMin = 8;
-    let priceMax = 15;
+    // Base Standard (Stage 2) benchmark in 万円
+    let planName = 'ライト（LP / 1ページ完結）';
+    let stdMin = 12;
+    let stdMax = 18;
     let weeksText = '2〜3週間';
 
     if (data.projectType === 'both') {
       planName = hasProFeature ? 'フルカスタム（Web＋CRM/管理＋動画）' : 'Web＋動画 トータル制作セット';
-      priceMin = hasProFeature ? 35 : 22;
-      priceMax = hasProFeature ? 60 : 40;
+      stdMin = hasProFeature ? 42 : 28;
+      stdMax = hasProFeature ? 65 : 45;
       weeksText = '1.5〜2ヶ月';
     } else if (data.projectType === 'video') {
       planName = totalHours >= 24 ? '本格PV・撮影付きムービー' : 'スタンダード動画・記念ムービー';
-      priceMin = totalHours >= 24 ? 10 : 5;
-      priceMax = totalHours >= 24 ? 25 : 15;
+      stdMin = totalHours >= 24 ? 14 : 8;
+      stdMax = totalHours >= 24 ? 26 : 16;
       weeksText = totalHours >= 24 ? '3〜4週間' : '2〜3週間';
     } else if (hasProFeature || totalHours >= 36) {
       planName = 'フルカスタム（管理画面・DB/CRM付き）';
-      priceMin = 28;
-      priceMax = 50;
+      stdMin = 35;
+      stdMax = 55;
       weeksText = '1〜1.5ヶ月';
     } else if (data.web && (data.web.siteType !== 'lp' || totalHours >= 22)) {
-      planName = 'スタンダード（複数ページ・SES/解析）';
-      priceMin = 15;
-      priceMax = 30;
+      planName = 'スタンダードHP（複数P・メール通知・解析）';
+      stdMin = 20;
+      stdMax = 32;
       weeksText = '3〜5週間';
     }
+
+    const STAGE_CONFIG = {
+      monitor: {
+        label: '🌱 先着モニター特別価格（1〜3社限定）',
+        mult: 0.6,
+        note: '実績掲載OK＋公開後の感想1件が条件'
+      },
+      standard: {
+        label: '💼 通常プロ価格（4〜9社目）',
+        mult: 1.0,
+        note: '制作会社の半額以下＆月額維持費ほぼ¥0の本命帯'
+      },
+      growth: {
+        label: '🚀 値上げ後・インフレ価格（10社目〜）',
+        mult: 1.3,
+        note: '実績・紹介が回り始めた段階のプレミアム帯'
+      }
+    };
+
+    const stageCfg = STAGE_CONFIG[activePriceStage] || STAGE_CONFIG.monitor;
+    const priceMin = Math.max(5, Math.round(stdMin * stageCfg.mult));
+    const priceMax = Math.max(priceMin + 3, Math.round(stdMax * stageCfg.mult));
+    const hoursMax = Math.round(totalHours * 1.3);
+    const hourlyMin = Math.round((priceMin * 10000) / Math.max(hoursMax, 1) / 500) * 500;
+    const hourlyMax = Math.round((priceMax * 10000) / Math.max(totalHours, 1) / 500) * 500;
 
     if (paidItems.length === 0) {
       paidItems.push('追加ページ作成・大幅な構成変更・3回目以降の修正');
@@ -385,10 +416,15 @@
 
     return {
       planName,
-      estimatedHoursMin: totalHours,
-      estimatedHoursMax: Math.round(totalHours * 1.3),
-      weeksText,
+      priceStage: activePriceStage,
+      priceStageLabel: stageCfg.label,
+      stageNote: stageCfg.note,
+      standardPriceText: `¥${stdMin}万 〜 ¥${stdMax}万`,
       priceRangeText: `¥${priceMin}万 〜 ¥${priceMax}万`,
+      estimatedHoursMin: totalHours,
+      estimatedHoursMax: hoursMax,
+      hourlyText: `約 ¥${hourlyMin.toLocaleString()}〜¥${hourlyMax.toLocaleString()}/h`,
+      weeksText,
       freeItems,
       paidItems,
       salesTip
@@ -402,9 +438,27 @@
     if (cockpitEffortEl) {
       cockpitEffortEl.textContent = `約 ${est.estimatedHoursMin}〜${est.estimatedHoursMax}時間 / ${est.weeksText}`;
     }
+    if (cockpitPriceLabelEl) cockpitPriceLabelEl.textContent = est.priceStageLabel;
     if (cockpitPriceEl) cockpitPriceEl.textContent = est.priceRangeText;
+    if (cockpitAnchorEl) {
+      if (est.priceStage === 'monitor') {
+        cockpitAnchorEl.style.display = 'block';
+        cockpitAnchorEl.textContent = `通常プロ価格目安：${est.standardPriceText}`;
+      } else {
+        cockpitAnchorEl.style.display = 'none';
+      }
+    }
     if (cockpitPriceHintEl) {
-      cockpitPriceHintEl.textContent = '※実績づくり初期価格〜通常価格・インフレ調整の基準目安';
+      cockpitPriceHintEl.textContent = `※想定時給 ${est.hourlyText}（${est.stageNote}）`;
+    }
+    if (cockpitMonitorBoxEl && cockpitMonitorTextEl) {
+      if (est.priceStage === 'monitor') {
+        cockpitMonitorBoxEl.style.display = 'block';
+        cockpitMonitorTextEl.textContent =
+          `「本来この構成は通常 ${est.standardPriceText} ですが、①制作実績として掲載OK・②公開後の感想を1件いただける条件で、先着3社限定のモニター価格 ${est.priceRangeText} でお受けできます！」`;
+      } else {
+        cockpitMonitorBoxEl.style.display = 'none';
+      }
     }
     if (cockpitFreeListEl) {
       cockpitFreeListEl.innerHTML = est.freeItems.map((i) => `<li>${escapeHtml(i)}</li>`).join('');
@@ -691,6 +745,7 @@
   function saveStaffDraft() {
     if (isClientMode) return;
     const state = {
+      priceStage: activePriceStage,
       inputs: {},
       radios: {},
       checkboxes: {}
@@ -716,6 +771,12 @@
       const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
       if (!raw) return;
       const state = JSON.parse(raw);
+      if (state.priceStage && ['monitor', 'standard', 'growth'].includes(state.priceStage)) {
+        activePriceStage = state.priceStage;
+        document.querySelectorAll('[data-price-stage]').forEach((b) => {
+          b.classList.toggle('is-active', b.getAttribute('data-price-stage') === activePriceStage);
+        });
+      }
       if (state.inputs) {
         Object.entries(state.inputs).forEach(([id, val]) => {
           const el = document.getElementById(id);
@@ -836,6 +897,19 @@
     if (btnPrint) {
       btnPrint.addEventListener('click', () => window.print());
     }
+
+    // 3-Stage Pricing Switcher buttons
+    document.querySelectorAll('[data-price-stage]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute('data-price-stage');
+        if (!next) return;
+        activePriceStage = next;
+        document.querySelectorAll('[data-price-stage]').forEach((b) => {
+          b.classList.toggle('is-active', b === btn);
+        });
+        refreshAll();
+      });
+    });
 
     // Toggle Cockpit (Zoom Screen Share Privacy Mode)
     const btnToggleCockpit = document.getElementById('btnToggleCockpit');
