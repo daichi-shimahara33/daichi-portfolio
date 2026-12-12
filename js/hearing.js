@@ -189,6 +189,9 @@
 
     const webTypeRadio = getCheckedRadio('webType');
     const webThemeRadio = getCheckedRadio('webTheme');
+    const opRadio = getCheckedRadio('operationPlan');
+    const operationPlan = opRadio ? opRadio.value : 'minimal';
+    const operationPlanLabel = opRadio ? (opRadio.getAttribute('data-label') || operationPlan) : '基本そのまま運用';
 
     const personaRadio = getCheckedRadio('personaType');
     const personaType = personaRadio ? personaRadio.value : 'corp';
@@ -238,7 +241,11 @@
         theme: webThemeRadio ? webThemeRadio.value : 'luxury-navy',
         themeLabel: webThemeRadio ? (webThemeRadio.getAttribute('data-label') || webThemeRadio.value) : '',
         brandColorAndLogo: getVal('hBrandColor') || '未指定',
+        competitor: getVal('hCompetitor') || '特になし',
         referenceUrls: getVal('hRefUrls') || 'なし（プロ提案希望）',
+        referenceLikes: getCheckedValues('refLikes'),
+        ngItems: getCheckedValues('ngItems'),
+        ngNotes: getVal('hNgNotes') || '',
         features: selectedFeatures,
         photoPrep: getVal('hPhotoPrep'),
         copyPrep: getVal('hCopyPrep')
@@ -258,6 +265,8 @@
         approver: getVal('hApprover'),
         fixedDate: getVal('hFixedDate') || '特になし',
         freeNotes: getVal('hFreeNotes') || '特になし',
+        operationPlan,
+        operationPlanLabel,
         promises: getCheckedValues('promises')
       },
       staffPrivateMemo: isClientMode ? '' : getVal('hStaffPrivateMemo')
@@ -321,6 +330,9 @@
     if (data.terms.timeline.includes('お急ぎ')) {
       paidItems.push('特急スケジュール対応（＋20〜30%目安）');
     }
+    if (data.terms.operationPlan === 'support') {
+      paidItems.push('公開後の月額保守・更新おまかせプラン（例: 月¥5,000〜¥15,000）');
+    }
 
     const hasProFeature = Boolean(data.web && data.web.features.some((f) => f.scope === 'pro'));
     let planName = 'ライト（LP / ミニマム）';
@@ -355,7 +367,9 @@
     }
 
     let salesTip = 'ヒアリング後24時間以内に「デモ画面＋提案理由書」を見せると成約率が跳ね上がります！';
-    if (hasProFeature) {
+    if (data.terms.operationPlan === 'support') {
+      salesTip = '🔥 継続保守のチャンス！「制作後の写真差し替え・文言修正・アクセス報告を月¥5,000〜¥15,000でおまかせいただけます」と月額プランも合わせて提案しましょう！';
+    } else if (hasProFeature) {
       salesTip = '「制作会社だと保守費が月2〜3万円かかるDB・更新機能を、Vercel＋Firebase無料枠で維持費ほぼ¥0で組めます」と伝えると強い武器になります！';
     } else if (data.personaType === 'school') {
       salesTip = 'スクール案件の決裁者は保護者様！トップに「先生の安心感・場所と曜日・体験無料ボタン」を置く構成を提案すると即決されやすいです。';
@@ -445,7 +459,10 @@
         `- 必要セクション: ${data.web.sections.join(' / ')}`,
         `- デザイン方向性: ${data.web.themeLabel}`,
         `- 希望カラー・ロゴ: ${data.web.brandColorAndLogo}`,
-        `- 参考サイト: ${data.web.referenceUrls}`,
+        `- 意識しているライバル・競合: ${data.web.competitor}`,
+        `- 参考サイト・SNS: ${data.web.referenceUrls}`,
+        `- 参考サイトの好きなポイント: ${data.web.referenceLikes.length ? data.web.referenceLikes.join(' / ') : '未選択'}`,
+        `- 絶対に避けたいこと（NG事項）: ${[...data.web.ngItems, data.web.ngNotes].filter(Boolean).join(' / ') || '特になし'}`,
         `- 必要機能（バックエンド含む）: ${data.web.features.map((f) => f.name).join(' / ')}`,
         `- 写真素材: ${data.web.photoPrep}`,
         `- 文章作成: ${data.web.copyPrep}`,
@@ -472,6 +489,7 @@
       `- ご予算帯: ${data.terms.budget}`,
       `- 希望納期: ${data.terms.timeline}（固定日: ${data.terms.fixedDate}）`,
       `- 最終確認・決裁者: ${data.terms.approver}`,
+      `- 公開後の運用イメージ: ${data.terms.operationPlanLabel}`,
       `- その他ご要望: ${data.terms.freeNotes}`
     );
 
@@ -542,7 +560,9 @@
     if (data.web) {
       msgLines.push(
         `■ カラー・ロゴ: ${data.web.brandColorAndLogo}`,
-        `■ 参考サイト: ${data.web.referenceUrls}`,
+        `■ 競合・ライバル: ${data.web.competitor}`,
+        `■ 参考サイト: ${data.web.referenceUrls}（好き: ${data.web.referenceLikes.join('・') || '未選択'}）`,
+        `■ NG事項: ${[...data.web.ngItems, data.web.ngNotes].filter(Boolean).join(' / ') || '特になし'}`,
         `■ 素材/文章: ${data.web.photoPrep} / ${data.web.copyPrep}`
       );
     }
@@ -552,6 +572,7 @@
         `■ 動画必須要素: ${data.video.mustInclude}`
       );
     }
+    msgLines.push(`■ 公開後の運用: ${data.terms.operationPlanLabel}`);
     msgLines.push(`■ その他ご要望: ${data.terms.freeNotes}`);
     if (isStaffRecord && data.staffPrivateMemo) {
       msgLines.push(`■ 商談メモ（非公開）: ${data.staffPrivateMemo}`);
@@ -677,11 +698,11 @@
     formEl.querySelectorAll('input[type="text"], input[type="email"], select, textarea').forEach((el) => {
       if (el.id && el.id !== 'hHpWebsite') state.inputs[el.id] = el.value;
     });
-    ['projectType', 'personaType', 'webType', 'webTheme'].forEach((name) => {
+    ['projectType', 'personaType', 'webType', 'webTheme', 'operationPlan'].forEach((name) => {
       const checked = getCheckedRadio(name);
       if (checked) state.radios[name] = checked.value;
     });
-    ['goals', 'pains', 'webSections', 'webFeatures', 'promises'].forEach((name) => {
+    ['goals', 'pains', 'webSections', 'webFeatures', 'refLikes', 'ngItems', 'promises'].forEach((name) => {
       state.checkboxes[name] = getCheckedValues(name);
     });
     try {

@@ -503,9 +503,42 @@
                 <input type="text" id="hBrandColor" class="h-input" placeholder="例: チームカラーの緑を使いたい / ロゴPNGあり">
               </div>
               <div class="h-field-group">
-                <label class="h-label" for="hRefUrls">「いいな」と思う参考サイトURL（1〜3個・同業以外もOK）</label>
-                <input type="text" id="hRefUrls" class="h-input" placeholder="例: https://...（洗練された雰囲気・見やすさが好み）">
+                <label class="h-label" for="hCompetitor">意識しているライバル・競合（あれば・会社名やURL）</label>
+                <input type="text" id="hCompetitor" class="h-input" placeholder="例: 近所の〇〇ジム / 同業の〇〇社（ここに勝ちたい！）">
               </div>
+            </div>
+
+            <!-- 「あそこみたいにしたい！」参考サイト ＋ どこが好き？チップ -->
+            <div class="h-benchmark-box">
+              <div class="h-field-group">
+                <label class="h-label" for="hRefUrls">✨「あそこみたいにしたい！」参考サイト・SNS（URLやお店・企業名でOK）</label>
+                <input type="text" id="hRefUrls" class="h-input" placeholder="例: https://... や「〇〇の公式サイト」「インスタの@〇〇みたいな雰囲気」">
+              </div>
+              <div class="h-field-group">
+                <label class="h-label">そのサイト・アカウントの「どこが良い」と思いましたか？（複数選択OK）</label>
+                <div class="h-chip-grid">
+                  <label class="h-chip"><input type="checkbox" name="refLikes" value="色合い・全体の雰囲気が好き"><span>🎨 色合い・雰囲気が好き</span></label>
+                  <label class="h-chip"><input type="checkbox" name="refLikes" value="写真や動画の見せ方がカッコいい"><span>📸 写真・動画の見せ方がカッコいい</span></label>
+                  <label class="h-chip"><input type="checkbox" name="refLikes" value="見やすさ・情報のわかりやすさ"><span>📱 見やすさ・わかりやすさ</span></label>
+                  <label class="h-chip"><input type="checkbox" name="refLikes" value="高級感・プロっぽい信頼感がある"><span>✨ 高級感・信頼感がある</span></label>
+                  <label class="h-chip"><input type="checkbox" name="refLikes" value="親しみやすさ・人柄が伝わる"><span>😊 親しみやすさ・人柄</span></label>
+                  <label class="h-chip"><input type="checkbox" name="refLikes" value="このライバルより強く・見やすくしたい"><span>🔥 ライバルに勝ちたい！</span></label>
+                </div>
+              </div>
+            </div>
+
+            <!-- 絶対に避けたいこと（NG事項） -->
+            <div class="h-field-group" style="margin-top: 16px;">
+              <label class="h-label">🚫 絶対に避けたいこと・苦手なイメージ（NG事項・複数選択OK）</label>
+              <div class="h-chip-grid">
+                <label class="h-chip"><input type="checkbox" name="ngItems" value="安っぽく見えるのはNG"><span>安っぽく見えるのはNG</span></label>
+                <label class="h-chip"><input type="checkbox" name="ngItems" value="派手すぎ・ギラギラしすぎはNG"><span>派手すぎ・ギラギラはNG</span></label>
+                <label class="h-chip"><input type="checkbox" name="ngItems" value="堅苦しすぎる・冷たい印象はNG"><span>堅苦しすぎるのはNG</span></label>
+                <label class="h-chip"><input type="checkbox" name="ngItems" value="文字だらけ・情報詰め込みすぎはNG"><span>文字だらけはNG</span></label>
+                <label class="h-chip"><input type="checkbox" name="ngItems" value="顔出し写真は使いたくない"><span>顔出し写真はNG</span></label>
+                <label class="h-chip"><input type="checkbox" name="ngItems" value="サイト上に具体的な料金を載せたくない"><span>具体的な料金は載せたくない</span></label>
+              </div>
+              <input type="text" id="hNgNotes" class="h-input" style="margin-top: 8px;" placeholder="その他NG事項メモ（例: ピンク系は避けたい / 専門用語は使いたくない 等・任意）">
             </div>
 
             <!-- 裏側の便利機能（専門用語ゼロ・やさしい日本語） -->
@@ -725,6 +758,27 @@
               <div class="h-field-group">
                 <label class="h-label" for="hFreeNotes">その他ご要望・気になること</label>
                 <input type="text" id="hFreeNotes" class="h-input" placeholder="例: まずはデモ画面を見てから進めたい、など">
+              </div>
+            </div>
+
+            <div class="h-field-group" style="margin-top: 16px;">
+              <label class="h-label">🔄 サイト公開後の「更新・運用」イメージ</label>
+              <div class="h-radio-cards h-cols-3">
+                <label class="h-choice-card is-selected">
+                  <input type="radio" name="operationPlan" value="minimal" data-label="基本そのまま運用（年1〜2回だけ修正依頼）" checked>
+                  <strong>基本そのまま運用</strong>
+                  <small>普段はいじらず、必要な時だけスポット相談</small>
+                </label>
+                <label class="h-choice-card">
+                  <input type="radio" name="operationPlan" value="self" data-label="自分で写真やお知らせをちょこちょこ更新したい">
+                  <strong>自分で更新したい</strong>
+                  <small>スマホ・PCから写真やNEWSを気軽に更新</small>
+                </label>
+                <label class="h-choice-card">
+                  <input type="radio" name="operationPlan" value="support" data-label="更新や相談も月額でおまかせしたい（保守サポート）">
+                  <strong>更新もおまかせしたい</strong>
+                  <small>月額サポートで更新・改善まで丸投げ相談</small>
+                </label>
               </div>
             </div>
 
