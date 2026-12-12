@@ -193,7 +193,9 @@
   justify-content: center;
 }
 
-.hearing-layout.is-cockpit-hidden .hearing-cockpit-col {
+.hearing-layout.is-cockpit-hidden .hearing-cockpit-col,
+.hearing-layout.is-cockpit-hidden .h-staff-cheat,
+.hearing-layout.is-cockpit-hidden .h-section-private {
   display: none !important;
 }
 
@@ -304,6 +306,49 @@
   margin: 0;
   font-size: 0.82rem;
   color: #93A2B6;
+}
+
+/* Staff-only Collapsible Cheat Sheet (auto-hidden on client URL & screen-share hide) */
+.h-staff-cheat {
+  margin: -6px 0 16px;
+  background: rgba(56, 189, 248, 0.06);
+  border: 1px dashed rgba(56, 189, 248, 0.35);
+  border-radius: 10px;
+  padding: 9px 13px;
+  font-size: 0.8rem;
+  color: #CFE6FA;
+}
+
+.h-staff-cheat summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: #7DD3FC;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.h-staff-cheat summary::-webkit-details-marker {
+  display: none;
+}
+
+.h-staff-cheat[open] summary {
+  margin-bottom: 8px;
+}
+
+.h-staff-cheat ul {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.65;
+}
+
+.h-staff-cheat li {
+  margin-bottom: 4px;
+}
+
+.h-staff-cheat li:last-child {
+  margin-bottom: 0;
 }
 
 /* Inputs & Grids */
@@ -893,6 +938,66 @@
 
 .cockpit-monitor-script p {
   margin: 0;
+}
+
+/* 2-Pattern Quote Comparison */
+.cockpit-compare-wrap {
+  margin-bottom: 12px;
+}
+
+.cockpit-compare-title {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #C7D2E0;
+  margin-bottom: 6px;
+}
+
+.cockpit-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cockpit-plan-col {
+  background: rgba(11, 14, 20, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cockpit-plan-col.is-recommended {
+  border-color: rgba(224, 169, 109, 0.6);
+  background: rgba(224, 169, 109, 0.1);
+}
+
+.cockpit-plan-tag {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #93A2B6;
+}
+
+.cockpit-plan-tag.tag-gold {
+  color: #E0A96D;
+}
+
+.cockpit-plan-price {
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #fff;
+}
+
+.cockpit-plan-col.is-recommended .cockpit-plan-price {
+  color: #E0A96D;
+}
+
+.cockpit-plan-desc {
+  margin: 0;
+  font-size: 0.7rem;
+  color: #A8B5C5;
+  line-height: 1.45;
 }
 
 .cockpit-metrics {

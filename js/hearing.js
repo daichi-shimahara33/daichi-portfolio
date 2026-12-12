@@ -40,6 +40,10 @@
   const cockpitPriceHintEl = document.getElementById('cockpitPriceHint');
   const cockpitMonitorBoxEl = document.getElementById('cockpitMonitorScript');
   const cockpitMonitorTextEl = document.getElementById('cockpitMonitorText');
+  const cockpitPlanAPriceEl = document.getElementById('cockpitPlanAPrice');
+  const cockpitPlanADescEl = document.getElementById('cockpitPlanADesc');
+  const cockpitPlanBPriceEl = document.getElementById('cockpitPlanBPrice');
+  const cockpitPlanBDescEl = document.getElementById('cockpitPlanBDesc');
   const cockpitFreeListEl = document.getElementById('cockpitFreeList');
   const cockpitPaidListEl = document.getElementById('cockpitPaidList');
   const cockpitSalesTipEl = document.getElementById('cockpitSalesTip');
@@ -393,6 +397,26 @@
     const hourlyMin = Math.round((priceMin * 10000) / Math.max(hoursMax, 1) / 500) * 500;
     const hourlyMax = Math.round((priceMax * 10000) / Math.max(totalHours, 1) / 500) * 500;
 
+    // 2-Pattern Quote Comparison: Plan A (Minimum lean start) vs Plan B (Recommended full match)
+    const planAMin = Math.max(4, Math.round(priceMin * 0.65));
+    const planAMax = Math.max(planAMin + 2, Math.round(priceMin * 0.9));
+    let planADesc = '1ページ最小構成＋スマホ対応＋メール通知でまず素早く公開';
+    let planBDesc = '選択中のご要望＋独自ドメイン・分析・強みを最大限に活かす本命構成';
+
+    if (data.projectType === 'video') {
+      planADesc = '支給素材のみでシンプル編集（1フォーマット・微調整2回まで）';
+      planBDesc = '演出・テロップ強化＋SNS用カットや撮影/複数比率まで対応';
+    } else if (data.projectType === 'both') {
+      planADesc = '1ページLP＋ショートPR動画のコンパクト同時スタート案';
+      planBDesc = '本格Webサイト＋PR動画＋顧客管理/解析まで一気通貫の本命案';
+    } else if (hasProFeature) {
+      planADesc = 'まずは見た目＋問い合わせメール通知のみ（管理画面/DBは後日追加）';
+      planBDesc = '自社更新管理画面・顧客DB＆CSV・解析まで揃えた維持費¥0プロ構成';
+    }
+
+    const planA = { priceText: `¥${planAMin}万〜¥${planAMax}万`, desc: planADesc };
+    const planB = { priceText: `¥${priceMin}万〜¥${priceMax}万`, desc: planBDesc };
+
     if (paidItems.length === 0) {
       paidItems.push('追加ページ作成・大幅な構成変更・3回目以降の修正');
     }
@@ -421,6 +445,8 @@
       stageNote: stageCfg.note,
       standardPriceText: `¥${stdMin}万 〜 ¥${stdMax}万`,
       priceRangeText: `¥${priceMin}万 〜 ¥${priceMax}万`,
+      planA,
+      planB,
       estimatedHoursMin: totalHours,
       estimatedHoursMax: hoursMax,
       hourlyText: `約 ¥${hourlyMin.toLocaleString()}〜¥${hourlyMax.toLocaleString()}/h`,
@@ -460,6 +486,10 @@
         cockpitMonitorBoxEl.style.display = 'none';
       }
     }
+    if (cockpitPlanAPriceEl) cockpitPlanAPriceEl.textContent = est.planA.priceText;
+    if (cockpitPlanADescEl) cockpitPlanADescEl.textContent = est.planA.desc;
+    if (cockpitPlanBPriceEl) cockpitPlanBPriceEl.textContent = est.planB.priceText;
+    if (cockpitPlanBDescEl) cockpitPlanBDescEl.textContent = est.planB.desc;
     if (cockpitFreeListEl) {
       cockpitFreeListEl.innerHTML = est.freeItems.map((i) => `<li>${escapeHtml(i)}</li>`).join('');
     }
@@ -553,8 +583,10 @@
 
     lines.push(
       '',
-      '## 参考試算（自動算出）',
-      `- 推奨プラン帯: ${data.estimate.planName}（参考レンジ: ${data.estimate.priceRangeText} / 約${data.estimate.estimatedHoursMin}〜${data.estimate.estimatedHoursMax}h）`,
+      '## 参考試算（自動算出・2パターン見積り案）',
+      `- 推奨プラン帯: ${data.estimate.planName}（ステージ: ${data.estimate.priceStageLabel} / 約${data.estimate.estimatedHoursMin}〜${data.estimate.estimatedHoursMax}h）`,
+      `- 【A案：シンプル最小】${data.estimate.planA.priceText}（${data.estimate.planA.desc}）`,
+      `- 【B案 ★おすすめ本命】${data.estimate.planB.priceText}（${data.estimate.planB.desc}）`,
       '',
       '```json',
       JSON.stringify(data, null, 2),
