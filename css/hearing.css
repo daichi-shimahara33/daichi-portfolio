@@ -1698,6 +1698,170 @@
   color: #FFFFFF;
 }
 
+/* Staff Passcode Gate Overlay */
+.h-staff-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background: radial-gradient(circle at 50% 25%, rgba(15, 82, 87, 0.45) 0%, #0B0E14 75%);
+  backdrop-filter: blur(18px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.h-staff-gate.is-locked {
+  display: flex;
+}
+
+.h-staff-gate-card {
+  width: 100%;
+  max-width: 410px;
+  background: #121820;
+  border: 1px solid rgba(224, 169, 109, 0.42);
+  border-radius: 18px;
+  padding: 30px 26px;
+  text-align: center;
+  color: #F0F6FC;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+}
+
+.h-staff-gate-title {
+  margin: 8px 0 8px;
+  font-size: 1.22rem;
+  font-weight: 900;
+  color: #fff;
+}
+
+.h-staff-gate-sub {
+  margin: 0 0 18px;
+  font-size: 0.82rem;
+  color: #9FB0C4;
+  line-height: 1.6;
+}
+
+.h-staff-gate-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.h-staff-gate-card .h-input {
+  background: #0B0E14;
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.h-staff-gate-err {
+  margin: 0;
+  color: #FF7875;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.h-staff-gate-client-link {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 0.8rem;
+  color: #E0A96D;
+  text-decoration: underline;
+}
+
+/* Pre-Submit Confirmation Modal */
+.h-modal-dialog-wide {
+  max-width: 620px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.h-confirm-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #E0A96D;
+  background: rgba(224, 169, 109, 0.16);
+  border: 1px solid rgba(224, 169, 109, 0.4);
+  padding: 2px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.hearing-body[data-hearing-theme="light"] .h-confirm-badge {
+  background: #FFF6E9;
+  color: #9A5E14;
+  border-color: #E3BE86;
+}
+
+.h-confirm-sub {
+  margin: 0 0 14px;
+  font-size: 0.82rem;
+  color: #93A2B6;
+}
+
+.hearing-body[data-hearing-theme="light"] .h-confirm-sub {
+  color: #546478;
+}
+
+.h-confirm-list {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  background: rgba(11, 14, 20, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.hearing-body[data-hearing-theme="light"] .h-confirm-list {
+  background: #F8FAFC;
+  border-color: #DCE3ED;
+}
+
+.h-confirm-row {
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hearing-body[data-hearing-theme="light"] .h-confirm-row {
+  border-bottom-color: #E2E8F0;
+}
+
+.h-confirm-row:last-child {
+  border-bottom: none;
+}
+
+.h-confirm-row dt {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #E0A96D;
+  margin-bottom: 2px;
+}
+
+.hearing-body[data-hearing-theme="light"] .h-confirm-row dt {
+  color: #9A5E14;
+}
+
+.h-confirm-row dd {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.h-confirm-actions,
+.h-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 /* Print / PDF Export Styles */
 @media print {
   .hearing-header,

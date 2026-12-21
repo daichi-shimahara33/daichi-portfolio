@@ -3652,7 +3652,7 @@
 
     if (btnCopyClientHearing) {
       btnCopyClientHearing.addEventListener('click', async () => {
-        const url = 'https://daichi-portfolio-lmgl.vercel.app/hearing.html?mode=client';
+        const url = 'https://daichi-portfolio-lmgl.vercel.app/hearing.html';
         await copyTextToClipboard(url);
         showToast('📩 お客様入力用ヒアリングURLをコピーしました！そのままLINEやDMに貼れます✨', 'success');
       });

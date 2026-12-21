@@ -18,7 +18,22 @@
   <link rel="stylesheet" href="css/hearing.css">
 </head>
 
-<body class="hearing-body" data-hearing-mode="staff" data-hearing-theme="light">
+<body class="hearing-body" data-hearing-mode="client" data-hearing-theme="light">
+
+  <!-- Staff Passcode Gate (shown ONLY on ?mode=staff when not yet unlocked) -->
+  <div class="h-staff-gate" id="staffPasscodeGate" aria-hidden="true">
+    <div class="h-staff-gate-card">
+      <span class="cockpit-badge">🔒 STAFF ONLY</span>
+      <h2 class="h-staff-gate-title">大智さん商談モード ロック解除</h2>
+      <p class="h-staff-gate-sub">想定時給・価格ステージ・商談カンペを保護しています。管理画面と同じパスコードを入力してください。</p>
+      <form id="staffGateForm" class="h-staff-gate-form">
+        <input type="password" id="staffGateInput" class="h-input" placeholder="パスコード（初期値: 3333）" autocomplete="current-password" required>
+        <p class="h-staff-gate-err" id="staffGateError" style="display: none;">パスコードが正しくありません</p>
+        <button type="submit" class="h-btn h-btn-gold h-btn-lg h-btn-full">商談モードを開く</button>
+      </form>
+      <a href="hearing.html" class="h-staff-gate-client-link">← お客様用ヒアリング画面へ戻る</a>
+    </div>
+  </div>
 
   <!-- Toast Notification -->
   <div id="hearingToast" class="hearing-toast" role="alert" aria-live="polite"></div>
@@ -680,6 +695,16 @@
                 </select>
               </div>
             </div>
+
+            <div class="h-field-group" style="margin-top: 14px;">
+              <label class="h-label" for="hDomainControl">🔑 ホームページURL（独自ドメイン）・サーバーの管理状況</label>
+              <select id="hDomainControl" class="h-select">
+                <option value="これから新しく取得したい（取得サポート希望）">これから新しく取得したい（サポート希望）</option>
+                <option value="すでに持っていて、管理画面のID・パスワードも手元にある">すでに持っていて、ログイン情報も手元にある</option>
+                <option value="持っているが、前の制作会社まかせ・ログイン情報がわからない">持っているが、前の業者まかせ・ログイン情報がわからない</option>
+                <option value="まだ未定（無料URLから始めたい・相談したい）">まだ未定（相談して決めたい）</option>
+              </select>
+            </div>
           </section>
 
           <!-- =========================================================
@@ -934,7 +959,7 @@
                 <span>次へ進む →</span>
               </button>
               <button type="submit" class="h-btn h-btn-gold h-btn-lg h-wizard-next-btn" id="btnClientSubmit" style="display: none;">
-                <span>✉️ この内容でヒアリングシートを送信する</span>
+                <span>👀 入力内容を確認して送信へ進む</span>
               </button>
               <p class="h-client-submit-note" id="clientSubmitNote">
                 ※ 途中でも「未定・おまかせ」のまま次へ進めます。スマホから約3分で入力完了します✨
@@ -1020,7 +1045,7 @@
               <span>🤖 AI自動HP生成プロンプトをコピー</span>
             </button>
             <button type="button" class="h-btn h-btn-outline h-btn-full" id="btnCopyClientUrlSide">
-              <span>📩 お客様入力URL（?mode=client）をコピー</span>
+              <span>📩 お客様入力URL（hearing.html）をコピー</span>
             </button>
           </div>
         </div>
@@ -1028,6 +1053,22 @@
 
     </div>
   </main>
+
+  <!-- Pre-Submit Confirmation Modal (Client Mode) -->
+  <div class="h-modal" id="hearingConfirmModal" aria-hidden="true">
+    <div class="h-modal-backdrop" id="hearingConfirmBackdrop"></div>
+    <div class="h-modal-dialog h-modal-dialog-wide" role="dialog" aria-modal="true" aria-labelledby="hearingConfirmTitle">
+      <button type="button" class="h-modal-close" id="hearingConfirmClose" aria-label="閉じる">✕</button>
+      <div class="h-confirm-badge">STEP 確認 // 最終チェック</div>
+      <h3 class="h-modal-title" id="hearingConfirmTitle">以下の内容で送信してよろしいですか？</h3>
+      <p class="h-confirm-sub">気になる点があれば「戻って修正する」からいつでも直せます。</p>
+      <dl class="h-confirm-list" id="hearingConfirmList"></dl>
+      <div class="h-confirm-actions">
+        <button type="button" class="h-btn h-btn-outline h-btn-lg" id="btnConfirmBack">← 戻って修正する</button>
+        <button type="button" class="h-btn h-btn-gold h-btn-lg" id="btnConfirmSubmit">🚀 この内容で正式に送信する</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Completion Modal (Client & Cloud Save) -->
   <div class="h-modal" id="hearingCompleteModal" aria-hidden="true">
@@ -1040,6 +1081,7 @@
         ご回答ありがとうございます。島原大智宛にメール通知およびデータベースへの保存が完了しました。24時間以内に構成案・お見積もりのご連絡を差し上げます。
       </p>
       <div class="h-modal-actions">
+        <button type="button" class="h-btn h-btn-outline" id="btnCopySubmittedReceipt">📋 送信内容の控えをコピー</button>
         <button type="button" class="h-btn h-btn-gold" id="hearingModalOk">閉じる</button>
       </div>
     </div>

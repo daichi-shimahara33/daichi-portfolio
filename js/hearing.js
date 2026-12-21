@@ -10,12 +10,15 @@
 
   const DRAFT_STORAGE_KEY = 'ds_hearing_staff_draft_v1';
   const THEME_STORAGE_KEY = 'ds_hearing_theme_v1';
+  const SESSION_AUTH_KEY = 'ds_admin_unlocked_v1';
+  const STAFF_PASSCODE = '3333';
   const CONTACT_API_URL = '/api/contact';
   const PRODUCTION_BASE_URL = 'https://daichi-portfolio-lmgl.vercel.app';
   const formLoadedAt = Date.now();
 
   const params = new URLSearchParams(window.location.search);
-  const isClientMode = params.get('mode') === 'client';
+  const isStaffMode = params.get('mode') === 'staff';
+  const isClientMode = !isStaffMode;
 
   // DOM References
   const bodyEl = document.body;
@@ -64,10 +67,22 @@
   const cockpitSalesTipEl = document.getElementById('cockpitSalesTip');
   let activePriceStage = 'monitor'; // 'monitor' | 'standard' | 'growth'
 
-  // Modal DOM
+  // Modal & Gate DOM
+  const staffGateEl = document.getElementById('staffPasscodeGate');
+  const staffGateFormEl = document.getElementById('staffGateForm');
+  const staffGateInputEl = document.getElementById('staffGateInput');
+  const staffGateErrorEl = document.getElementById('staffGateError');
+
+  const confirmModalEl = document.getElementById('hearingConfirmModal');
+  const confirmListEl = document.getElementById('hearingConfirmList');
+  const btnConfirmSubmit = document.getElementById('btnConfirmSubmit');
+  const btnConfirmBack = document.getElementById('btnConfirmBack');
+
   const completeModalEl = document.getElementById('hearingCompleteModal');
   const modalTitleEl = document.getElementById('hearingModalTitle');
   const modalDescEl = document.getElementById('hearingModalDesc');
+  const btnCopyReceiptEl = document.getElementById('btnCopySubmittedReceipt');
+  let lastSubmittedReceiptText = '';
 
   function showToast(message, isError = false) {
     if (!toastEl) return;
@@ -128,6 +143,34 @@
         const next = current === 'light' ? 'dark' : 'light';
         applyTheme(next);
         showToast(next === 'light' ? '☀️ 明るいモードに切り替えました' : '🌙 ダークモードに切り替えました');
+      });
+    }
+  }
+
+  function initStaffGate() {
+    if (!isStaffMode || !staffGateEl) return;
+    const isUnlocked = sessionStorage.getItem(SESSION_AUTH_KEY) === 'true';
+    if (!isUnlocked) {
+      staffGateEl.classList.add('is-locked');
+      staffGateEl.setAttribute('aria-hidden', 'false');
+      if (staffGateInputEl) setTimeout(() => staffGateInputEl.focus(), 80);
+    }
+
+    if (staffGateFormEl) {
+      staffGateFormEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = (staffGateInputEl && staffGateInputEl.value.trim()) || '';
+        if (code === STAFF_PASSCODE) {
+          sessionStorage.setItem(SESSION_AUTH_KEY, 'true');
+          staffGateEl.classList.remove('is-locked');
+          staffGateEl.setAttribute('aria-hidden', 'true');
+          if (staffGateErrorEl) staffGateErrorEl.style.display = 'none';
+          if (staffGateInputEl) staffGateInputEl.value = '';
+          showToast('🔓 大智さん商談モードを解除しました！');
+        } else {
+          if (staffGateErrorEl) staffGateErrorEl.style.display = 'block';
+          if (staffGateInputEl) staffGateInputEl.select();
+        }
       });
     }
   }
@@ -404,7 +447,8 @@
         ngNotes: getVal('hNgNotes') || '',
         features: selectedFeatures,
         photoPrep: getVal('hPhotoPrep'),
-        copyPrep: getVal('hCopyPrep')
+        copyPrep: getVal('hCopyPrep'),
+        domainControl: getVal('hDomainControl')
       },
       video: projectType === 'web' ? null : {
         videoType: getVal('hVideoType'),
@@ -492,6 +536,9 @@
     if (data.terms.operationPlan === 'support') {
       paidItems.push('公開後の月額保守・更新おまかせプラン（例: 月¥5,000〜¥15,000）');
     }
+    if (data.web && data.web.domainControl && data.web.domainControl.includes('わからない')) {
+      paidItems.push('⚠️ ドメイン・サーバー権限調査／移管サポート（着工前確認必須）');
+    }
 
     const hasProFeature = Boolean(data.web && data.web.features.some((f) => f.scope === 'pro'));
     // Base Standard (Stage 2) benchmark in 万円
@@ -572,7 +619,9 @@
     }
 
     let salesTip = 'ヒアリング後24時間以内に「デモ画面＋提案理由書」を見せると成約率が跳ね上がります！';
-    if (data.terms.operationPlan === 'support') {
+    if (data.web && data.web.domainControl && data.web.domainControl.includes('わからない')) {
+      salesTip = '⚠️ 地雷注意！前業者管理のドメイン移管は1〜3週間かかることがあります。着工前に「ドメイン管理会社・契約者名義」の確認を最優先で依頼しましょう！';
+    } else if (data.terms.operationPlan === 'support') {
       salesTip = '🔥 継続保守のチャンス！「制作後の写真差し替え・文言修正・アクセス報告を月¥5,000〜¥15,000でおまかせいただけます」と月額プランも合わせて提案しましょう！';
     } else if (hasProFeature) {
       salesTip = '「制作会社だと保守費が月2〜3万円かかるDB・更新機能を、Vercel＋Firebase無料枠で維持費ほぼ¥0で組めます」と伝えると強い武器になります！';
@@ -700,6 +749,7 @@
         `- 必要機能（バックエンド含む）: ${data.web.features.map((f) => f.name).join(' / ')}`,
         `- 写真素材: ${data.web.photoPrep}`,
         `- 文章作成: ${data.web.copyPrep}`,
+        `- ドメイン・サーバー管理状況: ${data.web.domainControl}`,
         ''
       );
     }
@@ -801,7 +851,8 @@
         `■ 競合・ライバル: ${data.web.competitor}`,
         `■ 参考サイト: ${data.web.referenceUrls}（好き: ${data.web.referenceLikes.join('・') || '未選択'}）`,
         `■ NG事項: ${[...data.web.ngItems, data.web.ngNotes].filter(Boolean).join(' / ') || '特になし'}`,
-        `■ 素材/文章: ${data.web.photoPrep} / ${data.web.copyPrep}`
+        `■ 素材/文章: ${data.web.photoPrep} / ${data.web.copyPrep}`,
+        `■ ドメイン管理: ${data.web.domainControl}`
       );
     }
     if (data.video) {
@@ -853,10 +904,84 @@
     }
   }
 
-  function openCompleteModal(title, desc) {
+  function buildClientReceiptText(data) {
+    const lines = [
+      '【制作ヒアリングシート 送信控え】',
+      `送信日時：${data.createdAtJst}`,
+      `制作ジャンル：${data.projectTypeLabel}`,
+      `業種タイプ：${data.personaLabel}`,
+      `貴社・チーム名：${data.client.org}`,
+      `ご担当者様：${data.client.name} 様`,
+      `メールアドレス：${data.client.email}`,
+      `連絡先/SNS：${data.client.sns}`,
+      `ゴール：${data.core.goals.join(' / ') || '未選択'}`,
+      `強み：${data.core.strengths.join(' ｜ ') || '未記入'}`
+    ];
+    if (data.web) {
+      lines.push(
+        `Web種別：${data.web.siteTypeLabel}`,
+        `デザイン方向性：${data.web.themeLabel}`,
+        `ドメイン管理：${data.web.domainControl}`
+      );
+    }
+    if (data.video) {
+      lines.push(`動画種別：${data.video.videoType}（${data.video.aspect} / ${data.video.duration}）`);
+    }
+    lines.push(
+      `ご予算帯：${data.terms.budget}`,
+      `ご希望納期：${data.terms.timeline}（固定日: ${data.terms.fixedDate}）`,
+      `その他ご要望：${data.terms.freeNotes}`
+    );
+    return lines.join('\n');
+  }
+
+  function openConfirmModal(data) {
+    if (!confirmModalEl || !confirmListEl) return;
+    const rows = [
+      { label: '制作ジャンル / 業種', value: `${data.projectTypeLabel}（${data.personaLabel}）` },
+      { label: 'お名前 / 貴社・チーム名', value: `${data.client.name} 様 / ${data.client.org}` },
+      { label: 'ご連絡先', value: `${data.client.email}（SNS・電話: ${data.client.sns}）` },
+      { label: '一番のゴール / 主な行動', value: `${data.core.goals.join('・') || '未選択'}\n→ ${data.core.primaryCta}` }
+    ];
+    if (data.web) {
+      rows.push({
+        label: 'Webサイト要件',
+        value: `${data.web.siteTypeLabel}\nデザイン：${data.web.themeLabel}\nドメイン管理：${data.web.domainControl}`
+      });
+    }
+    if (data.video) {
+      rows.push({
+        label: '動画要件',
+        value: `${data.video.videoType}（${data.video.aspect} / ${data.video.duration}）\nテイスト：${data.video.tone}`
+      });
+    }
+    rows.push({
+      label: 'ご予算帯 / 納期',
+      value: `${data.terms.budget} ／ ${data.terms.timeline}（固定日: ${data.terms.fixedDate}）`
+    });
+    if (data.terms.freeNotes && data.terms.freeNotes !== '特になし') {
+      rows.push({ label: 'その他ご要望', value: data.terms.freeNotes });
+    }
+
+    confirmListEl.innerHTML = rows
+      .map((r) => `<div class="h-confirm-row"><dt>${escapeHtml(r.label)}</dt><dd>${escapeHtml(r.value)}</dd></div>`)
+      .join('');
+
+    confirmModalEl.classList.add('is-open');
+    confirmModalEl.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeConfirmModal() {
+    if (!confirmModalEl) return;
+    confirmModalEl.classList.remove('is-open');
+    confirmModalEl.setAttribute('aria-hidden', 'true');
+  }
+
+  function openCompleteModal(title, desc, showReceiptBtn = false) {
     if (!completeModalEl) return;
     if (modalTitleEl) modalTitleEl.textContent = title;
     if (modalDescEl) modalDescEl.textContent = desc;
+    if (btnCopyReceiptEl) btnCopyReceiptEl.style.display = showReceiptBtn ? 'inline-flex' : 'none';
     completeModalEl.classList.add('is-open');
     completeModalEl.setAttribute('aria-hidden', 'false');
   }
@@ -907,14 +1032,19 @@
       }
 
       if (isStaffRecord) {
+        lastSubmittedReceiptText = '';
         openCompleteModal(
           '商談ヒアリング記録をDB＆メールへ保存しました！',
-          'Cloud Firestore（管理画面の「📥 お問い合わせ管理」）と Gmail への控え送信が完了しました。続けて「🤖 AI自動HP生成用にコピー」からデモページ作成も進められます！'
+          'Cloud Firestore（管理画面の「📥 お問い合わせ管理」）と Gmail への控え送信が完了しました。続けて「🤖 AI自動HP生成用にコピー」からデモページ作成も進められます！',
+          false
         );
       } else {
+        closeConfirmModal();
+        lastSubmittedReceiptText = buildClientReceiptText(data);
         openCompleteModal(
           'ヒアリングシートを送信しました！',
-          'ご回答ありがとうございます。島原大智宛にメール通知およびデータベースへの保存が完了しました。内容を確認のうえ24時間以内にご連絡いたします！'
+          'ご回答ありがとうございます。島原大智宛にメール通知およびデータベースへの保存が完了しました。内容を確認のうえ24時間以内にご連絡いたします！',
+          true
         );
       }
     } catch (err) {
@@ -1014,9 +1144,31 @@
     formEl.addEventListener('submit', (e) => {
       e.preventDefault();
       if (isClientMode) {
-        submitToCloud(false, document.getElementById('btnClientSubmit'));
+        if (!validateClientStep1()) {
+          clientWizardStep = 1;
+          renderClientWizard(true);
+          return;
+        }
+        openConfirmModal(collectHearingData());
       }
     });
+
+    if (btnConfirmSubmit) {
+      btnConfirmSubmit.addEventListener('click', () => {
+        submitToCloud(false, btnConfirmSubmit);
+      });
+    }
+    ['btnConfirmBack', 'hearingConfirmClose', 'hearingConfirmBackdrop'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', closeConfirmModal);
+    });
+    if (btnCopyReceiptEl) {
+      btnCopyReceiptEl.addEventListener('click', async () => {
+        if (!lastSubmittedReceiptText) return;
+        const ok = await copyToClipboard(lastSubmittedReceiptText);
+        if (ok) showToast('📋 送信内容の控えをコピーしました！メモやLINEに貼って保管できます✨');
+      });
+    }
 
     // Copy AI Brief buttons (top, bottom, cockpit)
     ['btnCopyAiBriefTop', 'btnCopyAiBriefBottom', 'btnCopyAiBriefSide'].forEach((id) => {
@@ -1034,15 +1186,15 @@
       });
     });
 
-    // Copy Client URL (?mode=client)
+    // Copy Clean Client URL (default hearing.html = client mode!)
     ['btnCopyClientUrl', 'btnCopyClientUrlSide'].forEach((id) => {
       const btn = document.getElementById(id);
       if (!btn) return;
       btn.addEventListener('click', async () => {
-        const clientUrl = `${PRODUCTION_BASE_URL}/hearing.html?mode=client`;
+        const clientUrl = `${PRODUCTION_BASE_URL}/hearing.html`;
         const ok = await copyToClipboard(clientUrl);
         if (ok) {
-          showToast('📩 お客様入力用URLをコピーしました！そのままLINEやDMで送れます✨');
+          showToast('📩 お客様入力用URL（hearing.html）をコピーしました！そのままLINEやDMで送れます✨');
         } else {
           showToast('URLのコピーに失敗しました', true);
         }
@@ -1163,6 +1315,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     applyModeUI();
+    initStaffGate();
     restoreStaffDraft();
     initEvents();
     refreshAll();
