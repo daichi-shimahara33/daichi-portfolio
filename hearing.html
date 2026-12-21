@@ -765,6 +765,24 @@
               <label class="h-label" for="hVideoMust">必ず入れたい内容（名前・背番号・メッセージ・ロゴ・希望曲など）</label>
               <textarea id="hVideoMust" rows="3" class="h-textarea" placeholder="例: 卒団生12名の名前と背番号、保護者からの一言メッセージ、最後にチームロゴを表示したい"></textarea>
             </div>
+
+            <div class="h-benchmark-box" style="margin-top: 14px;">
+              <div class="h-field-group">
+                <label class="h-label" for="hVideoRefUrls">✨「こんな雰囲気にしたい！」参考動画URL・チャンネル（YouTube / Instagram 等・任意）</label>
+                <input type="text" id="hVideoRefUrls" class="h-input" placeholder="例: https://youtu.be/... や「〇〇のチームPVみたいなテンポ・雰囲気」">
+              </div>
+              <div class="h-field-group">
+                <label class="h-label">🚫 動画で避けたいこと（NG事項・複数選択OK）</label>
+                <div class="h-chip-grid">
+                  <label class="h-chip"><input type="checkbox" name="videoNgItems" value="顔出しNG・一部ぼかし希望"><span>顔出しNG・ぼかし希望</span></label>
+                  <label class="h-chip"><input type="checkbox" name="videoNgItems" value="派手すぎ・チカチカ演出はNG"><span>派手すぎ・チカチカ演出NG</span></label>
+                  <label class="h-chip"><input type="checkbox" name="videoNgItems" value="文字（テロップ）が多すぎるのはNG"><span>文字が多すぎるのはNG</span></label>
+                  <label class="h-chip"><input type="checkbox" name="videoNgItems" value="しんみりしすぎはNG（明るく元気に）"><span>しんみりしすぎNG（明るく）</span></label>
+                  <label class="h-chip"><input type="checkbox" name="videoNgItems" value="SNS・ネット公開はNG（会場・身内限定）"><span>ネット公開NG（身内限定）</span></label>
+                </div>
+                <input type="text" id="hVideoNgNotes" class="h-input" style="margin-top: 8px;" placeholder="その他動画のNGメモ（例: 特定のロゴや他校名は映さないでほしい 等・任意）">
+              </div>
+            </div>
           </section>
 
           <!-- =========================================================
@@ -828,7 +846,7 @@
               </div>
             </div>
 
-            <div class="h-field-group" style="margin-top: 16px;">
+            <div class="h-field-group" id="webOpsFieldGroup" style="margin-top: 16px;">
               <label class="h-label">🔄 サイト公開後の「更新・運用」イメージ</label>
               <div class="h-radio-cards h-cols-3">
                 <label class="h-choice-card is-selected">

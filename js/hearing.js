@@ -28,6 +28,7 @@
   const secWebEl = document.getElementById('sec-web');
   const secVideoEl = document.getElementById('sec-video');
   const secTermsEl = document.getElementById('sec-terms');
+  const webOpsFieldGroupEl = document.getElementById('webOpsFieldGroup');
 
   // Client Wizard DOM
   const wizardStepLabelEl = document.getElementById('wizardStepLabel');
@@ -227,6 +228,22 @@
     if (secVideoEl) {
       secVideoEl.classList.toggle('is-hidden', type === 'web');
     }
+    if (webOpsFieldGroupEl) {
+      webOpsFieldGroupEl.classList.toggle('is-hidden', type === 'video');
+    }
+
+    const step3Pill = document.querySelector('[data-wizard-jump="3"]');
+    if (step3Pill) {
+      step3Pill.textContent = type === 'video' ? '3. 動画詳細' : type === 'both' ? '3. Web＆動画' : '3. サイト詳細';
+    }
+    if (isClientMode && clientWizardStep === 3 && wizardStepLabelEl) {
+      wizardStepLabelEl.textContent =
+        type === 'video'
+          ? 'STEP 3 / 4：動画・記念ムービーの詳細'
+          : type === 'both'
+            ? 'STEP 3 / 4：Webサイト ＆ 動画の詳細'
+            : 'STEP 3 / 4：Webサイトの詳細';
+    }
   }
 
   /* =========================================================================
@@ -268,7 +285,20 @@
     if (secVideoEl) secVideoEl.classList.toggle('is-wizard-hidden', step !== 3);
     if (secTermsEl) secTermsEl.classList.toggle('is-wizard-hidden', step !== 4);
 
-    if (wizardStepLabelEl) wizardStepLabelEl.textContent = meta.title;
+    if (wizardStepLabelEl) {
+      if (step === 3) {
+        const typeRadio = getCheckedRadio('projectType');
+        const type = typeRadio ? typeRadio.value : 'web';
+        wizardStepLabelEl.textContent =
+          type === 'video'
+            ? 'STEP 3 / 4：動画・記念ムービーの詳細'
+            : type === 'both'
+              ? 'STEP 3 / 4：Webサイト ＆ 動画の詳細'
+              : 'STEP 3 / 4：Webサイトの詳細';
+      } else {
+        wizardStepLabelEl.textContent = meta.title;
+      }
+    }
     if (wizardEtaLabelEl) wizardEtaLabelEl.textContent = meta.eta;
     if (wizardFillEl) wizardFillEl.style.width = `${meta.pct}%`;
 
@@ -383,7 +413,10 @@
         tone: getVal('hVideoTone'),
         shoot: getVal('hVideoShoot'),
         bgm: getVal('hVideoBgm'),
-        mustInclude: getVal('hVideoMust') || '特になし（要相談）'
+        mustInclude: getVal('hVideoMust') || '特になし（要相談）',
+        referenceUrls: getVal('hVideoRefUrls') || 'なし（プロ提案希望）',
+        ngItems: getCheckedValues('videoNgItems'),
+        ngNotes: getVal('hVideoNgNotes') || ''
       },
       terms: {
         budget: getVal('hBudget'),
@@ -391,8 +424,8 @@
         approver: getVal('hApprover'),
         fixedDate: getVal('hFixedDate') || '特になし',
         freeNotes: getVal('hFreeNotes') || '特になし',
-        operationPlan,
-        operationPlanLabel,
+        operationPlan: projectType === 'video' ? null : operationPlan,
+        operationPlanLabel: projectType === 'video' ? '' : operationPlanLabel,
         promises: getCheckedValues('promises')
       },
       staffPrivateMemo: isClientMode ? '' : getVal('hStaffPrivateMemo')
@@ -681,6 +714,8 @@
         `- 撮影・素材: ${data.video.shoot}`,
         `- 公開先＆BGM: ${data.video.bgm}`,
         `- 必須要素: ${data.video.mustInclude}`,
+        `- 参考動画・イメージ: ${data.video.referenceUrls}`,
+        `- 動画のNG事項: ${[...data.video.ngItems, data.video.ngNotes].filter(Boolean).join(' / ') || '特になし'}`,
         ''
       );
     }
@@ -690,7 +725,7 @@
       `- ご予算帯: ${data.terms.budget}`,
       `- 希望納期: ${data.terms.timeline}（固定日: ${data.terms.fixedDate}）`,
       `- 最終確認・決裁者: ${data.terms.approver}`,
-      `- 公開後の運用イメージ: ${data.terms.operationPlanLabel}`,
+      ...(data.terms.operationPlanLabel ? [`- 公開後の運用イメージ: ${data.terms.operationPlanLabel}`] : []),
       `- その他ご要望: ${data.terms.freeNotes}`
     );
 
@@ -772,10 +807,14 @@
     if (data.video) {
       msgLines.push(
         `■ BGM/公開: ${data.video.bgm}`,
-        `■ 動画必須要素: ${data.video.mustInclude}`
+        `■ 動画必須要素: ${data.video.mustInclude}`,
+        `■ 参考動画: ${data.video.referenceUrls}`,
+        `■ 動画NG事項: ${[...data.video.ngItems, data.video.ngNotes].filter(Boolean).join(' / ') || '特になし'}`
       );
     }
-    msgLines.push(`■ 公開後の運用: ${data.terms.operationPlanLabel}`);
+    if (data.terms.operationPlanLabel) {
+      msgLines.push(`■ 公開後の運用: ${data.terms.operationPlanLabel}`);
+    }
     msgLines.push(`■ その他ご要望: ${data.terms.freeNotes}`);
     if (isStaffRecord && data.staffPrivateMemo) {
       msgLines.push(`■ 商談メモ（非公開）: ${data.staffPrivateMemo}`);
@@ -906,7 +945,7 @@
       const checked = getCheckedRadio(name);
       if (checked) state.radios[name] = checked.value;
     });
-    ['goals', 'pains', 'webSections', 'webFeatures', 'refLikes', 'ngItems', 'promises'].forEach((name) => {
+    ['goals', 'pains', 'webSections', 'webFeatures', 'refLikes', 'ngItems', 'videoNgItems', 'promises'].forEach((name) => {
       state.checkboxes[name] = getCheckedValues(name);
     });
     try {
