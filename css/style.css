@@ -5723,6 +5723,52 @@ button {
   box-shadow: 0 14px 28px rgba(37, 99, 235, 0.5);
 }
 
+/* ヒアリング枠と30秒かんたんフォームの使い分け区切り見出し */
+.quick-form-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 6px 0 22px;
+}
+
+.quick-form-divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(224, 169, 109, 0.4), transparent);
+}
+
+.quick-form-divider-pill {
+  display: inline-block;
+  padding: 8px 18px;
+  border-radius: var(--radius-full);
+  background: rgba(224, 169, 109, 0.12);
+  border: 1px solid rgba(224, 169, 109, 0.42);
+  color: #F3D1A5;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .quick-form-divider {
+    gap: 8px;
+    margin: 4px 0 18px;
+  }
+
+  .quick-form-divider-line {
+    display: none;
+  }
+
+  .quick-form-divider-pill {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+  }
+}
+
 @media (max-width: 768px) {
   .subpage-bridge-card.bridge-card-hearing {
     flex-direction: column;
