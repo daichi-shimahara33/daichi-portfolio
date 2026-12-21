@@ -84,14 +84,21 @@ description: >-
   - 主CTA（お問い合わせ／無料相談／体験申込）のデモモーダル（送信を押すとプレビュー完了メッセージが出る）
   - **「📋 提案理由ガイド ON/OFF」トグルボタン**（画面右下に控えめに配置。デフォルトOFFでお客様に純粋な完成イメージを見せられ、大智さんがONにすると各セクションに「なぜここにこれを置いたか」の吹き出しバッジが表示され、商談プレゼンの武器になる！）
 
+### 成果物 C: `demos/<YYYYMMDD>-<slug>/estimate.html` ＆ **`estimate.pdf`**（そのまま送れるA4正式見積書PDF）
+1. [resources/estimate-template.html](./resources/estimate-template.html) と [references/estimate-and-contract-guide.md](./references/estimate-and-contract-guide.md) をもとに、案件内容・金額（A案 vs B案・モニター/通常価格）・内訳・無料/有料範囲を埋め込んだ `demos/<YYYYMMDD>-<slug>/estimate.html` を作成する。
+2. 続けて以下コマンドで A4・2ページの綺麗なPDFへ自動変換する：
+   `node .agents/skills/client-hp-generator/scripts/render-pdf.mjs demos/<YYYYMMDD>-<slug>/estimate.html demos/<YYYYMMDD>-<slug>/estimate.pdf`
+3. 生成した `estimate.pdf` を `read_file` で目視確認し、ページ溢れ・文字切れがないことを確認する。
+
 ---
 
 ## Step 4: 動作確認と大智さんへの報告
 
 1. 別JSファイルがある場合は `node --check` で構文エラーゼロを確認する。
-2. 可能な場合はブラウザまたはヘッドレスレンダリングで崩れがないか確認する。
+2. `estimate.pdf` のレイアウト・余白を `read_file` で目視確認する。
 3. 報告では以下を簡潔かつわかりやすく伝える：
    - 取得したヒアリング案件の要約（誰の・どのモードの入力か）
-   - 作成した [proposal.md](file://...) と [index.html](file://...) へのクリック可能なリンク
+   - 作成した [proposal.md](file://...)・[estimate.pdf](file://...)・[index.html](file://...) へのクリック可能なリンク
    - 試作デモHPをブラウザですぐ開く方法（またはプレビュー案内）
+   - お客様へそのまま送れる送付文（[estimate-and-contract-guide.md](./references/estimate-and-contract-guide.md) 準拠）
    - 今回「未記入」だったため仮案で補完したポイント＆次回確認すべき質問

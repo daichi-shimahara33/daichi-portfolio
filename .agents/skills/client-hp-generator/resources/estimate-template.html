@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>御見積書｜{{CLIENT_ORG}} 様</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      width: 210mm;
+      height: 297mm;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 10.5mm 14mm 9.5mm;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      page-break-after: always;
+      overflow: hidden;
+    }
+    .page:last-child { page-break-after: auto; }
+
+    @media screen {
+      body { padding: 18px 0; }
+      .page { box-shadow: 0 10px 34px rgba(15, 23, 42, 0.16); margin-bottom: 20px; }
+    }
+
+    /* Top Accent Bar */
+    .top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5mm;
+      background: linear-gradient(90deg, #0f172a 0%, #1d4ed8 65%, #e0a96d 100%);
+    }
+
+    /* Header */
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 3.5mm;
+      margin-bottom: 4mm;
+    }
+    .doc-title-en {
+      font-family: 'Inter', sans-serif;
+      font-size: 8pt;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: #1d4ed8;
+      margin-bottom: 1.5mm;
+    }
+    .doc-title-jp {
+      font-size: 20pt;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      margin: 0;
+      color: #0f172a;
+      line-height: 1.15;
+    }
+    .doc-meta {
+      text-align: right;
+      font-size: 8.5pt;
+      line-height: 1.55;
+      color: #475569;
+    }
+    .doc-meta strong { color: #0f172a; }
+
+    /* Client & Issuer Row */
+    .parties-row {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 6mm;
+      margin-bottom: 4mm;
+    }
+    .client-box {
+      border-left: 3.5px solid #1d4ed8;
+      padding-left: 4mm;
+    }
+    .client-name {
+      font-size: 13.5pt;
+      font-weight: 900;
+      margin: 0 0 1.5mm;
+      color: #0f172a;
+    }
+    .project-name {
+      font-size: 9pt;
+      color: #334155;
+      margin: 0 0 2mm;
+      font-weight: 700;
+    }
+    .client-note {
+      font-size: 8pt;
+      color: #64748b;
+      margin: 0;
+      line-height: 1.5;
+    }
+    .issuer-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 3.2mm 4mm;
+      font-size: 8pt;
+      line-height: 1.55;
+      color: #334155;
+    }
+    .issuer-brand {
+      font-size: 9pt;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 0.8mm;
+      white-space: nowrap;
+    }
+    .issuer-brand span { color: #1d4ed8; font-family: 'Inter', sans-serif; }
+
+    /* Section Heading */
+    .sec-label {
+      display: flex;
+      align-items: center;
+      gap: 2.5mm;
+      font-size: 9.5pt;
+      font-weight: 900;
+      color: #0f172a;
+      margin: 0 0 2.8mm;
+    }
+    .sec-num {
+      background: #0f172a;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 7.5pt;
+      font-weight: 800;
+      padding: 0.7mm 2.2mm;
+      border-radius: 4px;
+    }
+
+    /* A/B 2-Pattern Cards */
+    .ab-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4mm;
+      margin-bottom: 4mm;
+    }
+    .plan-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 3.2mm 4mm;
+      background: #ffffff;
+      position: relative;
+    }
+    .plan-card.is-recommended {
+      border: 2px solid #1d4ed8;
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 42%);
+    }
+    .plan-badge {
+      display: inline-block;
+      font-size: 7.5pt;
+      font-weight: 800;
+      padding: 0.8mm 2.6mm;
+      border-radius: 999px;
+      margin-bottom: 1.5mm;
+    }
+    .plan-badge-a { background: #f1f5f9; color: #334155; }
+    .plan-badge-b { background: #1d4ed8; color: #ffffff; }
+    .plan-title {
+      font-size: 11pt;
+      font-weight: 900;
+      margin: 0 0 1.5mm;
+      color: #0f172a;
+    }
+    .plan-anchor {
+      font-size: 8pt;
+      color: #64748b;
+      text-decoration: line-through;
+      margin: 0;
+    }
+    .plan-price {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      font-size: 16pt;
+      font-weight: 900;
+      color: #1d4ed8;
+      margin: 0.5mm 0 2mm;
+      line-height: 1.2;
+    }
+    .plan-card:not(.is-recommended) .plan-price { color: #0f172a; }
+    .plan-price small { font-size: 8pt; font-weight: 700; color: #475569; }
+    .plan-summary {
+      font-size: 8pt;
+      color: #334155;
+      margin: 0 0 2mm;
+      line-height: 1.5;
+    }
+    .plan-points {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 7.8pt;
+      color: #1e293b;
+      line-height: 1.55;
+    }
+    .plan-points li::before {
+      content: '✓ ';
+      color: #1d4ed8;
+      font-weight: 900;
+    }
+
+    /* Breakdown Table */
+    table.breakdown {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.2pt;
+      margin-bottom: 4mm;
+    }
+    table.breakdown thead th {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 2.2mm 3mm;
+      text-align: left;
+      font-weight: 700;
+      font-size: 8pt;
+    }
+    table.breakdown thead th.col-price { text-align: right; width: 27%; }
+    table.breakdown thead th.col-item { width: 27%; }
+    table.breakdown tbody td {
+      padding: 1.8mm 2.8mm;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+      line-height: 1.4;
+      color: #1e293b;
+    }
+    table.breakdown tbody tr:nth-child(even) td { background: #f8fafc; }
+    table.breakdown tbody td.col-item { font-weight: 700; color: #0f172a; }
+    table.breakdown tbody td.col-price {
+      text-align: right;
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    table.breakdown tfoot td {
+      padding: 2.3mm 2.8mm;
+      background: #eff6ff;
+      border-top: 2px solid #1d4ed8;
+      border-bottom: 2px solid #1d4ed8;
+      font-weight: 900;
+      color: #0f172a;
+      font-size: 9pt;
+    }
+    table.breakdown tfoot td.col-price {
+      text-align: right;
+      color: #1d4ed8;
+      font-size: 10.2pt;
+      white-space: nowrap;
+    }
+    .tag-free {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 7pt;
+      font-weight: 800;
+      padding: 0.4mm 1.8mm;
+      border-radius: 4px;
+    }
+
+    /* Highlight Banner (USP) */
+    .usp-strip {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      padding: 3mm 4mm;
+      font-size: 8pt;
+      color: #14532d;
+      line-height: 1.55;
+      margin-bottom: 3.5mm;
+    }
+    .usp-strip strong { color: #166534; }
+
+    /* Monitor Condition Box */
+    .monitor-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      padding: 2.8mm 4mm;
+      font-size: 7.9pt;
+      color: #78350f;
+      line-height: 1.5;
+    }
+
+    /* Page 2 Layout */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3mm;
+      margin-bottom: 4.2mm;
+    }
+    .flow-step {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-top: 3px solid #1d4ed8;
+      border-radius: 8px;
+      padding: 3mm 3.2mm;
+    }
+    .flow-step-num {
+      font-family: 'Inter', sans-serif;
+      font-size: 7.5pt;
+      font-weight: 800;
+      color: #1d4ed8;
+      margin-bottom: 1mm;
+    }
+    .flow-step-title {
+      font-size: 8.8pt;
+      font-weight: 900;
+      color: #0f172a;
+      margin: 0 0 1.2mm;
+    }
+    .flow-step-desc {
+      font-size: 7.6pt;
+      color: #475569;
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .two-col-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4mm;
+      margin-bottom: 4.2mm;
+    }
+    .info-panel {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 3.8mm 4.2mm;
+      background: #ffffff;
+    }
+    .info-panel h4 {
+      margin: 0 0 2mm;
+      font-size: 9pt;
+      font-weight: 900;
+      color: #0f172a;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 1.5mm;
+    }
+    .info-panel ul {
+      margin: 0;
+      padding-left: 4mm;
+      font-size: 8pt;
+      color: #334155;
+      line-height: 1.6;
+    }
+    .info-panel li { margin-bottom: 1mm; }
+
+    .promise-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.8mm;
+      margin-bottom: 4.2mm;
+    }
+    .promise-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 2.8mm 3.6mm;
+      font-size: 7.9pt;
+      line-height: 1.5;
+      color: #334155;
+    }
+    .promise-item strong {
+      display: block;
+      color: #0f172a;
+      font-size: 8.4pt;
+      margin-bottom: 0.6mm;
+    }
+
+    .payment-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8pt;
+      margin-bottom: 4.2mm;
+    }
+    .payment-table th, .payment-table td {
+      padding: 2.1mm 3mm;
+      border: 1px solid #e2e8f0;
+      text-align: left;
+      line-height: 1.45;
+    }
+    .payment-table th {
+      width: 28%;
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 800;
+    }
+
+    .sign-box {
+      border: 1.5px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 4mm 5mm;
+      background: #f8fafc;
+      font-size: 8.2pt;
+      color: #334155;
+      line-height: 1.6;
+    }
+    .sign-box strong { color: #0f172a; }
+
+    .page-footer {
+      margin-top: auto;
+      padding-top: 3mm;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.5pt;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <!-- PAGE 1: 正式お見積書（A/B比較＋詳細内訳） -->
+  <div class="page">
+    <div class="top-bar"></div>
+
+    <header class="doc-header">
+      <div>
+        <div class="doc-title-en">ESTIMATE // 2-PATTERN PROPOSAL</div>
+        <h1 class="doc-title-jp">御 見 積 書</h1>
+      </div>
+      <div class="doc-meta">
+        <div>見積番号：<strong>{{ESTIMATE_NO}}</strong></div>
+        <div>発行日：<strong>{{ISSUE_DATE}}</strong></div>
+        <div>有効期限：発行日より30日間</div>
+      </div>
+    </header>
+
+    <div class="parties-row">
+      <div class="client-box">
+        <div class="client-name">{{CLIENT_NAME_LINE}}</div>
+        <div class="project-name">件名：{{PROJECT_TITLE}}</div>
+        <p class="client-note">
+          下記の通り、2パターンのご提案お見積りを申し上げます。<br />
+          ご要望・ご予算に合わせて柔軟に調整可能ですので、お気軽にご相談ください。
+        </p>
+      </div>
+      <div class="issuer-box">
+        <div class="issuer-brand">島原 大智 <span>// DAICHI SHIMAHARA #33</span></div>
+        <div>Webサイト制作・映像クリエイター</div>
+        <div>ポートフォリオ：daichi-portfolio-lmgl.vercel.app</div>
+        <div>ご連絡：LINE / メール / Instagram DM にて迅速対応</div>
+      </div>
+    </div>
+
+    <div class="sec-label"><span class="sec-num">01</span> 2パターンお見積り比較（ご希望に合わせてお選びいただけます）</div>
+    <div class="ab-grid">
+      <div class="plan-card">
+        <span class="plan-badge plan-badge-a">A案｜シンプル最速スタート</span>
+        <div class="plan-title">{{PLAN_A_TITLE}}</div>
+        <div class="plan-anchor">通常プロ価格：{{PLAN_A_STD_PRICE}}</div>
+        <div class="plan-price">{{PLAN_A_PRICE}} <small>（税別目安）</small></div>
+        <p class="plan-summary">{{PLAN_A_SUMMARY}}</p>
+        <ul class="plan-points">
+          {{PLAN_A_POINTS}}
+        </ul>
+      </div>
+
+      <div class="plan-card is-recommended">
+        <span class="plan-badge plan-badge-b">B案｜★おすすめ本命プラン</span>
+        <div class="plan-title">{{PLAN_B_TITLE}}</div>
+        <div class="plan-anchor">通常プロ価格：{{PLAN_B_STD_PRICE}}</div>
+        <div class="plan-price">{{PLAN_B_PRICE}} <small>（税別目安）</small></div>
+        <p class="plan-summary">{{PLAN_B_SUMMARY}}</p>
+        <ul class="plan-points">
+          {{PLAN_B_POINTS}}
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec-label"><span class="sec-num">02</span> おすすめ「B案」お見積り内訳（{{STAGE_LABEL}}）</div>
+    <table class="breakdown">
+      <thead>
+        <tr>
+          <th class="col-item">項目</th>
+          <th>制作・対応内容</th>
+          <th class="col-price">金額目安</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{BREAKDOWN_ROWS}}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2">B案 お見積り合計目安（{{STAGE_LABEL}}）</td>
+          <td class="col-price">{{PLAN_B_PRICE}}（税別）</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="usp-strip">
+      <strong>💡 公開後の維持費が「ほぼ ¥0」になる安心設計：</strong>
+      一般的な制作会社では毎月1〜3万円（年間12〜36万円）のサーバー・保守管理費がかかりますが、本ご提案は最新のクラウド構成を採用するため、<strong>毎月の固定維持費は ¥0</strong>！お客様にご負担いただくのは、独自ドメイン代（年間 約¥1,500〜¥2,000・お客様名義）のみです。
+    </div>
+
+    <div class="monitor-box">
+      <strong>🌱 先着モニター特別価格の適用条件（1〜3社限定・通常価格より約40%OFF）：</strong>
+      ①完成サイト（動画）を制作実績として掲載OK　②公開・納品後に簡単なご感想（2〜3行）を1件いただけること。
+      （※実績非公開をご希望の場合は通常プロ価格にて承ります）
+    </div>
+
+    <footer class="page-footer">
+      <span>DAICHI SHIMAHARA #33 // 制作お見積書</span>
+      <span>1 / 2 ページ</span>
+    </footer>
+  </div>
+
+  <!-- PAGE 2: 進行スケジュール・お支払い条件・安心のお約束 -->
+  <div class="page">
+    <div class="top-bar"></div>
+
+    <header class="doc-header">
+      <div>
+        <div class="doc-title-en">WORKFLOW &amp; TERMS // 安心の制作ルール</div>
+        <h2 class="doc-title-jp" style="font-size:14.2pt; letter-spacing:0.06em; white-space:nowrap;">進行スケジュール ＆ お支払いのご案内</h2>
+      </div>
+      <div class="doc-meta">
+        <div>見積番号：<strong>{{ESTIMATE_NO}}</strong></div>
+        <div>想定制作期間：<strong>{{TIMELINE_TEXT}}</strong></div>
+      </div>
+    </header>
+
+    <div class="sec-label"><span class="sec-num">03</span> ご発注から公開・納品までの4ステップ</div>
+    <div class="flow-grid">
+      <div class="flow-step">
+        <div class="flow-step-num">STEP 01</div>
+        <div class="flow-step-title">ご発注・着手金</div>
+        <p class="flow-step-desc">プラン決定後、LINEまたはメールでご発注連絡。着手金確認後に制作スタートします。</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">STEP 02</div>
+        <div class="flow-step-title">素材共有・構成確定</div>
+        <p class="flow-step-desc">お写真・ロゴ・不足項目を共有いただき、本番用の文章と構成を最終確定します。</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">STEP 03</div>
+        <div class="flow-step-title">テスト確認・調整</div>
+        <p class="flow-step-desc">実際のスマホ・PCで動くテストURLを共有。細かい修正調整（2回まで無料）を実施。</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">STEP 04</div>
+        <div class="flow-step-title">本番公開・納品</div>
+        <p class="flow-step-desc">独自ドメイン接続・メール通知テスト・検索登録を完了し正式公開。残金をお振込みいただきます。</p>
+      </div>
+    </div>
+
+    <div class="sec-label"><span class="sec-num">04</span> 料金に含まれる範囲 ＆ 別途オプションの明確な線引き</div>
+    <div class="two-col-info">
+      <div class="info-panel">
+        <h4>✅ 基本料金に含まれるもの（追加費なし）</h4>
+        <ul>
+          {{FREE_SCOPE_LIST}}
+        </ul>
+      </div>
+      <div class="info-panel">
+        <h4>📌 別途お見積りとなるもの（必要な場合のみ）</h4>
+        <ul>
+          {{PAID_SCOPE_LIST}}
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec-label"><span class="sec-num">05</span> お支払い条件・ご契約ルール</div>
+    <table class="payment-table">
+      <tbody>
+        <tr>
+          <th>お支払いタイミング</th>
+          <td><strong>着手金 50%（制作開始前）＋ 残金 50%（公開・納品後7日以内）</strong><br />※銀行振込（振込先口座はご発注確定後に別途ご案内いたします／振込手数料はお客様ご負担）</td>
+        </tr>
+        <tr>
+          <th>修正対応について</th>
+          <td>初稿確認〜公開前のデザイン・文言の微調整は <strong>2回まで無料</strong> で対応いたします。大幅な構成変更や3回目以降は、作業前に必ず金額をお伝えしてから進めます。</td>
+        </tr>
+        <tr>
+          <th>キャンセル・納期変動</th>
+          <td>お写真やご確認のご連絡が遅れた場合、その日数分だけ公開予定日を調整させていただきます。制作開始後の途中キャンセルは、実施済み作業分のみ精算となります。</td>
+        </tr>
+        <tr>
+          <th>所有権・ドメイン名義</th>
+          <td>残金のご入金完了後、制作物の利用権をお客様へ引き渡します。独自ドメインはお客様名義で取得サポートするため、将来もご自由に管理いただけます。</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="sec-label"><span class="sec-num">06</span> お客様への4つの安心お約束</div>
+    <div class="promise-grid">
+      <div class="promise-item">
+        <strong>1. 専門用語は使いません</strong>
+        難しいIT用語を並べることはせず、実際の画面をお見せしながらわかりやすくご説明します。
+      </div>
+      <div class="promise-item">
+        <strong>2. 勝手な追加請求ゼロ</strong>
+        追加費用が発生する作業は、必ず事前に金額をご提示し、ご納得いただいてから着手します。
+      </div>
+      <div class="promise-item">
+        <strong>3. 24時間以内のスピード返信</strong>
+        ご相談・確認事項には原則24時間以内に代表（島原）が直接ご返信いたします。
+      </div>
+      <div class="promise-item">
+        <strong>4. 公開後も気軽に相談OK</strong>
+        「写真を1枚差し替えたい」「お知らせを足したい」など、公開後も必要な時だけスポット対応可能です。
+      </div>
+    </div>
+
+    <div class="sign-box">
+      <strong>📩 ご発注・ご相談の方法（ハンコや郵送は不要です！）</strong><br />
+      本お見積書をご確認のうえ、LINE・メール・Instagram DM にて<strong>「B案（またはA案）でお願いしたいです！」</strong>とひと言ご返信いただくだけで正式スタートできます。ご予算に合わせた内容調整もお気軽にお申し付けください！
+    </div>
+
+    <footer class="page-footer">
+      <span>DAICHI SHIMAHARA #33 // 進行スケジュール・お支払い条件</span>
+      <span>2 / 2 ページ</span>
+    </footer>
+  </div>
+</body>
+</html>
