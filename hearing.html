@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="css/hearing.css">
 </head>
 
-<body class="hearing-body" data-hearing-mode="staff">
+<body class="hearing-body" data-hearing-mode="staff" data-hearing-theme="light">
 
   <!-- Toast Notification -->
   <div id="hearingToast" class="hearing-toast" role="alert" aria-live="polite"></div>
@@ -31,25 +31,33 @@
         <h1 class="hearing-brand-title">PRODUCTION HEARING <span>#33</span></h1>
       </div>
 
-      <!-- Staff-only Quick Toolbar (auto-hidden in ?mode=client) -->
-      <div class="hearing-staff-toolbar staff-only" id="staffToolbar">
-        <button type="button" class="h-btn h-btn-outline" id="btnToggleCockpit" title="Zoom画面共有時に営業ガイドを隠します">
-          <span>👁 営業ガイドを隠す</span>
+      <div class="hearing-header-right">
+        <!-- Theme Switcher (available in both Staff & Client modes) -->
+        <button type="button" class="h-btn h-btn-outline h-theme-toggle-btn" id="btnToggleHearingTheme"
+          title="明るい白ベースとダークモードを切り替えます">
+          <span id="hearingThemeToggleText">🌙 ダーク</span>
         </button>
-        <button type="button" class="h-btn h-btn-outline" id="btnCopyClientUrl" title="お客様に入力してもらう専用URLをコピー">
-          <span>📩 お客様用URLをコピー</span>
-        </button>
-        <button type="button" class="h-btn h-btn-outline" id="btnResetHearing" title="入力内容をリセット">
-          <span>↺ リセット</span>
-        </button>
-        <button type="button" class="h-btn h-btn-gold" id="btnCopyAiBriefTop">
-          <span>🤖 AI自動HP生成用にコピー</span>
-        </button>
-      </div>
 
-      <!-- Client-only Simple Back Link -->
-      <div class="hearing-client-toolbar client-only">
-        <a href="works.html" class="h-btn h-btn-outline">← WORKSページへ戻る</a>
+        <!-- Staff-only Quick Toolbar (auto-hidden in ?mode=client) -->
+        <div class="hearing-staff-toolbar staff-only" id="staffToolbar">
+          <button type="button" class="h-btn h-btn-outline" id="btnToggleCockpit" title="Zoom画面共有時に営業ガイドを隠します">
+            <span>👁 営業ガイドを隠す</span>
+          </button>
+          <button type="button" class="h-btn h-btn-outline" id="btnCopyClientUrl" title="お客様に入力してもらう専用URLをコピー">
+            <span>📩 お客様用URLをコピー</span>
+          </button>
+          <button type="button" class="h-btn h-btn-outline" id="btnResetHearing" title="入力内容をリセット">
+            <span>↺ リセット</span>
+          </button>
+          <button type="button" class="h-btn h-btn-gold" id="btnCopyAiBriefTop">
+            <span>🤖 AI自動HP生成用にコピー</span>
+          </button>
+        </div>
+
+        <!-- Client-only Simple Back Link -->
+        <div class="hearing-client-toolbar client-only">
+          <a href="works.html" class="h-btn h-btn-outline">← WORKSページへ戻る</a>
+        </div>
       </div>
     </div>
   </header>

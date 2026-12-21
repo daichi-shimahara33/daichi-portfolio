@@ -9,6 +9,7 @@
   'use strict';
 
   const DRAFT_STORAGE_KEY = 'ds_hearing_staff_draft_v1';
+  const THEME_STORAGE_KEY = 'ds_hearing_theme_v1';
   const CONTACT_API_URL = '/api/contact';
   const PRODUCTION_BASE_URL = 'https://daichi-portfolio-lmgl.vercel.app';
   const formLoadedAt = Date.now();
@@ -96,6 +97,37 @@
       return ok;
     } catch (_) {
       return false;
+    }
+  }
+
+  function applyTheme(theme) {
+    const safeTheme = theme === 'dark' ? 'dark' : 'light';
+    bodyEl.setAttribute('data-hearing-theme', safeTheme);
+    const labelEl = document.getElementById('hearingThemeToggleText');
+    if (labelEl) {
+      labelEl.textContent = safeTheme === 'light' ? '🌙 ダーク' : '☀️ 明るい';
+    }
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, safeTheme);
+    } catch (_) {}
+  }
+
+  function initTheme() {
+    let saved = 'light';
+    try {
+      const stored = localStorage.getItem(THEME_STORAGE_KEY);
+      if (stored === 'dark' || stored === 'light') saved = stored;
+    } catch (_) {}
+    applyTheme(saved);
+
+    const btn = document.getElementById('btnToggleHearingTheme');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const current = bodyEl.getAttribute('data-hearing-theme') || 'light';
+        const next = current === 'light' ? 'dark' : 'light';
+        applyTheme(next);
+        showToast(next === 'light' ? '☀️ 明るいモードに切り替えました' : '🌙 ダークモードに切り替えました');
+      });
     }
   }
 
@@ -1090,6 +1122,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
     applyModeUI();
     restoreStaffDraft();
     initEvents();
