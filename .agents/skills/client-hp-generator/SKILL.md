@@ -2,12 +2,15 @@
 name: client-hp-generator
 description: >-
   Automatically fetches the latest (or specified) client/staff hearing sheet submission from
-  Daichi's Cloud Firestore CRM (or parses pasted hearing markdown/JSON/notes), then generates
-  the complete 4-part agency proposal package: (1) matched industry benchmark & pattern analysis,
-  (2) client-ready Proposal Rationale & Sales Talk Script (提案理由書), (3) 2-pattern A/B estimate,
-  and (4) a high-polish, responsive, browser-ready prototype demo website (index.html).
+  Daichi's Cloud Firestore CRM, OR reads a Google Meet transcript from Google Drive (`gdrive`),
+  OR parses pasted hearing markdown/JSON/notes, then generates the complete agency proposal
+  package: (1) auto-filled hearing summary (when from transcript), (2) matched industry benchmark
+  & pattern analysis, (3) client-ready Proposal Rationale & Sales Talk Script (提案理由書),
+  (4) print-ready A4 2-pattern estimate PDF (estimate.pdf), and (5) a high-polish, responsive,
+  browser-ready prototype demo website (index.html).
   Use this skill whenever the user says things like "最新のヒアリングからHP作って", "デモサイト作って",
-  "ヒアリング一覧見せて", "ヒアリングから提案書作って", or pastes/uploads a hearing sheet.
+  "ヒアリング一覧見せて", "ヒアリングから提案書作って", "Meetの文字起こしからHP作って",
+  "Googleドライブの議事録から作って", or pastes/uploads a hearing sheet or meeting transcript.
 ---
 
 # クライアントHP＆提案理由書 自動生成システム（Step ②）
@@ -16,7 +19,7 @@ description: >-
 
 ---
 
-## Step 1: ヒアリングデータの取得（3つの入力ルートすべて対応）
+## Step 1: ヒアリングデータの取得（4つの入力ルートすべて対応）
 
 ユーザーの指示に応じて、以下のいずれかからヒアリング要件を取得する：
 
@@ -28,9 +31,14 @@ description: >-
    - 特定IDや番号を指定する場合:
      `node .agents/skills/client-hp-generator/scripts/fetch-hearing.mjs --id <docId>` または `--index <n>`
    - ※このスクリプトは外部HTTPS通信を行うため、サンドボックス内でネットワークエラーになった場合のみ `BypassSandbox: true` で再実行する（最初は必ず標準サンドボックスで試す）。
-2. **貼り付けテキスト / JSONファイル**:
-   - スタッフモードの「🤖 AI自動HP生成用にコピー」で貼られたテキストや、ダウンロードした `.json` ファイルを直接読み取る。
-3. **手書きメモ・スクショ画像**:
+2. **Google Meet 文字起こし（Googleドライブ直結・商談しながら全自動！）**:
+   - `gdrive readonly recent --max 10` または `gdrive readonly search --name-contains "<相手名またはMeet>"` で文字起こしGoogleドキュメントを探す。
+   - `gdrive readonly export <FILE_ID> /tmp/meet_transcript.md --format md` で本文を取得して読み込む（テキストファイルの場合は `gdrive readonly download`）。
+   - 会話内容からヒアリングシート全項目（制作ジャンル・業種・ゴール・課題・ターゲット・3つの強み・デザイン方向性・参考サイト・NG事項・必要機能・ドメイン管理・予算・納期・決裁者）を自動抽出し、`demos/<YYYYMMDD>-<slug>/hearing-summary.md`（自動記入済みヒアリングシート）として保存する。
+   - 会話で触れられなかった項目は「未確認（プロ仮案で補完）」として明記し、次回確認リストへ自動追加する。
+3. **貼り付けテキスト / JSONファイル / 文字起こしテキスト**:
+   - スタッフモードの「🤖 AI自動HP生成用にコピー」テキスト、`.json` ファイル、または貼り付けられた商談文字起こしテキストを直接読み取る。
+4. **手書きメモ・スクショ画像**:
    - 添付画像がある場合は内容を構造化して読み取る。
 
 **プライバシー厳守**: 回答や生成ファイル（`proposal.md`, `index.html` 等）にクライアントの生の個人メールアドレスや電話番号を勝手に公開記載しないこと（ダミーまたは「ご記入いただいた連絡先」表記にする）。

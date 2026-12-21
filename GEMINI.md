@@ -20,7 +20,7 @@ description: 島原大智（#33）ポートフォリオ＆Web/動画制作ビジ
   - ヒアリングシート（お客様用・4ステップ・明るいテーマ標準）: `hearing.html`
   - ヒアリングシート（スタッフ商談モード・2パターン試算コックピット）: `hearing.html?mode=staff`
 - **自動HP＆提案書生成スキル**: `.agents/skills/client-hp-generator/SKILL.md`
-  - 「最新のヒアリングからHP作って」「ヒアリング一覧見せて」と言われたらこのスキルを発動し、Firestoreから自動取得して **①業種パターン整理・②提案理由書（営業トーク付き）・③そのまま送れるA4正式2パターン見積書PDF（`estimate.pdf`）・④試作デモHP（`index.html`）** を `demos/<YYYYMMDD>-<slug>/` に生成する。
+  - 「最新のヒアリングからHP作って」「ヒアリング一覧見せて」「Google Meetの文字起こし（Googleドライブの議事録）からHP作って」と言われたらこのスキルを発動し、Firestore または Google Drive（`gdrive` プラグイン連携済み）から自動取得して **①自動記入ヒアリングシート（文字起こし時）・②業種パターン＆提案理由書（営業トーク付き）・③そのまま送れるA4正式2パターン見積書PDF（`estimate.pdf`）・④試作デモHP（`index.html`）** を `demos/<YYYYMMDD>-<slug>/` に生成する。
   - 定期自動化「新着ヒアリング自動チェック＆デモHP作成」（毎時0分・`demos/.processed_hearings.json` で二重作成防止）も構築済み。
 - **試作デモの分離**: `demos/` は `.gitignore` 済み。お客様の試作データを大智さんの公開ポートフォリオへ絶対に混入させない。
 
