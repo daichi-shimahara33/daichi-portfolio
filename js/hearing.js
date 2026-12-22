@@ -1024,7 +1024,9 @@
     const origHtml = triggerBtn ? triggerBtn.innerHTML : '';
     if (triggerBtn) {
       triggerBtn.disabled = true;
-      triggerBtn.innerHTML = '<span>⏳ 送信・データベース保存中...</span>';
+      triggerBtn.innerHTML = isStaffRecord
+        ? '<span>⏳ 保存・送信中...</span>'
+        : '<span>⏳ 送信中...</span>';
     }
 
     try {
@@ -1050,7 +1052,7 @@
         lastSubmittedReceiptText = buildClientReceiptText(data);
         openCompleteModal(
           'ヒアリングシートを送信しました！',
-          'ご回答ありがとうございます。島原大智宛にメール通知およびデータベースへの保存が完了しました。内容を確認のうえ24時間以内にご連絡いたします！',
+          'ご回答ありがとうございます！島原大智宛に無事送信されました。内容を確認のうえ、24時間以内にご連絡いたします！',
           true
         );
       }
