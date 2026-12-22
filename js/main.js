@@ -404,6 +404,15 @@ function renderNewsCards(container, items) {
   }).join('');
 
   container.innerHTML = cardsHtml;
+
+  const desktopMoreWrap = document.querySelector('.news-desktop-more-wrap');
+  const desktopMoreBtnText = document.querySelector('#newsMoreToggleBtn .more-btn-text');
+  if (desktopMoreWrap) {
+    desktopMoreWrap.style.display = extraCount > 0 ? '' : 'none';
+  }
+  if (desktopMoreBtnText && extraCount > 0 && !container.classList.contains('show-all-news')) {
+    desktopMoreBtnText.textContent = `過去のニュースをもっと見る（＋${extraCount}件）`;
+  }
 }
 
 function escapeHtml(str) {

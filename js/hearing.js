@@ -104,7 +104,6 @@
   const completeModalEl = document.getElementById('hearingCompleteModal');
   const modalTitleEl = document.getElementById('hearingModalTitle');
   const modalDescEl = document.getElementById('hearingModalDesc');
-  const btnCopyReceiptEl = document.getElementById('btnCopySubmittedReceipt');
   const clientWizardBarEl = document.getElementById('clientWizardBar');
   const clientThanksScreenEl = document.getElementById('clientThanksScreen');
   const btnThanksCopyReceiptEl = document.getElementById('btnThanksCopyReceipt');
@@ -1025,11 +1024,10 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function openCompleteModal(title, desc, showReceiptBtn = false) {
+  function openCompleteModal(title, desc) {
     if (!completeModalEl) return;
     if (modalTitleEl) modalTitleEl.textContent = title;
     if (modalDescEl) modalDescEl.textContent = desc;
-    if (btnCopyReceiptEl) btnCopyReceiptEl.style.display = showReceiptBtn ? 'inline-flex' : 'none';
     setModalOpen(completeModalEl, true);
   }
 
@@ -1073,8 +1071,7 @@
         lastSubmittedReceiptText = '';
         openCompleteModal(
           '商談ヒアリング記録をDB＆メールへ保存しました！',
-          'Cloud Firestore（管理画面の「📥 お問い合わせ管理」）と Gmail への控え送信が完了しました。続けて「🤖 AI自動HP生成用にコピー」からデモページ作成も進められます！',
-          false
+          'Cloud Firestore（管理画面の「📥 お問い合わせ管理」）と Gmail への控え送信が完了しました。続けて「🤖 AI自動HP生成用にコピー」からデモページ作成も進められます！'
         );
       } else {
         closeConfirmModal();
@@ -1196,14 +1193,13 @@
       const el = document.getElementById(id);
       if (el) el.addEventListener('click', closeConfirmModal);
     });
-    [btnCopyReceiptEl, btnThanksCopyReceiptEl].forEach((btn) => {
-      if (!btn) return;
-      btn.addEventListener('click', async () => {
+    if (btnThanksCopyReceiptEl) {
+      btnThanksCopyReceiptEl.addEventListener('click', async () => {
         if (!lastSubmittedReceiptText) return;
         const ok = await copyToClipboard(lastSubmittedReceiptText);
         if (ok) showToast('📋 送信内容の控えをコピーしました！メモやLINEに貼って保管できます✨');
       });
-    });
+    }
     if (btnThanksNewSubmissionEl) {
       btnThanksNewSubmissionEl.addEventListener('click', resetFromClientThanksScreen);
     }

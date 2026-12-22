@@ -818,13 +818,12 @@ button {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.45s ease, box-shadow 0.45s ease;
   position: relative;
-  will-change: transform;
 }
 
 .news-card:has(> a[href]) {
   cursor: pointer;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.45s ease, box-shadow 0.45s ease;
 }
 
 .news-card:has(> a[href]):hover {
@@ -883,7 +882,6 @@ button {
   object-fit: cover;
   transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.65s ease;
   filter: brightness(0.96) contrast(1.02);
-  will-change: transform;
 }
 
 .news-card:has(> a[href]):hover .news-card-img-wrap img {
@@ -905,7 +903,6 @@ button {
   z-index: 4;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease;
-  will-change: transform;
 }
 
 .news-card:has(> a[href]):hover .news-badge {

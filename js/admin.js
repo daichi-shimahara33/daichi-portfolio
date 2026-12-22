@@ -1430,27 +1430,17 @@
         });
       }
 
-      card.querySelector('.btn-move-prev').addEventListener('click', async () => {
-        if (index <= 0) return;
-        const tmp = list[index - 1];
-        list[index - 1] = list[index];
-        list[index] = tmp;
+      const swapGalleryItem = async (targetIndex) => {
+        if (targetIndex < 0 || targetIndex >= list.length) return;
+        [list[index], list[targetIndex]] = [list[targetIndex], list[index]];
         await savePhotosData();
         renderGalleryAdmin();
         renderLibraryAdmin();
         showToast('オフショット写真の順番を入れ替えました', 'success');
-      });
+      };
 
-      card.querySelector('.btn-move-next').addEventListener('click', async () => {
-        if (index >= list.length - 1) return;
-        const tmp = list[index + 1];
-        list[index + 1] = list[index];
-        list[index] = tmp;
-        await savePhotosData();
-        renderGalleryAdmin();
-        renderLibraryAdmin();
-        showToast('オフショット写真の順番を入れ替えました', 'success');
-      });
+      card.querySelector('.btn-move-prev').addEventListener('click', () => swapGalleryItem(index - 1));
+      card.querySelector('.btn-move-next').addEventListener('click', () => swapGalleryItem(index + 1));
 
       card.querySelector('.btn-swap-photo').addEventListener('click', () => {
         openPhotoPicker(`⑤ オフショット（${posLabel}）の写真を変更`, item.src, async (newUrl) => {
