@@ -6679,17 +6679,21 @@ main > .subpage-nav-bar:first-child + .section-padding {
 }
 
 .lightbox-caption-bar {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-  padding: 8px 14px;
+  justify-content: center;
+  gap: 0;
+  width: auto;
+  padding: 6px 16px;
   border-radius: 999px;
   background: rgba(18, 24, 32, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   font-size: 0.84rem;
   color: var(--color-text-light);
+}
+
+.lightbox-caption-text {
+  display: none;
 }
 
 .lightbox-counter {
