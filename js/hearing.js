@@ -395,12 +395,27 @@
     }
 
     if (scrollToTop) {
-      const bar = document.getElementById('clientWizardBar');
-      if (bar) {
-        bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      requestAnimationFrame(() => {
+        const headerEl = document.querySelector('.hearing-header');
+        const wizardBarEl = document.getElementById('clientWizardBar');
+        const activeSection =
+          step === 1
+            ? secBasicEl
+            : step === 2
+              ? secCoreEl
+              : step === 3
+                ? (secWebEl && !secWebEl.classList.contains('is-hidden') ? secWebEl : secVideoEl)
+                : secTermsEl;
+        const targetEl = activeSection || formEl;
+        if (targetEl) {
+          const headerH = headerEl ? headerEl.getBoundingClientRect().height : 60;
+          const barH = wizardBarEl ? wizardBarEl.getBoundingClientRect().height : 100;
+          const topY = Math.max(0, window.scrollY + targetEl.getBoundingClientRect().top - headerH - barH - 18);
+          window.scrollTo({ top: topY, behavior: 'smooth' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
     }
   }
 
