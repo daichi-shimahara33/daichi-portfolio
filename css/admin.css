@@ -2639,3 +2639,30 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Gallery Optional Caption Input */
+.gallery-caption-field {
+  margin-top: 8px;
+}
+
+.gallery-caption-input {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(11, 14, 20, 0.78);
+  color: #F0F6FC;
+  font-family: inherit;
+  font-size: 0.78rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gallery-caption-input::placeholder {
+  color: #7D8590;
+}
+
+.gallery-caption-input:focus {
+  outline: none;
+  border-color: #E0A96D;
+  box-shadow: 0 0 0 3px rgba(224, 169, 109, 0.16);
+}

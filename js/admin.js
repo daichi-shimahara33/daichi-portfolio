@@ -1396,6 +1396,9 @@
           <button type="button" class="photo-pos-btn${curGalPos === 'center' ? ' is-active' : ''}" data-gal-pos="center">⏺ 中</button>
           <button type="button" class="photo-pos-btn${curGalPos === 'bottom' ? ' is-active' : ''}" data-gal-pos="bottom">🔽 下</button>
         </div>
+        <div class="gallery-caption-field">
+          <input type="text" class="gallery-caption-input" value="${escapeHtml(item.caption || '')}" placeholder="💬 題名・一言（空欄なら非表示）" maxlength="60" aria-label="オフショット写真の題名（任意）">
+        </div>
         <div class="gallery-card-actions">
           <button type="button" class="btn-swap-photo">📸 ここの写真を変更</button>
           <button type="button" class="btn-action-delete" title="取り外す">🗑</button>
@@ -1410,6 +1413,22 @@
           showToast(`オフショット ${index + 1}枚目の写真位置を調整しました！`, 'success');
         });
       });
+
+      const captionInput = card.querySelector('.gallery-caption-input');
+      if (captionInput) {
+        captionInput.addEventListener('change', async () => {
+          const nextCaption = captionInput.value.trim();
+          if ((item.caption || '') === nextCaption) return;
+          item.caption = nextCaption;
+          await savePhotosData();
+          showToast(
+            nextCaption
+              ? `オフショット ${index + 1}枚目の題名を保存しました！`
+              : `オフショット ${index + 1}枚目の題名を非表示にしました！`,
+            'success'
+          );
+        });
+      }
 
       card.querySelector('.btn-move-prev').addEventListener('click', async () => {
         if (index <= 0) return;

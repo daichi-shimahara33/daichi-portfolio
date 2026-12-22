@@ -6684,6 +6684,7 @@ main > .subpage-nav-bar:first-child + .section-padding {
   justify-content: center;
   gap: 0;
   width: auto;
+  max-width: 100%;
   padding: 6px 16px;
   border-radius: 999px;
   background: rgba(18, 24, 32, 0.9);
@@ -6692,8 +6693,14 @@ main > .subpage-nav-bar:first-child + .section-padding {
   color: var(--color-text-light);
 }
 
+.lightbox-caption-bar.has-caption {
+  gap: 14px;
+  padding: 8px 16px;
+}
+
 .lightbox-caption-text {
   display: none;
+  line-height: 1.4;
 }
 
 .lightbox-counter {

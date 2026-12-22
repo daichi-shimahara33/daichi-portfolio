@@ -203,11 +203,12 @@ async function loadDynamicPhotos() {
       const renderPhotoItem = (p, extraClass = '') => {
         const src = escapeHtml(p.src || '');
         const alt = escapeHtml(p.alt || '島原大智 オフショット写真');
+        const caption = escapeHtml((p.caption || '').trim());
         const objPos = resolveObjectPosition(p.position);
         const posStyle = objPos ? ` style="object-position: ${objPos};"` : '';
         return `
           <div class="collage-photo-item${extraClass}" tabindex="0" role="img" aria-label="${alt}">
-            <img src="${src}" alt="${alt}"${posStyle} loading="lazy" decoding="async">
+            <img src="${src}" alt="${alt}" data-caption="${caption}"${posStyle} loading="lazy" decoding="async">
           </div>
         `;
       };
@@ -464,7 +465,8 @@ function initGalleryLightbox() {
   const collectPhotos = () => {
     return Array.from(gallerySection.querySelectorAll('.collage-photo-item img')).map((img) => ({
       src: img.currentSrc || img.src,
-      alt: img.alt || '島原大智 オフショット写真'
+      alt: img.alt || '島原大智 オフショット写真',
+      caption: (img.getAttribute('data-caption') || '').trim()
     }));
   };
 
@@ -476,7 +478,13 @@ function initGalleryLightbox() {
       imgEl.src = item.src;
       imgEl.alt = item.alt;
     }
-    if (captionEl) captionEl.textContent = item.alt;
+    if (captionEl) {
+      const hasCaption = Boolean(item.caption);
+      captionEl.textContent = item.caption || '';
+      captionEl.style.display = hasCaption ? 'inline' : 'none';
+      const barEl = captionEl.closest('.lightbox-caption-bar');
+      if (barEl) barEl.classList.toggle('has-caption', hasCaption);
+    }
     if (counterEl) counterEl.textContent = `${currentIndex + 1} / ${currentPhotos.length}`;
   };
 
