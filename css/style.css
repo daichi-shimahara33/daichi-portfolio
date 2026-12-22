@@ -5933,6 +5933,15 @@ main > .subpage-nav-bar:first-child + .section-padding {
   display: none !important;
 }
 
+/* Mobile-only horizontal "もっと見る →" card (hidden on desktop & once expanded) */
+.news-mobile-more-card {
+  display: none;
+}
+
+.news-grid.show-all-news .news-mobile-more-card {
+  display: none !important;
+}
+
 @keyframes moreBoxExpand {
   from {
     opacity: 0;
@@ -6064,6 +6073,68 @@ main > .subpage-nav-bar:first-child + .section-padding {
     flex: 0 0 84%;
     max-width: 84%;
     scroll-snap-align: center;
+  }
+
+  /* スマホ版ニュース：下のボタンは隠し、横スワイプ右端に「もっと見る →」カードを表示 */
+  .news-desktop-more-wrap {
+    display: none !important;
+  }
+
+  .news-grid:not(.show-all-news) > .news-mobile-more-card {
+    display: flex;
+    flex: 0 0 64%;
+    max-width: 64%;
+    min-height: 280px;
+    scroll-snap-align: center;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 28px 20px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(145deg, rgba(224, 169, 109, 0.14) 0%, rgba(18, 24, 32, 0.94) 100%);
+    border: 1.5px dashed rgba(224, 169, 109, 0.55);
+    color: var(--color-text-light);
+    cursor: pointer;
+    text-align: center;
+    font-family: inherit;
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .news-mobile-more-card:active {
+    transform: scale(0.97);
+    border-color: var(--color-accent);
+  }
+
+  .news-mobile-more-arrow {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--color-accent), #C98A46);
+    color: #0B0E14;
+    font-size: 1.6rem;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 8px 20px rgba(224, 169, 109, 0.35);
+  }
+
+  .news-mobile-more-title {
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.45;
+    color: #FFFFFF;
+  }
+
+  .news-mobile-more-count {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: var(--radius-full);
+    background: rgba(224, 169, 109, 0.18);
+    border: 1px solid rgba(224, 169, 109, 0.45);
+    color: #F3C68F;
+    font-size: 0.78rem;
+    font-weight: 800;
   }
 
   .wnba-teams-logo-list > .wnba-team-pill {

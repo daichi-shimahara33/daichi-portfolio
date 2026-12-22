@@ -361,8 +361,9 @@ async function loadDynamicNews() {
 function renderNewsCards(container, items) {
   // Only display up to 6 items on the front page
   const displayItems = items.slice(0, 6);
+  const extraCount = Math.max(0, displayItems.length - 3);
 
-  container.innerHTML = displayItems.map((item, idx) => {
+  const cardsHtml = displayItems.map((item, idx) => {
     const cat = escapeHtml(item.category || 'INFO');
     const badgeClass = escapeHtml(item.badgeClass || 'badge-game');
     const date = escapeHtml(item.date || '');
@@ -376,7 +377,15 @@ function renderNewsCards(container, items) {
     const linkStart = (item.category === 'SPECIAL') ? '<a href="wnba.html" style="display:contents;color:inherit;text-decoration:none;">' : '';
     const linkEnd = (item.category === 'SPECIAL') ? '</a>' : '';
 
-    return `
+    const mobileMoreCard = idx === 3 && extraCount > 0 ? `
+      <button type="button" class="news-mobile-more-card" data-news-mobile-more aria-label="過去のニュース（4枚目以降）をもっと見る">
+        <span class="news-mobile-more-arrow" aria-hidden="true">&rarr;</span>
+        <span class="news-mobile-more-title">過去のニュースを<br>もっと見る</span>
+        <span class="news-mobile-more-count">＋${extraCount}件を表示</span>
+      </button>
+    ` : '';
+
+    return `${mobileMoreCard}
       <article class="news-card${extraClass}">
         ${linkStart}
         <div class="news-card-img-wrap">
@@ -392,6 +401,8 @@ function renderNewsCards(container, items) {
       </article>
     `;
   }).join('');
+
+  container.innerHTML = cardsHtml;
 }
 
 function escapeHtml(str) {
@@ -565,20 +576,41 @@ function initMobileCollapsible() {
     });
   });
 
-  // 2. NEWS "過去のニュースをもっと見る（＋3件）"
+  // 2. NEWS "過去のニュースをもっと見る（＋3件）"（PCは下部ボタン／スマホは横スワイプ右端の矢印カード）
   const newsMoreBtn = document.getElementById('newsMoreToggleBtn');
   const newsGrid = document.querySelector('.news-grid');
-  if (newsMoreBtn && newsGrid) {
-    const iconEl = newsMoreBtn.querySelector('.more-btn-icon');
-    const textEl = newsMoreBtn.querySelector('.more-btn-text');
+  if (newsGrid) {
+    const iconEl = newsMoreBtn ? newsMoreBtn.querySelector('.more-btn-icon') : null;
+    const textEl = newsMoreBtn ? newsMoreBtn.querySelector('.more-btn-text') : null;
     const defaultText = textEl ? textEl.textContent.trim() : '過去のニュースをもっと見る（＋3件）';
 
-    newsMoreBtn.addEventListener('click', () => {
-      const isExpanded = newsGrid.classList.toggle('show-all-news');
-      newsMoreBtn.classList.toggle('is-open', isExpanded);
-      newsMoreBtn.setAttribute('aria-expanded', String(isExpanded));
+    const syncNewsMoreState = (isExpanded) => {
+      newsGrid.classList.toggle('show-all-news', isExpanded);
+      if (newsMoreBtn) {
+        newsMoreBtn.classList.toggle('is-open', isExpanded);
+        newsMoreBtn.setAttribute('aria-expanded', String(isExpanded));
+      }
       if (iconEl) iconEl.textContent = isExpanded ? '－' : '＋';
       if (textEl) textEl.textContent = isExpanded ? '過去のニュースを折りたたむ' : defaultText;
+    };
+
+    if (newsMoreBtn) {
+      newsMoreBtn.addEventListener('click', () => {
+        syncNewsMoreState(!newsGrid.classList.contains('show-all-news'));
+      });
+    }
+
+    // スマホ横スワイプ右端の「→ もっと見る」カード押下時：4枚目以降を展開し4枚目へスムーズスライド
+    newsGrid.addEventListener('click', (e) => {
+      const mobileMoreBtn = e.target.closest('[data-news-mobile-more]');
+      if (!mobileMoreBtn) return;
+      syncNewsMoreState(true);
+      requestAnimationFrame(() => {
+        const firstExtra = newsGrid.querySelector('.news-card-extra');
+        if (firstExtra) {
+          firstExtra.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
     });
   }
 

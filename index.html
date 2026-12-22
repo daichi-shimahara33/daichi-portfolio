@@ -531,6 +531,13 @@
                         </div>
                     </article>
 
+                    <!-- スマホ専用：3枚目の右端に置く「もっと見る →」スワイプカード -->
+                    <button type="button" class="news-mobile-more-card" data-news-mobile-more aria-label="過去のニュース（4枚目以降）をもっと見る">
+                        <span class="news-mobile-more-arrow" aria-hidden="true">&rarr;</span>
+                        <span class="news-mobile-more-title">過去のニュースを<br>もっと見る</span>
+                        <span class="news-mobile-more-count">＋3件を表示</span>
+                    </button>
+
                     <!-- NEWS 3: 所属チームでの存在・役割 -->
                     <article class="news-card news-card-extra">
                         <div class="news-card-img-wrap">
@@ -577,8 +584,8 @@
                     </article>
                 </div>
 
-                <!-- タップで開く（もっと見る）：過去のニュース3件 -->
-                <div class="more-toggle-wrap">
+                <!-- タップで開く（もっと見る）：過去のニュース3件（PC版のみ表示） -->
+                <div class="more-toggle-wrap news-desktop-more-wrap">
                     <button type="button" class="section-more-btn" id="newsMoreToggleBtn" aria-expanded="false">
                         <span class="more-btn-icon">＋</span>
                         <span class="more-btn-text">過去のニュースをもっと見る（＋3件）</span>
