@@ -967,6 +967,50 @@
             </div>
           </div>
         </form>
+
+        <!-- Client Mode Dedicated Thanks Screen (shown after submission to prevent double-submit) -->
+        <section class="h-thanks-card client-only" id="clientThanksScreen" style="display: none;" aria-live="polite">
+          <div class="h-thanks-icon" aria-hidden="true">✅</div>
+          <span class="h-thanks-badge">SUBMISSION COMPLETE // 送信完了</span>
+          <h3 class="h-thanks-title">ヒアリングシートの送信が完了しました！</h3>
+          <p class="h-thanks-desc">
+            ご回答ありがとうございます！<br>
+            島原大智宛に無事送信されました。内容を確認のうえ、<strong>24時間以内</strong>にご連絡いたします。
+          </p>
+
+          <div class="h-thanks-steps">
+            <div class="h-thanks-step">
+              <span class="h-thanks-step-num">STEP 1</span>
+              <strong>内容確認・ご返信</strong>
+              <p>いただいたご要望をもとに、24時間以内にメールまたはご希望の連絡先へご返信します。</p>
+            </div>
+            <div class="h-thanks-step">
+              <span class="h-thanks-step-num">STEP 2</span>
+              <strong>構成案＆2パターン見積り</strong>
+              <p>シンプル案・おすすめ本命案の2パターンで、わかりやすいご提案とお見積りをお届けします。</p>
+            </div>
+            <div class="h-thanks-step">
+              <span class="h-thanks-step-num">STEP 3</span>
+              <strong>ご納得後に制作スタート</strong>
+              <p>ご相談・お見積りまでは完全無料です。ご納得いただいてから正式に進行します。</p>
+            </div>
+          </div>
+
+          <div class="h-thanks-actions">
+            <button type="button" class="h-btn h-btn-outline h-btn-lg" id="btnThanksCopyReceipt">
+              <span>📋 送信内容の控えをコピー</span>
+            </button>
+            <a href="index.html" class="h-btn h-btn-gold h-btn-lg">
+              <span>🏠 島原大智 公式サイトへ戻る</span>
+            </a>
+          </div>
+
+          <div class="h-thanks-subaction">
+            <button type="button" class="h-thanks-reset-link" id="btnThanksNewSubmission">
+              別の案件でもう1件ヒアリングを入力する
+            </button>
+          </div>
+        </section>
       </div>
 
       <!-- ===============================================================

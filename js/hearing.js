@@ -105,6 +105,10 @@
   const modalTitleEl = document.getElementById('hearingModalTitle');
   const modalDescEl = document.getElementById('hearingModalDesc');
   const btnCopyReceiptEl = document.getElementById('btnCopySubmittedReceipt');
+  const clientWizardBarEl = document.getElementById('clientWizardBar');
+  const clientThanksScreenEl = document.getElementById('clientThanksScreen');
+  const btnThanksCopyReceiptEl = document.getElementById('btnThanksCopyReceipt');
+  const btnThanksNewSubmissionEl = document.getElementById('btnThanksNewSubmission');
   let lastSubmittedReceiptText = '';
 
   function showToast(message, isError = false) {
@@ -996,6 +1000,31 @@
     setModalOpen(confirmModalEl, false);
   }
 
+  function showClientThanksScreen() {
+    if (clientWizardBarEl) clientWizardBarEl.style.display = 'none';
+    if (formEl) formEl.style.display = 'none';
+    if (clientThanksScreenEl) {
+      clientThanksScreenEl.style.display = 'block';
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+  }
+
+  function resetFromClientThanksScreen() {
+    if (formEl) {
+      formEl.reset();
+      formEl.style.display = '';
+    }
+    if (clientWizardBarEl) clientWizardBarEl.style.display = '';
+    if (clientThanksScreenEl) clientThanksScreenEl.style.display = 'none';
+    clientWizardStep = 1;
+    clearError();
+    refreshAll();
+    renderClientWizard(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function openCompleteModal(title, desc, showReceiptBtn = false) {
     if (!completeModalEl) return;
     if (modalTitleEl) modalTitleEl.textContent = title;
@@ -1050,11 +1079,7 @@
       } else {
         closeConfirmModal();
         lastSubmittedReceiptText = buildClientReceiptText(data);
-        openCompleteModal(
-          'ヒアリングシートを送信しました！',
-          'ご回答ありがとうございます！島原大智宛に無事送信されました。内容を確認のうえ、24時間以内にご連絡いたします！',
-          true
-        );
+        showClientThanksScreen();
       }
     } catch (err) {
       showError(`⚠️ 送信に失敗しました：${err && err.message ? err.message : '通信エラー'}（少し時間をおいて再度お試しください）`);
@@ -1171,12 +1196,16 @@
       const el = document.getElementById(id);
       if (el) el.addEventListener('click', closeConfirmModal);
     });
-    if (btnCopyReceiptEl) {
-      btnCopyReceiptEl.addEventListener('click', async () => {
+    [btnCopyReceiptEl, btnThanksCopyReceiptEl].forEach((btn) => {
+      if (!btn) return;
+      btn.addEventListener('click', async () => {
         if (!lastSubmittedReceiptText) return;
         const ok = await copyToClipboard(lastSubmittedReceiptText);
         if (ok) showToast('📋 送信内容の控えをコピーしました！メモやLINEに貼って保管できます✨');
       });
+    });
+    if (btnThanksNewSubmissionEl) {
+      btnThanksNewSubmissionEl.addEventListener('click', resetFromClientThanksScreen);
     }
 
     // Copy AI Brief buttons (top, bottom, cockpit)
