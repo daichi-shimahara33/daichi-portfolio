@@ -1,9 +1,15 @@
-# 本番公開（Vercel）には含めないローカルサーバー起動スクリプト・不要画像
+# 本番公開（Vercel）には含めないローカル専用ファイル・大容量素材・試作デモ
+.agents/
+demos/
+docs/
+GEMINI.md
 server.py
 start.command
 index_refactored.html
+*.mov
+*.mp4
+*.HEIC
+*.heic
 images/*.HEIC
 /*.jpg
 /*.png
-
-

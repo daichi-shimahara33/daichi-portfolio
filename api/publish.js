@@ -102,23 +102,24 @@ async function commitFilesToGitHub({ token, repo, branch, files, message }) {
     throw new Error('ベースツリーの取得に失敗しました。');
   }
 
-  // 3. Create blobs for each updated JSON file
-  const treeEntries = [];
-  for (const file of files) {
-    const blob = await githubRequest(`/repos/${repo}/git/blobs`, token, {
-      method: 'POST',
-      body: JSON.stringify({
-        content: file.content,
-        encoding: 'utf-8'
-      })
-    });
-    treeEntries.push({
-      path: file.path,
-      mode: '100644',
-      type: 'blob',
-      sha: blob.sha
-    });
-  }
+  // 3. Create blobs in parallel for each updated JSON file
+  const treeEntries = await Promise.all(
+    files.map(async (file) => {
+      const blob = await githubRequest(`/repos/${repo}/git/blobs`, token, {
+        method: 'POST',
+        body: JSON.stringify({
+          content: file.content,
+          encoding: 'utf-8'
+        })
+      });
+      return {
+        path: file.path,
+        mode: '100644',
+        type: 'blob',
+        sha: blob.sha
+      };
+    })
+  );
 
   // 4. Create new tree
   const newTree = await githubRequest(`/repos/${repo}/git/trees`, token, {

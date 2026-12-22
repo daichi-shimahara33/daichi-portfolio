@@ -1,8 +1,8 @@
 /**
  * DAICHI SHIMAHARA #33 - 2-WAY INTERACTIVE HEARING SHEET LOGIC
- * - Staff Mode: Live deal cockpit (hours, plan tier, price band, free vs paid scope),
+ * - Client Mode (default: hearing.html): Friendly 4-step wizard -> AWS SES + Cloud Firestore (/api/contact).
+ * - Staff Mode (?mode=staff): Live deal cockpit (hours, 3-stage pricing, A/B quotes, free vs paid scope),
  *   Zoom screen-share privacy toggle, localStorage auto-draft, 1-click AI Brief copy & JSON export.
- * - Client Mode (?mode=client): Friendly client input form -> AWS SES + Cloud Firestore (/api/contact).
  */
 
 (function () {
@@ -14,6 +14,29 @@
   const STAFF_PASSCODE = '3333';
   const CONTACT_API_URL = '/api/contact';
   const PRODUCTION_BASE_URL = 'https://daichi-portfolio-lmgl.vercel.app';
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const PROJECT_TYPE_LABELS = {
+    web: 'Webサイト・LP制作',
+    video: '動画・記念ムービー制作',
+    both: 'Webサイト ＋ 動画制作セット'
+  };
+  const STAGE_CONFIG = {
+    monitor: {
+      label: '🌱 先着モニター特別価格（1〜3社限定）',
+      mult: 0.6,
+      note: '実績掲載OK＋公開後の感想1件が条件'
+    },
+    standard: {
+      label: '💼 通常プロ価格（4〜9社目）',
+      mult: 1.0,
+      note: '制作会社の半額以下＆月額維持費ほぼ¥0の本命帯'
+    },
+    growth: {
+      label: '🚀 値上げ後・インフレ価格（10社目〜）',
+      mult: 1.3,
+      note: '実績・紹介が回り始めた段階のプレミアム帯'
+    }
+  };
   const formLoadedAt = Date.now();
 
   const params = new URLSearchParams(window.location.search);
@@ -262,6 +285,36 @@
     return (map[personaKey] || []).filter((item) => item.value);
   }
 
+  function getStep3Title(projectType) {
+    if (projectType === 'video') return 'STEP 3 / 4：動画・記念ムービーの詳細';
+    if (projectType === 'both') return 'STEP 3 / 4：Webサイト ＆ 動画の詳細';
+    return 'STEP 3 / 4：Webサイトの詳細';
+  }
+
+  function formatNgSummary(items, notes) {
+    return [...(items || []), notes].filter(Boolean).join(' / ') || '特になし';
+  }
+
+  function setModalOpen(modalEl, isOpen) {
+    if (!modalEl) return;
+    modalEl.classList.toggle('is-open', Boolean(isOpen));
+    modalEl.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+  }
+
+  function validateClientContact(name, email) {
+    if (!name) {
+      showError('⚠️ 「ご担当者様のお名前」を入力してください。');
+      document.getElementById('hClientName')?.focus();
+      return false;
+    }
+    if (!email || !EMAIL_REGEX.test(email)) {
+      showError('⚠️ 有効な「メールアドレス」を入力してください（例: info@example.com）。');
+      document.getElementById('hClientEmail')?.focus();
+      return false;
+    }
+    return true;
+  }
+
   function syncProjectTypeSections() {
     const typeRadio = getCheckedRadio('projectType');
     const type = typeRadio ? typeRadio.value : 'web';
@@ -280,12 +333,7 @@
       step3Pill.textContent = type === 'video' ? '3. 動画詳細' : type === 'both' ? '3. Web＆動画' : '3. サイト詳細';
     }
     if (isClientMode && clientWizardStep === 3 && wizardStepLabelEl) {
-      wizardStepLabelEl.textContent =
-        type === 'video'
-          ? 'STEP 3 / 4：動画・記念ムービーの詳細'
-          : type === 'both'
-            ? 'STEP 3 / 4：Webサイト ＆ 動画の詳細'
-            : 'STEP 3 / 4：Webサイトの詳細';
+      wizardStepLabelEl.textContent = getStep3Title(type);
     }
   }
 
@@ -301,19 +349,7 @@
 
   function validateClientStep1() {
     clearError();
-    const name = getVal('hClientName');
-    const email = getVal('hClientEmail');
-    if (!name) {
-      showError('⚠️ 「ご担当者様のお名前」を入力してください。');
-      document.getElementById('hClientName')?.focus();
-      return false;
-    }
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      showError('⚠️ 有効な「メールアドレス」を入力してください（例: info@example.com）。');
-      document.getElementById('hClientEmail')?.focus();
-      return false;
-    }
-    return true;
+    return validateClientContact(getVal('hClientName'), getVal('hClientEmail'));
   }
 
   function renderClientWizard(scrollToTop = false) {
@@ -331,13 +367,7 @@
     if (wizardStepLabelEl) {
       if (step === 3) {
         const typeRadio = getCheckedRadio('projectType');
-        const type = typeRadio ? typeRadio.value : 'web';
-        wizardStepLabelEl.textContent =
-          type === 'video'
-            ? 'STEP 3 / 4：動画・記念ムービーの詳細'
-            : type === 'both'
-              ? 'STEP 3 / 4：Webサイト ＆ 動画の詳細'
-              : 'STEP 3 / 4：Webサイトの詳細';
+        wizardStepLabelEl.textContent = getStep3Title(typeRadio ? typeRadio.value : 'web');
       } else {
         wizardStepLabelEl.textContent = meta.title;
       }
@@ -380,11 +410,6 @@
   function collectHearingData() {
     const projectTypeRadio = getCheckedRadio('projectType');
     const projectType = projectTypeRadio ? projectTypeRadio.value : 'web';
-    const projectTypeLabels = {
-      web: 'Webサイト・LP制作',
-      video: '動画・記念ムービー制作',
-      both: 'Webサイト ＋ 動画制作セット'
-    };
 
     const webTypeRadio = getCheckedRadio('webType');
     const webThemeRadio = getCheckedRadio('webTheme');
@@ -413,7 +438,7 @@
       createdAtJst: new Date().toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' }),
       mode: isClientMode ? 'client' : 'staff',
       projectType,
-      projectTypeLabel: projectTypeLabels[projectType] || projectType,
+      projectTypeLabel: PROJECT_TYPE_LABELS[projectType] || projectType,
       personaType,
       personaLabel,
       personaDetails,
@@ -437,7 +462,7 @@
         siteTypeLabel: webTypeRadio ? (webTypeRadio.getAttribute('data-label') || webTypeRadio.value) : '',
         baseHours: webTypeRadio ? Number(webTypeRadio.getAttribute('data-hours') || 14) : 14,
         sections: getCheckedValues('webSections'),
-        theme: webThemeRadio ? webThemeRadio.value : 'luxury-navy',
+        theme: webThemeRadio ? webThemeRadio.value : 'light-clean',
         themeLabel: webThemeRadio ? (webThemeRadio.getAttribute('data-label') || webThemeRadio.value) : '',
         brandColorAndLogo: getVal('hBrandColor') || '未指定',
         competitor: getVal('hCompetitor') || '特になし',
@@ -568,24 +593,6 @@
       stdMax = 32;
       weeksText = '3〜5週間';
     }
-
-    const STAGE_CONFIG = {
-      monitor: {
-        label: '🌱 先着モニター特別価格（1〜3社限定）',
-        mult: 0.6,
-        note: '実績掲載OK＋公開後の感想1件が条件'
-      },
-      standard: {
-        label: '💼 通常プロ価格（4〜9社目）',
-        mult: 1.0,
-        note: '制作会社の半額以下＆月額維持費ほぼ¥0の本命帯'
-      },
-      growth: {
-        label: '🚀 値上げ後・インフレ価格（10社目〜）',
-        mult: 1.3,
-        note: '実績・紹介が回り始めた段階のプレミアム帯'
-      }
-    };
 
     const stageCfg = STAGE_CONFIG[activePriceStage] || STAGE_CONFIG.monitor;
     const priceMin = Math.max(5, Math.round(stdMin * stageCfg.mult));
@@ -745,7 +752,7 @@
         `- 意識しているライバル・競合: ${data.web.competitor}`,
         `- 参考サイト・SNS: ${data.web.referenceUrls}`,
         `- 参考サイトの好きなポイント: ${data.web.referenceLikes.length ? data.web.referenceLikes.join(' / ') : '未選択'}`,
-        `- 絶対に避けたいこと（NG事項）: ${[...data.web.ngItems, data.web.ngNotes].filter(Boolean).join(' / ') || '特になし'}`,
+        `- 絶対に避けたいこと（NG事項）: ${formatNgSummary(data.web.ngItems, data.web.ngNotes)}`,
         `- 必要機能（バックエンド含む）: ${data.web.features.map((f) => f.name).join(' / ')}`,
         `- 写真素材: ${data.web.photoPrep}`,
         `- 文章作成: ${data.web.copyPrep}`,
@@ -765,7 +772,7 @@
         `- 公開先＆BGM: ${data.video.bgm}`,
         `- 必須要素: ${data.video.mustInclude}`,
         `- 参考動画・イメージ: ${data.video.referenceUrls}`,
-        `- 動画のNG事項: ${[...data.video.ngItems, data.video.ngNotes].filter(Boolean).join(' / ') || '特になし'}`,
+        `- 動画のNG事項: ${formatNgSummary(data.video.ngItems, data.video.ngNotes)}`,
         ''
       );
     }
@@ -850,7 +857,7 @@
         `■ カラー・ロゴ: ${data.web.brandColorAndLogo}`,
         `■ 競合・ライバル: ${data.web.competitor}`,
         `■ 参考サイト: ${data.web.referenceUrls}（好き: ${data.web.referenceLikes.join('・') || '未選択'}）`,
-        `■ NG事項: ${[...data.web.ngItems, data.web.ngNotes].filter(Boolean).join(' / ') || '特になし'}`,
+        `■ NG事項: ${formatNgSummary(data.web.ngItems, data.web.ngNotes)}`,
         `■ 素材/文章: ${data.web.photoPrep} / ${data.web.copyPrep}`,
         `■ ドメイン管理: ${data.web.domainControl}`
       );
@@ -860,7 +867,7 @@
         `■ BGM/公開: ${data.video.bgm}`,
         `■ 動画必須要素: ${data.video.mustInclude}`,
         `■ 参考動画: ${data.video.referenceUrls}`,
-        `■ 動画NG事項: ${[...data.video.ngItems, data.video.ngNotes].filter(Boolean).join(' / ') || '特になし'}`
+        `■ 動画NG事項: ${formatNgSummary(data.video.ngItems, data.video.ngNotes)}`
       );
     }
     if (data.terms.operationPlanLabel) {
@@ -967,14 +974,11 @@
       .map((r) => `<div class="h-confirm-row"><dt>${escapeHtml(r.label)}</dt><dd>${escapeHtml(r.value)}</dd></div>`)
       .join('');
 
-    confirmModalEl.classList.add('is-open');
-    confirmModalEl.setAttribute('aria-hidden', 'false');
+    setModalOpen(confirmModalEl, true);
   }
 
   function closeConfirmModal() {
-    if (!confirmModalEl) return;
-    confirmModalEl.classList.remove('is-open');
-    confirmModalEl.setAttribute('aria-hidden', 'true');
+    setModalOpen(confirmModalEl, false);
   }
 
   function openCompleteModal(title, desc, showReceiptBtn = false) {
@@ -982,14 +986,11 @@
     if (modalTitleEl) modalTitleEl.textContent = title;
     if (modalDescEl) modalDescEl.textContent = desc;
     if (btnCopyReceiptEl) btnCopyReceiptEl.style.display = showReceiptBtn ? 'inline-flex' : 'none';
-    completeModalEl.classList.add('is-open');
-    completeModalEl.setAttribute('aria-hidden', 'false');
+    setModalOpen(completeModalEl, true);
   }
 
   function closeCompleteModal() {
-    if (!completeModalEl) return;
-    completeModalEl.classList.remove('is-open');
-    completeModalEl.setAttribute('aria-hidden', 'true');
+    setModalOpen(completeModalEl, false);
   }
 
   async function submitToCloud(isStaffRecord, triggerBtn) {
@@ -997,16 +998,7 @@
     const data = collectHearingData();
 
     if (!isStaffRecord) {
-      if (!data.client.name) {
-        showError('⚠️ 「ご担当者様のお名前」を入力してください。');
-        document.getElementById('hClientName')?.focus();
-        return;
-      }
-      if (!data.client.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.client.email)) {
-        showError('⚠️ 有効な「メールアドレス」を入力してください（例: info@example.com）。');
-        document.getElementById('hClientEmail')?.focus();
-        return;
-      }
+      if (!validateClientContact(data.client.name, data.client.email)) return;
     } else if (!data.client.name && data.client.org === '個人（未記入）') {
       showError('⚠️ データベースに保存するため「貴社名/チーム名」または「ご担当者様のお名前」を入力してください。');
       document.getElementById('hClientOrg')?.focus();
