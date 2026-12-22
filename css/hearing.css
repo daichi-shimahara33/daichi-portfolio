@@ -1,6 +1,6 @@
 /**
  * DAICHI SHIMAHARA #33 - 2-WAY INTERACTIVE HEARING SHEET STYLES
- * Supports Staff Consultation Mode (with live deal cockpit) & Client Input Mode (?mode=client)
+ * Supports Client Input Mode (default: hearing.html) & Staff Consultation Mode (?mode=staff)
  */
 
 .hearing-body {
@@ -22,6 +22,18 @@
 
 .is-hidden {
   display: none !important;
+}
+
+/* Bot-only honeypot trap (invisible to humans, catches naive spam bots) */
+.contact-hp-field {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Toast */
