@@ -557,6 +557,7 @@
     initNewsSnsFeature();
     initProfileAdminEvents();
     initInquiriesAdminEvents();
+    initBookmarkCopyButtons();
 
     if (form) {
       dateInput.addEventListener('input', updateLivePreview);
@@ -3693,6 +3694,39 @@
         });
       });
     }
+  }
+
+  function initBookmarkCopyButtons() {
+    document.querySelectorAll('[data-copy-url]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const url = btn.getAttribute('data-copy-url') || '';
+        const label = btn.getAttribute('data-copy-label') || 'URL';
+        if (!url) return;
+        let ok = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(url);
+            ok = true;
+          }
+        } catch (_) {}
+        if (!ok) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = url;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (_) {}
+        }
+        showToast(
+          ok ? `📋 ${label}をコピーしました！（そのままLINEやメールに貼れます）` : 'コピーに失敗しました',
+          ok ? 'success' : 'error'
+        );
+      });
+    });
   }
 
   function showToast(message, type = 'info') {
